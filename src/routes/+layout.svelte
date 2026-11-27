@@ -22,6 +22,8 @@
 	$effect(() => {
 		document.documentElement.lang = lang === "en" ? "en" : "zh-Hant-TW";
 	});
+	// 伺服器渲染不會讀 {#key} 的值，所以初始化時先設定一次（每個請求的渲染都會執行）
+	setLocale(localeOf(page.url.pathname));
 	const lang = $derived.by(() => {
 		const next = localeOf(page.url.pathname);
 		setLocale(next);
