@@ -685,7 +685,7 @@ const EN: Record<string, string> = {
 	"申請加入": "Apply to join",
 	"申請加入 Cross": "Apply to join Cross",
 	"申請後立即開通，免費試用完整功能 {0} 天，不需綁定付款方式。示範使用虛構資料，不建立實際預約。": "Activated right after you apply, with a free {0}-day trial of every feature and no payment method required. The demo uses fictional data and creates no real bookings.",
-	"申請院所導入": "Apply for Cross for clinics",
+	"申請院所導入": "Apply now",
 	"男": "Male",
 	"留一點時間，給自己。": "Make a little time for yourself.",
 	"留空即清除手機號碼": "Leave blank to remove your mobile number",
@@ -1105,6 +1105,19 @@ const EN: Record<string, string> = {
 	"，今天": ", today",
 	"，有班表": ", has schedule",
 	"，未提供班表": ", no schedule",
+	"免費試用 {0} 天": "{0}-day free trial",
+	"不需綁定付款方式": "No payment method required",
+	"申請後立即開通": "Activated right after you apply",
+	"保養追蹤諮詢": "Follow-up care consultation",
+	"申請進度": "Application progress",
+	"申請後會發生什麼": "What happens after you apply",
+	"收到 6 位數驗證碼": "Get a 6-digit code",
+	"輸入寄到信箱的驗證碼，並設定後台密碼。": "Enter the code sent to your email and set a dashboard password.",
+	"後台立即開通": "Your dashboard is activated right away",
+	"免費試用完整功能 {0} 天，不需綁定付款方式。": "Try every feature free for {0} days—no payment method required.",
+	"準備好再公開上架": "Go live when you're ready",
+	"整理門面與服務，完成排班後即可開放線上預約。": "Set up your storefront and services; open online booking once schedules are set.",
+	"今日概況・示意資料": "Today at a glance · Sample data",
 };
 
 export default EN;

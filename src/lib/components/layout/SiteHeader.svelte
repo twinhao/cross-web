@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { l, t } from "#lib/i18n.ts";
+	import { delocalize, l, locale, t } from "#lib/i18n.ts";
 	import { Button } from "#lib/components/ui/button/index.js";
 	import ThemeToggle from "#lib/components/ThemeToggle.svelte";
 	import AuthButton from "./AuthButton.svelte";
@@ -10,7 +10,6 @@
 	import { isAppointmentPage } from "#lib/member/navigation.ts";
 	import { BRAND_ICON } from "#lib/brand.ts";
 	import LanguageSwitch from "./LanguageSwitch.svelte";
-	import { delocalize } from "#lib/i18n.ts";
 
 	// path：換頁骨架以目標網址呈現選取狀態，預設為目前網址
 	let { home = false, compact = false, path }: { home?: boolean; compact?: boolean; path?: string } = $props();
@@ -25,7 +24,8 @@
 	>
 		<a href={l("/")} class="flex shrink-0 items-center gap-2.5" aria-label={t("Cross 首頁")}>
 			<img src={BRAND_ICON} alt="" width="32" height="32" class="size-8 rounded-lg" />
-			<span class={isAdmin ? "hidden text-lg font-semibold tracking-tight @min-[28rem]:inline" : "hidden text-lg font-semibold tracking-tight @min-[20rem]:inline"}>Cross</span>
+			<!-- 英文導覽字較長，窄螢幕先收起品牌字，避免頁首橫向溢出 -->
+			<span class={isAdmin || locale() === "en" ? "hidden text-lg font-semibold tracking-tight @min-[28rem]:inline" : "hidden text-lg font-semibold tracking-tight @min-[20rem]:inline"}>Cross</span>
 		</a>
 		<nav aria-label={t("主要導覽")} class="flex items-center gap-1 sm:gap-2">
 			{#if !compact}

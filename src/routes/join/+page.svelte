@@ -4,6 +4,8 @@
   import ArrowRight from "@lucide/svelte/icons/arrow-right";
   import ArrowUpRight from "@lucide/svelte/icons/arrow-up-right";
   import MessageCircle from "@lucide/svelte/icons/message-circle";
+  import CircleCheck from "@lucide/svelte/icons/circle-check";
+  import { imageCredits } from "#lib/demo/data.ts";
   import Seo from "#lib/components/Seo.svelte";
   import PublicFrame from "#lib/components/public/PublicFrame.svelte";
   import { Button } from "#lib/components/ui/button/index.ts";
@@ -11,6 +13,14 @@
   import { TRIAL_DAYS } from "#lib/constants/pricing-constants.ts";
 
   let { data } = $props();
+  // 首屏重點：讓院所一眼看到「免費、免綁卡、立即開通」，不必讀完小字
+  const highlights = [t("免費試用 {0} 天", [TRIAL_DAYS]), t("不需綁定付款方式"), t("申請後立即開通")];
+  // 右側示意卡：虛構資料的今日工作台數字
+  const todayStats = [
+    { label: t("已預約"), value: 4 },
+    { label: t("已報到"), value: 1 },
+    { label: t("候診中"), value: 1 },
+  ];
   const steps = [
     {
       title: t("建立院所帳號"),
@@ -33,7 +43,7 @@
 <Seo {...data.seo} />
 <PublicFrame>
   <section class="border-b border-border bg-card" aria-labelledby="join-title">
-    <div class="home-container py-8 sm:py-16">
+    <div class="home-container grid items-center gap-8 py-8 sm:py-16 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-14">
       <div class="max-w-3xl">
         <p class="home-eyebrow">{t("給診所與醫美團隊")}</p>
         <h1 id="join-title" class="mt-4 text-[2rem] leading-[1.35] font-semibold tracking-tight sm:text-5xl">
@@ -46,9 +56,26 @@
           <Button href={l("/join/apply")} size="lg" class="min-h-11 w-full gap-1.5 px-3 sm:w-auto sm:px-6 [&_svg]:size-4">{t("申請院所導入")} <ArrowRight aria-hidden="true" /></Button>
           <Button href={l("/demo?mode=booking")} size="lg" variant="outline" class="min-h-11 w-full gap-1.5 px-3 sm:w-auto sm:px-6 [&_svg]:size-4">{t("體驗示範預約")} <ArrowRight aria-hidden="true" /></Button>
         </div>
-        <p class="mt-3 text-xs leading-6 text-muted-foreground">{t("申請後立即開通，免費試用完整功能 {0} 天，不需綁定付款方式。示範使用虛構資料，不建立實際預約。", [TRIAL_DAYS])}</p>
-        <div class="mt-2 flex items-center text-sm sm:mt-5">
+        <ul class="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm text-foreground">
+          {#each highlights as item (item)}
+            <li class="inline-flex items-center gap-1.5"><CircleCheck class="size-4 text-primary" aria-hidden="true" />{item}</li>
+          {/each}
+        </ul>
+        <div class="mt-3 flex flex-wrap items-center gap-x-4 text-sm">
           <a href={l("/pricing")} class="inline-flex min-h-11 items-center gap-1.5 font-medium text-primary underline-offset-4 hover:underline">{t("查看方案與費用")} <ArrowRight class="size-4" aria-hidden="true" /></a>
+          <span class="text-xs text-muted-foreground">{t("示範院所僅供體驗，不建立實際預約。")}</span>
+        </div>
+      </div>
+      <!-- 示意圖：門面照片＋浮動的今日工作台卡，讓首屏右側不再空白（虛構資料，裝飾用） -->
+      <div class="relative hidden sm:block" aria-hidden="true">
+        <img src={`/demo/interior-${imageCredits[1].id}.jpg`} alt="" width="640" height="480" class="aspect-[4/3] w-full rounded-3xl object-cover shadow-sm ring-1 ring-foreground/5" />
+        <div class="absolute -bottom-5 left-4 w-60 rounded-2xl border bg-card/95 p-4 shadow-lg backdrop-blur sm:left-6 lg:-left-8">
+          <p class="text-xs font-medium text-muted-foreground">{t("今日概況・示意資料")}</p>
+          <dl class="mt-3 grid grid-cols-3 gap-2 text-center">
+            {#each todayStats as stat (stat.label)}
+              <div class="rounded-xl bg-muted/60 px-1 py-2"><dt class="text-[11px] text-muted-foreground">{stat.label}</dt><dd class="mt-0.5 text-lg font-semibold tabular-nums">{stat.value}</dd></div>
+            {/each}
+          </dl>
         </div>
       </div>
     </div>

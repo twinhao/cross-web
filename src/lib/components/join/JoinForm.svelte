@@ -492,13 +492,18 @@
 			{#if planInterest}<p role="status" class="rounded-xl bg-primary/5 p-3 text-sm">{t("目前想了解：{0}版，可在服務資訊步驟調整。", [PLAN_LABELS[planInterest.id]])}</p>{/if}
 			<!-- 進度：讓人知道還剩幾步，而不是面對一片問不完的欄位 -->
 			<div>
-				<div aria-hidden="true" class="flex items-center gap-2">
+				<!-- 有標籤的步驟：知道接下來要填什麼。未完成段用 foreground/20（深色模式 --muted 與 --card 同色會消失） -->
+				<ol aria-label={t("申請進度")} class="flex gap-2">
 					{#each JOIN_STEPS as s, i (s.title)}
-						<!-- 未完成段原本用 bg-muted：深色模式 --muted 與 --card 同色，對比 1.00:1 直接消失。foreground/20 兩個模式都看得見。 -->
-						<span class={cn("h-1 flex-1 rounded-full transition-colors", i <= step ? "bg-primary" : "bg-foreground/20")}
-						></span>
+						<li aria-current={i === step ? "step" : undefined} class={cn("min-w-0 flex-1", i === step && "max-sm:flex-[2.5]")}>
+							<span aria-hidden="true" class={cn("block h-1 rounded-full transition-colors", i <= step ? "bg-primary" : "bg-foreground/20")}></span>
+							<span class={cn("mt-2 flex items-center gap-1.5 text-xs", i === step ? "font-semibold text-foreground" : "text-muted-foreground")}>
+								<span aria-hidden="true" class={cn("inline-flex size-5 shrink-0 items-center justify-center rounded-full text-[11px] tabular-nums", i < step ? "bg-primary text-primary-foreground" : i === step ? "border border-primary text-primary" : "border border-foreground/20")}>{#if i < step}<Check class="size-3" />{:else}{i + 1}{/if}</span>
+								<!-- 手機只顯示目前步驟名稱，其餘只留編號，避免英文被截斷 --><span class={cn("truncate", i !== step && "max-sm:sr-only")}>{t(s.title)}</span>
+							</span>
+						</li>
 					{/each}
-				</div>
+				</ol>
 				<h2
 					bind:this={headingEl}
 					tabindex="-1"
@@ -507,8 +512,7 @@
 					{t(JOIN_STEPS[step].title)}
 				</h2>
 				<p class="mt-1 text-sm text-muted-foreground">
-					{t("第 {0} / {1} 步 · {2}", [step + 1, JOIN_STEPS.length, JOIN_STEPS[step].hint])}{#if step === 1}
-						{t("· 標示")} <span class="text-destructive">*</span> {t("為必填")}{/if}
+					{t("第 {0} / {1} 步 · {2}", [step + 1, JOIN_STEPS.length, JOIN_STEPS[step].hint])}{#if step === 1}<span class="ml-1">{t("· 標示")} <span class="text-destructive">*</span> {t("為必填")}</span>{/if}
 				</p>
 			</div>
 

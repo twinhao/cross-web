@@ -55,9 +55,10 @@
               {t("示範院所僅供體驗，不建立實際預約。")}
             </p>
           </div>
-          <div class="space-y-3 rounded-2xl bg-muted/50 p-3 sm:p-5">
+          <!-- self-start：右欄依內容高度，不被左欄照片撐出大片空白 -->
+          <div class="space-y-3 self-start rounded-2xl bg-muted/50 p-3 sm:p-5">
             <p class="text-sm font-semibold">{t("服務與預約方式")}</p>
-            {#each [{ title: t("初次諮詢"), time: t("30 分鐘") }, { title: t("療程諮詢"), time: t("45 分鐘") }] as service (service.title)}<div
+            {#each [{ title: t("初次諮詢"), time: t("30 分鐘") }, { title: t("療程諮詢"), time: t("45 分鐘") }, { title: t("保養追蹤諮詢"), time: t("30 分鐘") }] as service (service.title)}<div
                 class="flex flex-wrap items-center justify-between gap-2 rounded-xl border bg-card p-3 sm:p-4"
               >
                 <div>
@@ -68,6 +69,11 @@
                 </div>
                 <CalendarDays class="size-5 text-primary" />
               </div>{/each}
+            <div class="flex flex-wrap gap-2 pt-1">
+              {#each [t("線上預約"), t("電話預約"), t("現場預約")] as method (method)}
+                <span class="inline-flex items-center gap-1 rounded-full border bg-card px-3 py-1 text-xs"><CircleCheck class="size-3.5 text-primary" aria-hidden="true" />{method}</span>
+              {/each}
+            </div>
             <p class="text-sm leading-7 text-muted-foreground">
               {t("實際頁面依方案顯示線上預約，或院所允許的電話／現場預約。")}
             </p>
