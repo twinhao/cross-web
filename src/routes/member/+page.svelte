@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { intl, l, t } from "#lib/i18n.ts";
   import MemberLoading from "#lib/components/member/MemberLoading.svelte";
 	import CalendarDays from "@lucide/svelte/icons/calendar-days";
 	import ChevronRight from "@lucide/svelte/icons/chevron-right";
@@ -43,9 +44,9 @@
 			appointments = result;
 			appointmentsLoaded = true;
 			appointmentsError = "";
-			updatedAt = new Intl.DateTimeFormat("zh-TW", { timeZone: "Asia/Taipei", hour: "2-digit", minute: "2-digit" }).format(new Date());
+			updatedAt = new Intl.DateTimeFormat(intl(), { timeZone: "Asia/Taipei", hour: "2-digit", minute: "2-digit" }).format(new Date());
 		} catch {
-			if (version === requestVersion) appointmentsError = "暫時無法取得預約紀錄，請重試確認。";
+			if (version === requestVersion) appointmentsError = t("暫時無法取得預約紀錄，請重試確認。");
 		} finally {
 			if (version === requestVersion) isLoading = false;
 		}
@@ -65,7 +66,7 @@
 	<Card class="flex flex-col items-center gap-3 p-10 text-center">
 		<span class="text-muted-foreground"><CalendarDays class="size-10" /></span>
 		<p class="text-sm text-muted-foreground">{text}</p>
-		{#if showCta}<Button href="/search" size="sm">立即預約</Button>{/if}
+		{#if showCta}<Button href={l("/search")} size="sm">{t("立即預約")}</Button>{/if}
 	</Card>
 {/snippet}
 
@@ -95,7 +96,7 @@
 							<span class="truncate">{appt.facility_name}</span>
 						</div>
 						<Badge variant={STATUS_VARIANT[appt.status]} class="shrink-0">
-							{APPOINTMENT_STATUS_LABELS[appt.status]}
+							{t(APPOINTMENT_STATUS_LABELS[appt.status])}
 						</Badge>
 					</div>
 					{#if appt.staff_name}
@@ -105,7 +106,7 @@
 						</div>
 					{/if}
 					<div class="flex items-center justify-between gap-2">
-						<div class="text-xs text-muted-foreground">預約編號 {appt.booking_number}</div>
+						<div class="text-xs text-muted-foreground">{t("預約編號 {0}", [appt.booking_number])}</div>
 						<ChevronRight
 							class="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5"
 						/>
@@ -147,14 +148,14 @@
 {/snippet}
 
 {#if !guard.ready}
-	<MemberLoading title="我的預約" variant="list" />
+	<MemberLoading title={t("我的預約")} variant="list" />
 {:else}
 	<div class="min-h-[60vh] bg-background pb-12">
 		<div class="mx-auto max-w-4xl space-y-5 px-4 py-6 sm:px-6">
 			<!-- 預約紀錄 -->
 			<div>
-				<div class="mb-3 flex flex-wrap items-center justify-between gap-3"><div><h1 class="text-xl font-semibold text-foreground">我的預約</h1><p class="mt-2 text-sm text-muted-foreground">查看預約時間、狀態與到訪資訊。</p></div><Button href="/search" size="sm" class="min-h-11">預約服務</Button></div>
-                {#if appointmentsError}<div role="alert" class="mb-4 space-y-2 rounded-2xl border border-destructive/30 bg-destructive/5 p-4"><p>{appointmentsError}</p>{#if appointmentsLoaded}<p class="text-sm text-muted-foreground">以下保留上次資料，最後更新 {updatedAt}（臺北時間）。</p>{/if}<Button variant="outline" disabled={isLoading} onclick={fetchData}>重新載入預約</Button></div>{/if}
+				<div class="mb-3 flex flex-wrap items-center justify-between gap-3"><div><h1 class="text-xl font-semibold text-foreground">{t("我的預約")}</h1><p class="mt-2 text-sm text-muted-foreground">{t("查看預約時間、狀態與到訪資訊。")}</p></div><Button href={l("/search")} size="sm" class="min-h-11">{t("預約服務")}</Button></div>
+                {#if appointmentsError}<div role="alert" class="mb-4 space-y-2 rounded-2xl border border-destructive/30 bg-destructive/5 p-4"><p>{appointmentsError}</p>{#if appointmentsLoaded}<p class="text-sm text-muted-foreground">{t("以下保留上次資料，最後更新 {0}（臺北時間）。", [updatedAt])}</p>{/if}<Button variant="outline" disabled={isLoading} onclick={fetchData}>{t("重新載入預約")}</Button></div>{/if}
 
 				{#if isLoading}
 					<div class="space-y-3">
@@ -164,23 +165,23 @@
 				{:else if appointmentsLoaded}
 					<Tabs value="confirmed">
 						<TabsList class="w-full">
-							<TabsTrigger value="all">全部{@render tabCount(groups.all.length)}</TabsTrigger>
-							<TabsTrigger value="confirmed">已預約{@render tabCount(groups.confirmed.length)}</TabsTrigger>
-							<TabsTrigger value="completed">已完成{@render tabCount(groups.completed.length)}</TabsTrigger>
-							<TabsTrigger value="cancelled">已取消{@render tabCount(groups.cancelled.length)}</TabsTrigger>
+							<TabsTrigger value="all">{t("全部")}{@render tabCount(groups.all.length)}</TabsTrigger>
+							<TabsTrigger value="confirmed">{t("已預約")}{@render tabCount(groups.confirmed.length)}</TabsTrigger>
+							<TabsTrigger value="completed">{t("已完成")}{@render tabCount(groups.completed.length)}</TabsTrigger>
+							<TabsTrigger value="cancelled">{t("已取消")}{@render tabCount(groups.cancelled.length)}</TabsTrigger>
 						</TabsList>
 
 						<TabsContent value="all" class="mt-4">
-							{@render appointmentGroup(groups.all, "尚無預約紀錄", true)}
+							{@render appointmentGroup(groups.all, t("尚無預約紀錄"), true)}
 						</TabsContent>
 						<TabsContent value="confirmed" class="mt-4">
-							{@render appointmentGroup(groups.confirmed, "目前沒有即將到來的預約", true, true)}
+							{@render appointmentGroup(groups.confirmed, t("目前沒有即將到來的預約"), true, true)}
 						</TabsContent>
 						<TabsContent value="completed" class="mt-4">
-							{@render appointmentGroup(groups.completed, "尚無已完成的預約")}
+							{@render appointmentGroup(groups.completed, t("尚無已完成的預約"))}
 						</TabsContent>
 						<TabsContent value="cancelled" class="mt-4">
-							{@render appointmentGroup(groups.cancelled, "尚無已取消的預約")}
+							{@render appointmentGroup(groups.cancelled, t("尚無已取消的預約"))}
 						</TabsContent>
 					</Tabs>
 				{/if}

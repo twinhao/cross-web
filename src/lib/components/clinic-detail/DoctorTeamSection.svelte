@@ -11,6 +11,7 @@
 </script>
 
 <script lang="ts">
+	import { t } from "#lib/i18n.ts";
 	import User from "@lucide/svelte/icons/user";
 	import Users from "@lucide/svelte/icons/users";
 	import { MEMBER_ROLES } from "#lib/constants/clinic-constants.ts";
@@ -57,13 +58,13 @@
 </script>
 
 {#if members.length > 0}
-	<SectionCard icon={Users} title="團隊成員" class={className}>
+	<SectionCard icon={Users} title={t("團隊成員")} class={className}>
 		{#snippet action()}
 			<span class="shrink-0 rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground">
-				{members.length} 人
+				{t("{0} 人", [members.length])}
 			</span>
 		{/snippet}
-		<p class="mb-5 text-sm leading-7 text-muted-foreground">認識服務團隊，點選成員查看完整介紹。</p>
+		<p class="mb-5 text-sm leading-7 text-muted-foreground">{t("認識服務團隊，點選成員查看完整介紹。")}</p>
 
 		{#if availableTabs.length > 2}
 			<div class="mb-4 flex flex-wrap gap-1.5">
@@ -80,7 +81,7 @@
 								: "bg-muted text-muted-foreground hover:bg-accent hover:text-accent-foreground",
 						)}
 					>
-						{tab.label}
+						{t(tab.label)}
 					</button>
 				{/each}
 			</div>
@@ -95,7 +96,7 @@
 				<button
 					type="button"
 					onclick={() => openDetail(member)}
-					aria-label={`查看 ${member.name} 詳細資料`}
+					aria-label={t("查看 {0} 詳細資料", [member.name])}
 					class="flex min-w-0 cursor-pointer items-start gap-4 rounded-2xl border border-border/70 bg-background/50 p-5 text-left transition-colors hover:border-primary/40 hover:bg-accent/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
 				>
 					<div class="relative size-14 shrink-0 overflow-hidden rounded-2xl ring-1 ring-border">
@@ -114,14 +115,14 @@
 						{member.name}
 					</p>
 					<p class="mt-1 text-xs text-primary">
-						{member.title || MEMBER_ROLES[member.role]}
+						{t(member.title || MEMBER_ROLES[member.role])}
 					</p>
 					{#if specialties?.length}
 						<p class="mt-3 text-sm leading-6 text-muted-foreground">
-							{specialties.slice(0, 3).join("、")}
+							{specialties.slice(0, 3).join(t("、"))}
 						</p>
 					{/if}
-					<span class="mt-3 inline-block text-xs font-medium text-primary">查看介紹 →</span>
+					<span class="mt-3 inline-block text-xs font-medium text-primary">{t("查看介紹 →")}</span>
 					</div>
 				</button>
 			{/each}

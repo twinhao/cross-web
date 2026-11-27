@@ -1,4 +1,5 @@
 import type { BookingResponse } from "../types/booking.ts";
+import { tc } from "../i18n/core.ts";
 
 // 預約成功頁的日期格式與「加入行事曆」的連結、ICS 內容，移植自舊版 components/booking/success-card.tsx、
 // calendar-buttons.tsx（輸出逐字相同）。
@@ -56,7 +57,7 @@ function calendarEvent(booking: BookingResponse) {
   const startDate = new Date(booking.appointment_datetime);
   const endDate = new Date(startDate.getTime() + booking.service.duration_minutes * 60 * 1000);
   const title = `${booking.service.name} - ${booking.clinic.name}`;
-  const description = `預約編號：${booking.booking_number}\n服務項目：${booking.service.name}${booking.doctor ? `\n醫師：${booking.doctor.name}` : ""}`;
+  const description = tc("預約編號：{0}\n服務項目：{1}{2}", [booking.booking_number, booking.service.name, booking.doctor ? `\n醫師：${booking.doctor.name}` : ""]);
   const location = booking.clinic.address;
   return { startDate, endDate, title, description, location };
 }

@@ -2,11 +2,12 @@ import { error } from "@sveltejs/kit";
 import { CLINIC_PAGE_CACHE, CLINIC_PAGE_DEGRADED_CACHE } from "../../../lib/cache-control.ts";
 import { buildClinicSeo, loadClinicDetail } from "../../../lib/clinic-detail.ts";
 import { isDemoClinic } from "../../../lib/clinic-discovery.ts";
+import { localeOf } from "../../../lib/i18n/core.ts";
 import type { PageServerLoad } from "./$types";
 
 // 移植自舊 Next 的 app/clinic/[clinic-id]/page.tsx（server 端抓資料 + generateMetadata）。
 // 相對路徑 import：node --test 可直接載入本檔。
-export const load: PageServerLoad = async ({ params, fetch, setHeaders }) => {
+export const load: PageServerLoad = async ({ params, fetch, setHeaders, url }) => {
 	const clinicId = params.id;
 	const { clinic, schedule, showSchedule, announcements, doctorDetails, taxonomy, degraded } =
 		await loadClinicDetail(fetch, clinicId);
@@ -24,6 +25,6 @@ export const load: PageServerLoad = async ({ params, fetch, setHeaders }) => {
 		announcements,
 		doctorDetails,
 		isDemo: isDemoClinic(clinicId),
-		seo: buildClinicSeo(clinic, clinicId, taxonomy),
+		seo: buildClinicSeo(clinic, clinicId, taxonomy, localeOf(url?.pathname ?? "/")),
 	};
 };

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { l, t } from "#lib/i18n.ts";
 	import Heart from "@lucide/svelte/icons/heart";
 	import { goto } from "$app/navigation";
 	import { getAuth } from "#lib/auth/auth.svelte.ts";
@@ -40,7 +41,7 @@
 
 		if (!isMember) {
 			const target = nextPath ?? `/clinic/${clinicId}`;
-			goto(`/auth?next=${encodeURIComponent(target)}`);
+			goto(l(`/auth?next=${encodeURIComponent(target)}`));
 			return;
 		}
 
@@ -62,7 +63,7 @@
 		type="button"
 		onclick={handleClick}
 		disabled={busy}
-		aria-label={active ? "取消收藏" : "加入收藏"}
+		aria-label={active ? t("取消收藏") : t("加入收藏")}
 		aria-pressed={active}
 		class={cn(
 			"inline-flex size-11 md:size-9 items-center justify-center rounded-full transition-colors disabled:opacity-60",

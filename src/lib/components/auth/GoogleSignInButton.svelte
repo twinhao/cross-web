@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { locale, t } from "#lib/i18n.ts";
 	import { onMount } from "svelte";
 	import { NEXT_PUBLIC_GOOGLE_CLIENT_ID } from "$app/env/public";
 	import {
@@ -36,7 +37,7 @@
 		if (!clientId) return;
 		// 與 useLoadGsiScript 相同：每個按鈕各自附加一個 script 到 body，卸載時移除
 		const script = document.createElement("script");
-		script.src = GSI_SCRIPT_SRC;
+		script.src = locale() === "en" ? `${GSI_SCRIPT_SRC}?hl=en` : GSI_SCRIPT_SRC;
 		script.async = true;
 		script.defer = true;
 		script.onload = () => {
@@ -51,7 +52,8 @@
 					}),
 				),
 			);
-			if (container) id?.renderButton(container, GOOGLE_BUTTON_OPTIONS);
+			// 按鈕文字跟著網站語言（英文版 /en）
+			if (container) id?.renderButton(container, { ...GOOGLE_BUTTON_OPTIONS, locale: locale() === "en" ? "en" : "zh-TW" });
 		};
 		document.body.appendChild(script);
 		return () => script.remove();
@@ -80,12 +82,12 @@
 {/snippet}
 
 {#if !clientId}
-	<button type="button" disabled class={SOCIAL_BUTTON_CLASS}>{@render googleIcon()}Google 登入尚未設定</button>
+	<button type="button" disabled class={SOCIAL_BUTTON_CLASS}>{@render googleIcon()}{t("Google 登入尚未設定")}</button>
 {:else}
 	<div class="relative w-full">
 		<!-- 可見的自訂按鈕（不可點 — 點擊穿透到下面 Google 的真按鈕） -->
 		<div class="{SOCIAL_BUTTON_CLASS} pointer-events-none">
-			{@render googleIcon()}<span>使用 Google 帳號登入</span>
+			{@render googleIcon()}<span>{t("使用 Google 帳號登入")}</span>
 		</div>
 		<!-- Google 真按鈕（透明覆蓋在上面，點擊觸發 Google 的安全流程） -->
 		<div class="absolute inset-0 overflow-hidden opacity-[0.011]">

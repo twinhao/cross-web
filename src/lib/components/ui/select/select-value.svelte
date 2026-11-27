@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from "#lib/i18n.ts";
 	import { Select as SelectPrimitive } from "bits-ui";
 	import { getSelectItems } from "./select.svelte";
 
@@ -16,7 +17,7 @@
 
 <!-- 分支彼此緊貼書寫，不留空白文字節點（與 Bits UI 預設輸出相同） -->
 <SelectPrimitive.Value bind:ref data-slot="select-value" {...restProps}
-	>{#snippet children(props)}{#if userChildren}{@render userChildren(props)}{:else if props.selection.type === "single"}{#if !props.selection.selected}{props.placeholder}{:else if known(props.selection.selected.value)}{props.selection.selected.label}{/if}{:else if props.selection.selected.length > 0}{props.selection.selected
+	>{#snippet children(props)}{#if userChildren}{@render userChildren(props)}{:else if props.selection.type === "single"}{#if !props.selection.selected}{props.placeholder}{:else if known(props.selection.selected.value)}{t(props.selection.selected.label)}{/if}{:else if props.selection.selected.length > 0}{props.selection.selected
 				.map((selected) => selected.label)
 				.join(", ")}{:else}{props.placeholder}{/if}{/snippet}</SelectPrimitive.Value
 >

@@ -1,6 +1,7 @@
 <script lang="ts">
+	import { t } from "#lib/i18n.ts";
   import { Skeleton } from "#lib/components/ui/skeleton/index.ts";
-  let { label = "正在載入…", variant = "list" }: {
+  let { label = t("正在載入…"), variant = "list" }: {
     label?: string;
     variant?: "list" | "form" | "appointment" | "board" | "clinic" | "landing";
   } = $props();

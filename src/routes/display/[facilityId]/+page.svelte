@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from "#lib/i18n.ts";
   import QueueBoardView from "#lib/components/queue/QueueBoardView.svelte";
   import ContentSkeleton from "#lib/components/loading/ContentSkeleton.svelte";
   import { page } from '$app/state';
@@ -31,6 +32,6 @@
 
 <Seo {...data.seo} />
 
-{#if loading}<div class="min-h-screen px-6 py-5 sm:px-10"><ContentSkeleton variant="board" label="載入看板中…" /></div>
-{:else if failed || !board}<div class="flex min-h-screen items-center justify-center text-2xl text-muted-foreground" role="status">看板暫時無法載入，將自動重試…</div>
+{#if loading}<div class="min-h-screen px-6 py-5 sm:px-10"><ContentSkeleton variant="board" label={t("載入看板中…")} /></div>
+{:else if failed || !board}<div class="flex min-h-screen items-center justify-center text-2xl text-muted-foreground" role="status">{t("看板暫時無法載入，將自動重試…")}</div>
 {:else}<QueueBoardView {board} />{/if}

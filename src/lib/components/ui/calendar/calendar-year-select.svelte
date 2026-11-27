@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from "#lib/i18n.ts";
 	import { Calendar as CalendarPrimitive } from "bits-ui";
 	import ChevronDownIcon from '@lucide/svelte/icons/chevron-down';
 	import { cn, type WithoutChildrenOrChild } from "#lib/utils.js";
@@ -31,7 +32,7 @@
 							? yearItem.value === value
 							: yearItem.value === selectedYearItem.value}
 					>
-						{yearItem.label}
+						{t(yearItem.label)}
 					</option>
 				{/each}
 			</select>

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { intl, l, t } from "#lib/i18n.ts";
 	import ArrowRight from "@lucide/svelte/icons/arrow-right";
 	import Check from "@lucide/svelte/icons/check";
 	import CheckCircle2 from "@lucide/svelte/icons/circle-check";
@@ -53,11 +54,11 @@
 
 	const cityItems = TAIWAN_CITIES.map((city) => ({ value: city, label: city }));
 	const paymentItems = PAYMENT_TYPE_OPTIONS.map((o) => ({ value: o.value, label: o.label }));
-	const planItems = [{ value: "undecided", label: "尚未決定，想先了解" }, ...PRICING_PLANS.map((plan) => ({ value: plan.id, label: `${PLAN_LABELS[plan.id]}版${plan.monthlyPrice ? ` NT$${plan.monthlyPrice.toLocaleString("zh-TW")}／月` : ""}` }))];
+	const planItems = [{ value: "undecided", label: t("尚未決定，想先了解") }, ...PRICING_PLANS.map((plan) => ({ value: plan.id, label: t("{0}版{1}", [PLAN_LABELS[plan.id], plan.monthlyPrice ? ` NT$${plan.monthlyPrice.toLocaleString("zh-TW")}／月` : ""]) }))];
 	const planInterest = $derived(PRICING_PLANS.find((plan) => plan.id === (page.shallow?.url ?? page.url).searchParams.get("plan")));
 	function joinPayload() {
 		const data = buildJoinPayload(form);
-		return planInterest ? { ...data, message: [`方案意向：${PLAN_LABELS[planInterest.id]}版（待確認，非訂購）`, data.message].filter(Boolean).join("\n") } : data;
+		return planInterest ? { ...data, message: [t("方案意向：{0}版（待確認，非訂購）", [PLAN_LABELS[planInterest.id]]), data.message].filter(Boolean).join("\n") } : data;
 	}
 	const teamSizeItems = TEAM_SIZE_OPTIONS.map((o) => ({ value: o.value, label: o.label }));
 
@@ -144,7 +145,7 @@
 	const goNext = () => {
 		const miss = step === 1 ? missingInStep1(form) : [];
 		if (miss.length > 0) {
-			error = `還差：${miss.map((m) => m.label).join("、")}`;
+			error = t("還差：{0}", [miss.map((m) => m.label).join("、")]);
 			document.getElementById(miss[0].id)?.focus();
 			return;
 		}
@@ -169,13 +170,13 @@
 			});
 			const json = (await res.json().catch(() => null)) as { ok: boolean; error?: string } | null;
 			if (!res.ok || !json?.ok) {
-				error = json?.error ?? "送出失敗，請稍後再試";
+				error = json?.error ?? t("送出失敗，請稍後再試");
 				return;
 			}
 			submitted = true;
 			resendIn = 60;
 		} catch {
-			error = "無法連線到伺服器，請稍後再試";
+			error = t("無法連線到伺服器，請稍後再試");
 		} finally {
 			isSubmitting = false;
 		}
@@ -212,7 +213,7 @@
 			localStorage.setItem("refresh_token", json.refresh_token);
 			// 先停在完成畫面說明試用期限（既有帳號另外講清楚密碼沿用哪一組），再讓他進後台
 			existingAccount = json.existing_account === true;
-			trialEnds = new Date(Date.now() + TRIAL_DAYS * 86_400_000).toLocaleDateString("zh-TW", {
+			trialEnds = new Date(Date.now() + TRIAL_DAYS * 86_400_000).toLocaleDateString(intl(), {
 				timeZone: "Asia/Taipei",
 				year: "numeric",
 				month: "long",
@@ -220,7 +221,7 @@
 			});
 			opened = true;
 		} catch {
-			verifyError = "無法連線到伺服器，請稍後再試";
+			verifyError = t("無法連線到伺服器，請稍後再試");
 		} finally {
 			isVerifying = false;
 		}
@@ -239,15 +240,15 @@
 			});
 			const json = (await res.json().catch(() => null)) as { ok: boolean; error?: string } | null;
 			if (!res.ok || !json?.ok) {
-				verifyError = json?.error ?? "重新寄送失敗，請稍後再試";
+				verifyError = json?.error ?? t("重新寄送失敗，請稍後再試");
 				return;
 			}
 			code = "";
 			resendIn = 60;
 			// 舊碼已作廢，明講「以最新一封為準」避免使用者輸入舊信的碼
-			verifyNotice = "新的驗證碼已寄出，請以最新一封信的驗證碼為準。";
+			verifyNotice = t("新的驗證碼已寄出，請以最新一封信的驗證碼為準。");
 		} catch {
-			verifyError = "無法連線到伺服器，請稍後再試";
+			verifyError = t("無法連線到伺服器，請稍後再試");
 		} finally {
 			isResending = false;
 		}
@@ -288,8 +289,8 @@
 		>
 			<Icon class="size-5" />
 		</span>
-		<span class="text-sm font-semibold text-foreground">{option.label}</span>
-		<span class="text-xs leading-snug text-muted-foreground">{option.description}</span>
+		<span class="text-sm font-semibold text-foreground">{t(option.label)}</span>
+		<span class="text-xs leading-snug text-muted-foreground">{t(option.description)}</span>
 	</button>
 {/snippet}
 
@@ -326,29 +327,28 @@
 				tabindex="-1"
 				class="text-2xl font-bold tracking-tight text-foreground outline-none"
 			>
-				後台已開通
+				{t("後台已開通")}
 			</h2>
 			{#if existingAccount}
 				<p class="max-w-md text-sm leading-relaxed text-muted-foreground">
-					這個信箱本來就有 Cross 帳號，登入密碼<strong class="font-medium text-foreground">沿用原本那組</strong
-					>——剛剛填的新密碼沒有被使用。
+					{t("這個信箱本來就有 Cross 帳號，登入密碼")}<strong class="font-medium text-foreground">{t("沿用原本那組")}</strong
+					>{t("——剛剛填的新密碼沒有被使用。")}
 				</p>
 			{/if}
 			<p class="max-w-md text-sm leading-relaxed text-muted-foreground">
-				已為你開啟 <strong class="font-medium text-foreground">{TRIAL_DAYS} 天完整功能試用</strong>，可使用到
-				{trialEnds}；到期後自動轉為免費版，院所資料都會保留。
+				{t("已為你開啟")} <strong class="font-medium text-foreground">{t("{0} 天完整功能試用", [TRIAL_DAYS])}</strong>{t("，可使用到 {0}；到期後自動轉為免費版，院所資料都會保留。", [trialEnds])}
 			</p>
 			<p class="max-w-md text-sm leading-relaxed text-muted-foreground">
-				現在就能進後台整理院所資料，準備好後可自行公開上架。
+				{t("現在就能進後台整理院所資料，準備好後可自行公開上架。")}
 			</p>
 			{#if existingAccount}
 				<p class="max-w-md text-xs leading-relaxed text-muted-foreground">
-					不記得原本的密碼？下次登入前請來信 <strong class="font-medium text-foreground">office@twinhao.com</strong>
-					協助重設。
+					{t("不記得原本的密碼？下次登入前請來信")} <strong class="font-medium text-foreground">office@twinhao.com</strong>
+					{t("協助重設。")}
 				</p>
 			{/if}
 			<Button size="lg" class="mt-1" onclick={() => window.location.assign("/admin")}>
-				進入院所後台
+				{t("進入院所後台")}
 				<ArrowRight class="size-4" />
 			</Button>
 		</div>
@@ -365,11 +365,11 @@
 						tabindex="-1"
 						class="text-xl font-bold tracking-tight text-foreground outline-none"
 					>
-						輸入驗證碼，立即開通後台
+						{t("輸入驗證碼，立即開通後台")}
 					</h2>
 					<p class="mt-1 text-sm leading-relaxed text-muted-foreground">
-						若你剛送出申請，驗證碼會寄到 <strong class="font-medium text-foreground">{form.email}</strong
-						>，15 分鐘內有效。
+						{t("若你剛送出申請，驗證碼會寄到")} <strong class="font-medium text-foreground">{form.email}</strong
+						>{t("，15 分鐘內有效。")}
 						<button
 							type="button"
 							onclick={() => {
@@ -380,13 +380,13 @@
 							}}
 							class="font-medium text-primary underline-offset-2 hover:underline"
 						>
-							填錯信箱？返回修改
+							{t("填錯信箱？返回修改")}
 						</button>
 					</p>
 				</div>
 
 				<div class="grid gap-2">
-					<Label for="otp-code">6 位數驗證碼</Label>
+					<Label for="otp-code">{t("6 位數驗證碼")}</Label>
 					<Input
 						id="otp-code"
 						inputmode="numeric"
@@ -405,18 +405,18 @@
 				<div class="space-y-3">
 					<div class="grid gap-4 sm:grid-cols-2">
 						<div class="grid gap-2">
-							<Label for="otp-password">設定後台密碼</Label>
+							<Label for="otp-password">{t("設定後台密碼")}</Label>
 							<Input
 								id="otp-password"
 								type="password"
 								autocomplete="new-password"
 								maxlength={128}
 								bind:value={vPassword}
-								placeholder="至少 8 碼"
+								placeholder={t("至少 8 碼")}
 							/>
 						</div>
 						<div class="grid gap-2">
-							<Label for="otp-confirm">再次輸入密碼</Label>
+							<Label for="otp-confirm">{t("再次輸入密碼")}</Label>
 							<Input
 								id="otp-confirm"
 								type="password"
@@ -427,8 +427,7 @@
 						</div>
 					</div>
 					<p class="text-xs leading-relaxed text-muted-foreground">
-						之後就用這個信箱＋這組密碼登入院所後台。若這個信箱已經有 Cross
-						帳號，會沿用原本的密碼，這裡填的不會生效。
+						{t("之後就用這個信箱＋這組密碼登入院所後台。若這個信箱已經有 Cross 帳號，會沿用原本的密碼，這裡填的不會生效。")}
 					</p>
 				</div>
 
@@ -450,28 +449,28 @@
 					<Button type="submit" size="lg" class="w-full" disabled={isVerifying}>
 						{#if isVerifying}
 							<Loader2 class="size-4 animate-spin" />
-							開通中…
+							{t("開通中…")}
 						{:else}
-							完成驗證，進入後台
+							{t("完成驗證，進入後台")}
 							<ArrowRight class="size-4" />
 						{/if}
 					</Button>
 					<p class="text-center text-sm text-muted-foreground">
-						沒收到信？看看垃圾信匣，或
+						{t("沒收到信？看看垃圾信匣，或")}
 						<button
 							type="button"
 							onclick={handleResend}
 							disabled={resendIn > 0 || isResending}
 							class="font-medium text-primary underline-offset-2 enabled:hover:underline disabled:cursor-not-allowed disabled:text-muted-foreground"
 						>
-							{resendIn > 0 ? `重新寄送（${resendIn} 秒後可用）` : isResending ? "寄送中…" : "重新寄送驗證碼"}
+							{resendIn > 0 ? t("重新寄送（{0} 秒後可用）", [resendIn]) : isResending ? t("寄送中…") : t("重新寄送驗證碼")}
 						</button>
 					</p>
 					<!-- 已完成驗證的人重送表單不會再收到碼——給一條登入逃生口，別讓他卡死 -->
 					<p class="text-center text-xs text-muted-foreground">
-						已經完成過驗證了？直接
-						<a href="/admin/login" class="font-medium text-primary underline-offset-2 hover:underline">前往登入</a
-						>。帳號開通後即可整理院所資料，準備好後自行公開上架。
+						{t("已經完成過驗證了？直接")}
+						<a href={l("/admin/login")} class="font-medium text-primary underline-offset-2 hover:underline">{t("前往登入")}</a
+						>{t("。帳號開通後即可整理院所資料，準備好後自行公開上架。")}
 					</p>
 				</div>
 			</div>
@@ -490,7 +489,7 @@
 		</div>
 
 		<div class="space-y-7 p-6 sm:p-8">
-			{#if planInterest}<p role="status" class="rounded-xl bg-primary/5 p-3 text-sm">目前想了解：{PLAN_LABELS[planInterest.id]}版，可在服務資訊步驟調整。</p>{/if}
+			{#if planInterest}<p role="status" class="rounded-xl bg-primary/5 p-3 text-sm">{t("目前想了解：{0}版，可在服務資訊步驟調整。", [PLAN_LABELS[planInterest.id]])}</p>{/if}
 			<!-- 進度：讓人知道還剩幾步，而不是面對一片問不完的欄位 -->
 			<div>
 				<div aria-hidden="true" class="flex items-center gap-2">
@@ -505,11 +504,11 @@
 					tabindex="-1"
 					class="mt-4 text-xl font-bold tracking-tight text-foreground outline-none"
 				>
-					{JOIN_STEPS[step].title}
+					{t(JOIN_STEPS[step].title)}
 				</h2>
 				<p class="mt-1 text-sm text-muted-foreground">
-					第 {step + 1} / {JOIN_STEPS.length} 步 · {JOIN_STEPS[step].hint}{#if step === 1}
-						· 標示 <span class="text-destructive">*</span> 為必填{/if}
+					{t("第 {0} / {1} 步 · {2}", [step + 1, JOIN_STEPS.length, JOIN_STEPS[step].hint])}{#if step === 1}
+						{t("· 標示")} <span class="text-destructive">*</span> {t("為必填")}{/if}
 				</p>
 			</div>
 
@@ -528,17 +527,17 @@
 			<fieldset hidden={step !== 1} disabled={!interactive || step !== 1} class="space-y-4">
 				<div class="grid gap-4 sm:grid-cols-2">
 					<div class="grid gap-2 sm:col-span-2">
-						<Label for="business_name">商家名稱 <span class="text-destructive">*</span></Label>
-						<Input id="business_name" bind:value={form.business_name} placeholder="例：康博美學診所" required />
+						<Label for="business_name">{t("商家名稱")} <span class="text-destructive">*</span></Label>
+						<Input id="business_name" bind:value={form.business_name} placeholder={t("例：康博美學診所")} required />
 					</div>
 
 					<div class="grid gap-2">
-						<Label for="contact_name">聯絡人姓名 <span class="text-destructive">*</span></Label>
-						<Input id="contact_name" bind:value={form.contact_name} placeholder="王小明" required />
+						<Label for="contact_name">{t("聯絡人姓名")} <span class="text-destructive">*</span></Label>
+						<Input id="contact_name" bind:value={form.contact_name} placeholder={t("王小明")} required />
 					</div>
 
 					<div class="grid gap-2">
-						<Label for="phone">聯絡電話 <span class="text-destructive">*</span></Label>
+						<Label for="phone">{t("聯絡電話")} <span class="text-destructive">*</span></Label>
 						<Input id="phone" type="tel" bind:value={form.phone} placeholder="0912345678" required />
 					</div>
 
@@ -554,32 +553,32 @@
 					</div>
 
 					<div class="grid gap-2">
-						<Label for="city">縣市 <span class="text-destructive">*</span></Label>
-						<Select type="single" items={cityItems} value={form.city} onValueChange={(v) => (form.city = v)}>
-							<SelectTrigger id="city" class="w-full"><SelectValue placeholder="請選擇縣市" /></SelectTrigger>
+						<Label for="city">{t("縣市")} <span class="text-destructive">*</span></Label>
+						<Select type="single" items={cityItems} value={t(form.city)} onValueChange={(v) => (form.city = v)}>
+							<SelectTrigger id="city" class="w-full"><SelectValue placeholder={t("請選擇縣市")} /></SelectTrigger>
 							<SelectContent>
 								{#each cityItems as city (city.value)}
-									<SelectItem value={city.value} label={city.label} />
+									<SelectItem value={city.value} label={t(city.label)} />
 								{/each}
 							</SelectContent>
 						</Select>
 					</div>
 
 					<div class="grid gap-2 sm:col-span-2">
-						<Label for="address">地址</Label>
-						<Input id="address" bind:value={form.address} placeholder="完整地址（選填）" />
+						<Label for="address">{t("地址")}</Label>
+						<Input id="address" bind:value={form.address} placeholder={t("完整地址（選填）")} />
 					</div>
 				</div>
 			</fieldset>
 
 			<!-- ③ 服務資訊 -->
 			<fieldset hidden={step !== 2} disabled={!interactive || step !== 2} class="space-y-4">
-                <div class="grid gap-2"><Label for="plan-interest">想了解的方案</Label><Select type="single" items={planItems} value={planInterest?.id ?? "undecided"} onValueChange={(value) => { void goto(`/join/apply${value !== "undecided" ? `?plan=${value}` : ""}`, { shallow: true, replace: true, reset: false, state: page.state }); }}><SelectTrigger id="plan-interest" class="w-full"><SelectValue /></SelectTrigger><SelectContent>{#each planItems as item (item.value)}<SelectItem value={item.value} label={item.label} />{/each}</SelectContent></Select><p class="text-xs leading-6 text-muted-foreground">這是需求意向，可調整；送出申請不會扣款或訂購方案。</p></div>
+                <div class="grid gap-2"><Label for="plan-interest">{t("想了解的方案")}</Label><Select type="single" items={planItems} value={planInterest?.id ?? "undecided"} onValueChange={(value) => { void goto(`/join/apply${value !== "undecided" ? `?plan=${value}` : ""}`, { shallow: true, replace: true, reset: false, state: page.state }); }}><SelectTrigger id="plan-interest" class="w-full"><SelectValue /></SelectTrigger><SelectContent>{#each planItems as item (item.value)}<SelectItem value={item.value} label={t(item.label)} />{/each}</SelectContent></Select><p class="text-xs leading-6 text-muted-foreground">{t("這是需求意向，可調整；送出申請不會扣款或訂購方案。")}</p></div>
 				<!-- 主要服務子類別：多選 chip（依所選大類動態切換清單） -->
 				<div class="grid gap-2">
 					<Label
-						>{isClinic ? "主要科別" : "主要服務項目"}<span class="ml-1 text-xs font-normal text-muted-foreground"
-							>可複選</span
+						>{isClinic ? t("主要科別") : t("主要服務項目")}<span class="ml-1 text-xs font-normal text-muted-foreground"
+							>{t("可複選")}</span
 						></Label
 					>
 					{#if categoryOptions.length > 0}
@@ -591,14 +590,14 @@
 							{/each}
 						</div>
 					{:else}
-						<p class="text-sm text-muted-foreground">此類型暫無預設項目，請於下方補充說明。</p>
+						<p class="text-sm text-muted-foreground">{t("此類型暫無預設項目，請於下方補充說明。")}</p>
 					{/if}
 				</div>
 
 				<!-- 付費類型：診所專屬 -->
 				{#if isClinic}
 					<div class="grid gap-2 sm:max-w-[240px]">
-						<Label for="payment_type">付費類型</Label>
+						<Label for="payment_type">{t("付費類型")}</Label>
 						<Select
 							type="single"
 							items={paymentItems}
@@ -608,7 +607,7 @@
 							<SelectTrigger id="payment_type" class="w-full"><SelectValue /></SelectTrigger>
 							<SelectContent>
 								{#each paymentItems as option (option.value)}
-									<SelectItem value={option.value} label={option.label} />
+									<SelectItem value={option.value} label={t(option.label)} />
 								{/each}
 							</SelectContent>
 						</Select>
@@ -617,37 +616,37 @@
 
 				<!-- 補充說明：自由文字（與多選並存） -->
 				<div class="grid gap-2">
-					<Label for="services">其他服務項目（補充）</Label>
+					<Label for="services">{t("其他服務項目（補充）")}</Label>
 					<Input
 						id="services"
 						bind:value={form.services}
-						placeholder={SERVICE_PLACEHOLDERS[form.category] ?? "未列於上方的服務可在此補充（選填）"}
+						placeholder={SERVICE_PLACEHOLDERS[form.category] ?? t("未列於上方的服務可在此補充（選填）")}
 					/>
 				</div>
 
 				<div class="grid gap-2 sm:max-w-[240px]">
-					<Label for="team_size">團隊規模</Label>
+					<Label for="team_size">{t("團隊規模")}</Label>
 					<Select
 						type="single"
 						items={teamSizeItems}
 						value={form.team_size}
 						onValueChange={(v) => (form.team_size = v)}
 					>
-						<SelectTrigger id="team_size" class="w-full"><SelectValue placeholder="請選擇（選填）" /></SelectTrigger>
+						<SelectTrigger id="team_size" class="w-full"><SelectValue placeholder={t("請選擇（選填）")} /></SelectTrigger>
 						<SelectContent>
 							{#each teamSizeItems as option (option.value)}
-								<SelectItem value={option.value} label={option.label} />
+								<SelectItem value={option.value} label={t(option.label)} />
 							{/each}
 						</SelectContent>
 					</Select>
 				</div>
 
 				<div class="grid gap-2">
-					<Label for="message">備註 / 想了解的服務</Label>
+					<Label for="message">{t("備註 / 想了解的服務")}</Label>
 					<Textarea
 						id="message"
 						bind:value={form.message}
-						placeholder="想了解的方案、希望開通的功能，或任何想讓我們知道的事（選填）"
+						placeholder={t("想了解的方案、希望開通的功能，或任何想讓我們知道的事（選填）")}
 						rows={4}
 					/>
 				</div>
@@ -680,28 +679,28 @@
 							}}
 							disabled={isSubmitting}
 						>
-							上一步
+							{t("上一步")}
 						</Button>
 					{/if}
 					{#if step < JOIN_STEPS.length - 1}
 						<Button type="button" size="lg" class="group/next flex-1" disabled={!interactive} onclick={goNext}>
-							下一步
+							{t("下一步")}
 							<ArrowRight class="size-4 transition-transform group-hover/next:translate-x-0.5" />
 						</Button>
 					{:else}
 						<Button type="submit" size="lg" class="group/submit flex-1" disabled={isSubmitting || !canSubmit}>
 							{#if isSubmitting}
 								<Loader2 class="size-4 animate-spin" />
-								送出中…
+								{t("送出中…")}
 							{:else}
-								送出加入申請
+								{t("送出加入申請")}
 								<ArrowRight class="size-4 transition-transform group-hover/submit:translate-x-0.5" />
 							{/if}
 						</Button>
 					{/if}
 				</div>
 				{#if step === JOIN_STEPS.length - 1}
-					<p class="text-center text-xs text-muted-foreground">送出後輸入寄到信箱的 6 位數驗證碼，後台立即開通。</p>
+					<p class="text-center text-xs text-muted-foreground">{t("送出後輸入寄到信箱的 6 位數驗證碼，後台立即開通。")}</p>
 				{/if}
 			</div>
 		</div>

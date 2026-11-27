@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { l, t } from "#lib/i18n.ts";
 	import ArrowLeft from "@lucide/svelte/icons/arrow-left";
 	import Seo from "#lib/components/Seo.svelte";
 	import JoinForm from "#lib/components/join/JoinForm.svelte";
@@ -23,17 +24,17 @@
 	<main class="flex-1">
 		<PageIntro
 			compact
-			eyebrow="CROSS PARTNERS / 開始申請"
-			title="成為 Cross 合作夥伴"
-			description="填寫資料並驗證信箱，即可進後台設定並開始 30 天完整功能試用。準備好後自行公開上架，完成排班設定即可開放線上預約。"
+			eyebrow={t("CROSS PARTNERS / 開始申請")}
+			title={t("成為 Cross 合作夥伴")}
+			description={t("填寫資料並驗證信箱，即可進後台設定並開始 30 天完整功能試用。準備好後自行公開上架，完成排班設定即可開放線上預約。")}
 		/>
 		<div class="container mx-auto max-w-2xl px-4 py-10 sm:py-14">
 			<a
-				href="/join"
+				href={l("/join")}
 				class="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
 			>
 				<ArrowLeft class="size-4" />
-				回夥伴加入
+				{t("回夥伴加入")}
 			</a>
 			<div class="mt-6">
 				<JoinForm />

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from "#lib/i18n.ts";
   import ContentSkeleton from "#lib/components/loading/ContentSkeleton.svelte";
   import MemberLoading from "#lib/components/member/MemberLoading.svelte";
 	import PencilIcon from "@lucide/svelte/icons/pencil";
@@ -79,7 +80,7 @@
 </script>
 
 {#if !guard.ready}
-	<MemberLoading title="預約對象" variant="list" />
+	<MemberLoading title={t("預約對象")} variant="list" />
 {:else}
 	<div class="min-h-[60vh] bg-background">
 		<!-- Header -->
@@ -87,13 +88,13 @@
 			<div class="mx-auto flex max-w-4xl items-center justify-between">
 				<div class="flex items-center gap-3">
 
-					<h1 class="text-lg font-bold text-foreground">預約對象</h1>
+					<h1 class="text-lg font-bold text-foreground">{t("預約對象")}</h1>
 				</div>
 				<!-- 已達上限時隱藏新增入口 -->
 				{#if !isLoading && canAddPatient}
 					<Button size="sm" onclick={() => (createOpen = true)}>
 						<PlusIcon class="mr-1.5 size-3.5" />
-						新增
+						{t("新增")}
 					</Button>
 				{/if}
 			</div>
@@ -103,18 +104,18 @@
 			<!-- 看診人達上限提示 -->
 			{#if !isLoading && !canAddPatient}
 				<p class="rounded-2xl bg-muted/60 px-4 py-3 text-center text-xs text-muted-foreground">
-					最多可建立 {MAX_PATIENTS} 位看診人，如需新增請先刪除其他看診人
+					{t("最多可建立 {0} 位看診人，如需新增請先刪除其他看診人", [MAX_PATIENTS])}
 				</p>
 			{/if}
 			{#if isLoading}
-				<ContentSkeleton variant="list" label="正在載入預約對象…" />
+				<ContentSkeleton variant="list" label={t("正在載入預約對象…")} />
 			{:else if patients.length === 0}
 				<Card class="flex flex-col items-center gap-3 p-8 text-center">
 					<UserCheck class="size-10 text-muted-foreground" />
-					<p class="text-sm text-muted-foreground">尚無看診對象，請先新增</p>
+					<p class="text-sm text-muted-foreground">{t("尚無看診對象，請先新增")}</p>
 					<Button size="sm" onclick={() => (createOpen = true)}>
 						<PlusIcon class="mr-1.5 size-3.5" />
-						新增看診對象
+						{t("新增看診對象")}
 					</Button>
 				</Card>
 			{:else}
@@ -134,8 +135,8 @@
 									</span>
 								</div>
 								<div class="mt-1 text-xs tabular-nums text-muted-foreground">
-									{IDENTIFIER_TYPE_LABELS[patient.identifier_type]}
-									****{patient.identifier_last4} · {patient.birth_date} · {patient.gender === "M" ? "男" : "女"}
+									{t(IDENTIFIER_TYPE_LABELS[patient.identifier_type])}
+									****{patient.identifier_last4} · {patient.birth_date} · {patient.gender === "M" ? t("男") : t("女")}
 								</div>
 								{#if patient.phone}
 									<div class="mt-0.5 text-xs tabular-nums text-muted-foreground">{patient.phone}</div>
@@ -146,7 +147,7 @@
 									variant="ghost"
 									size="icon-sm"
 									onclick={() => (editTarget = patient)}
-									title="編輯"
+									title={t("編輯")}
 									class="text-muted-foreground hover:text-primary"
 								>
 									<PencilIcon class="size-4" />
@@ -155,7 +156,7 @@
 									variant="ghost"
 									size="icon-sm"
 									onclick={() => (deleteTarget = patient)}
-									title="刪除"
+									title={t("刪除")}
 									class="text-muted-foreground hover:text-destructive"
 								>
 									<Trash2Icon class="size-4" />
@@ -191,13 +192,13 @@
 		>
 			<DialogContent class="sm:max-w-[400px]">
 				<DialogHeader>
-					<DialogTitle>確認刪除</DialogTitle>
-					<DialogDescription>確定要刪除「{deleteTarget?.name}」嗎？此操作無法復原。</DialogDescription>
+					<DialogTitle>{t("確認刪除")}</DialogTitle>
+					<DialogDescription>{t("確定要刪除「{0}」嗎？此操作無法復原。", [deleteTarget?.name])}</DialogDescription>
 				</DialogHeader>
 				<DialogFooter class="gap-2 sm:gap-3 sm:justify-end">
-					<Button variant="outline" onclick={() => (deleteTarget = null)} disabled={isDeleting}>取消</Button>
+					<Button variant="outline" onclick={() => (deleteTarget = null)} disabled={isDeleting}>{t("取消")}</Button>
 					<Button variant="destructive" onclick={handleDelete} disabled={isDeleting}>
-						{isDeleting ? "刪除中..." : "確認刪除"}
+						{isDeleting ? t("刪除中...") : t("確認刪除")}
 					</Button>
 				</DialogFooter>
 			</DialogContent>

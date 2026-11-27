@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { intl, t } from "#lib/i18n.ts";
   import { onMount, tick, untrack } from "svelte";
   import { today, type DateValue } from "@internationalized/date";
   import CalendarDays from "@lucide/svelte/icons/calendar-days";
@@ -60,7 +61,7 @@
   let draft = $state(untrack(() => value)),
     open = $state(false),
     touched = $state(false);
-  let fieldLabel = $state("日期");
+  let fieldLabel = $state(t("日期"));
   let content = $state<HTMLElement | null>(null);
   let placeholder = $state<DateValue>(
     untrack(() => calendarDate(value) ?? lower ?? todayDate),
@@ -95,7 +96,7 @@
       ref?.labels?.[0]?.textContent
         ?.replace(/\s+/g, " ")
         .trim()
-        .replace(/\s*\*$/, "") || "日期";
+        .replace(/\s*\*$/, "") || t("日期");
   });
 
   function publish(event: ChangeEvent) {
@@ -194,7 +195,7 @@
             size="icon"
             disabled={disabled || readonly}
             class="absolute top-0 right-0 size-11 rounded-full text-muted-foreground hover:text-primary"
-            aria-label={`開啟${fieldLabel}日曆`}
+            aria-label={t("開啟{0}日曆", [fieldLabel])}
           >
             <CalendarDays class="size-4" aria-hidden="true" />
           </Button>
@@ -224,13 +225,13 @@
         ref?.focus();
       }}
     >
-      <Popover.Title class="sr-only">選擇{fieldLabel}</Popover.Title>
+      <Popover.Title class="sr-only">{t("選擇{0}", [fieldLabel])}</Popover.Title>
       <Calendar
         type="single"
         value={selected}
         onValueChange={choose}
         bind:placeholder
-        locale="zh-TW"
+        locale={intl()}
         weekdayFormat="narrow"
         captionLayout="dropdown"
         {years}
@@ -253,7 +254,7 @@
           class="min-h-11"
           onclick={() => choose(todayDate)}
         >
-          今天
+          {t("今天")}
         </Button>
         {#if !required}<Button
             type="button"
@@ -261,12 +262,12 @@
             class="min-h-11"
             onclick={clear}
           >
-            清除日期
+            {t("清除日期")}
           </Button>{/if}
         <Popover.Close
           class="min-h-11 rounded-full px-4 text-sm font-medium hover:bg-muted"
         >
-          關閉
+          {t("關閉")}
         </Popover.Close>
       </div>
     </Popover.Content>

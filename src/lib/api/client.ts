@@ -1,4 +1,5 @@
 import { emitTokenExpired } from "../auth/auth-events.ts";
+import { tc } from "../i18n/core.ts";
 
 // 一律使用同源路徑，經 src/routes/api/v1/[...path]/+server.ts 代理到後端（後端網址只在該處）。
 // 伺服器端 load 須傳入 SvelteKit 的 fetch（options.fetch），相對路徑才會在內部解析到代理路由。
@@ -46,7 +47,7 @@ class ApiError extends Error {
  */
 class MissingFetchError extends Error {
   constructor(endpoint: string) {
-    super(`[api] server 端呼叫 ${endpoint} 未傳入 SvelteKit 的 fetch`);
+    super(tc("[api] server 端呼叫 {0} 未傳入 SvelteKit 的 fetch", [endpoint]));
     this.name = "MissingFetchError";
   }
 }
@@ -99,7 +100,7 @@ async function request<T>(
   options: RequestOptions = {}
 ): Promise<T> {
   // 示範頁的所有 API 都在分頁記憶體處理；不附帶 token、不允許未實作端點回退正式 API。
-  if (typeof window !== "undefined" && /^\/demo\/?$/.test(window.location?.pathname ?? "")) {
+  if (typeof window !== "undefined" && /^(\/en)?\/demo\/?$/.test(window.location?.pathname ?? "")) {
     const { getDemoSession, DemoError } = await import("../demo/session.ts");
     try { return await getDemoSession().request(endpoint, options) as T; }
     catch (error) {
@@ -160,7 +161,7 @@ async function request<T>(
   } catch (error) {
     // 網路錯誤（伺服器無法連線、CORS 問題等）
     throw new ApiError(0, "Network Error", {
-      message: "無法連線到伺服器，請檢查網路連線或稍後再試",
+      message: tc("無法連線到伺服器，請檢查網路連線或稍後再試"),
       originalError: error instanceof Error ? error.message : String(error),
     });
   }

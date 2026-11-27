@@ -15,6 +15,7 @@
 </script>
 
 <script lang="ts">
+	import { l, t } from "#lib/i18n.ts";
 	import ArrowUpRight from "@lucide/svelte/icons/arrow-up-right";
 	import Clock from "@lucide/svelte/icons/clock";
 	import Crown from "@lucide/svelte/icons/crown";
@@ -75,8 +76,8 @@
 		const today = clinic.business_hours?.find((h) => h.day === taipeiWeekday());
 		return clinic.business_hours?.length
 			? today && !today.is_closed
-				? `今日 ${formatBusinessHours(today)}`
-				: "今日休息"
+				? t("今日 {0}", [formatBusinessHours(today)])
+				: t("今日休息")
 			: undefined;
 	});
 </script>
@@ -97,30 +98,30 @@
 					<!-- 精選置頂（付費曝光）：金色 badge 置於最前，視覺優先 -->
 					{#if clinic.is_featured}
 						<Badge class="gap-1 border-0 bg-gradient-to-r from-amber-400 to-amber-500 text-amber-950 shadow-sm"
-							><Crown class="size-3.5" />精選</Badge
+							><Crown class="size-3.5" />{t("精選")}</Badge
 						>
 					{/if}
 					{#if clinic.facility_type && TypeIcon}
 						<Badge class={cn("gap-1 border-0", FACILITY_TYPE_COLORS[clinic.facility_type])}
-							><TypeIcon />{FACILITY_TYPE_LABELS[clinic.facility_type]}</Badge
+							><TypeIcon />{t(FACILITY_TYPE_LABELS[clinic.facility_type])}</Badge
 						>
 					{/if}
 					<!-- 付款方式（健保 / 自費 / 健保+自費），取代舊 self_pay 大類語意 -->
 					{#if clinic.payment_type}
 						<Badge variant="outline" class="text-muted-foreground">
-							{PAYMENT_TYPES[clinic.payment_type]}
+							{t(PAYMENT_TYPES[clinic.payment_type])}
 						</Badge>
 					{/if}
 					{#if showHospitalLevel}
 						<Badge variant="secondary" class="bg-accent text-accent-foreground">
-							{HOSPITAL_LEVELS[clinic.hospital_level]}
+							{t(HOSPITAL_LEVELS[clinic.hospital_level])}
 						</Badge>
 					{/if}
 				</div>
 
 				<!-- 診所名稱 -->
 				<CardTitle class="text-lg leading-tight">
-					{#if onClick}<a href={`/clinic/${clinic.id}`} class="text-left leading-6 hover:text-primary"
+					{#if onClick}<a href={l(`/clinic/${clinic.id}`)} class="text-left leading-6 hover:text-primary"
 							>{clinic.clinic_name}</a
 						>{:else}{clinic.clinic_name}{/if}
 				</CardTitle>
@@ -136,7 +137,7 @@
 						</span>
 						<!-- 舊版 JSX 為 {review_count && …}：0 時 React 會輸出文字「0」，照舊 -->
 						{#if clinic.review_count}
-							<span class="text-xs text-muted-foreground">{clinic.review_count} 則評論</span>
+							<span class="text-xs text-muted-foreground">{t("{0} 則評論", [clinic.review_count])}</span>
 						{:else if clinic.review_count === 0}0{/if}
 					</CardDescription>
 				{/if}
@@ -171,7 +172,7 @@
 			{#if area}
 				<div class="flex items-center gap-2">
 					<MapPin class="h-4 w-4 shrink-0" />
-					<span class="truncate">{area}</span>
+					<span class="truncate">{area?.split(" ").map((part) => t(part)).join(" ")}</span>
 				</div>
 			{/if}
 			{#if todayHours}
@@ -181,14 +182,14 @@
 				</div>
 			{/if}
 		</div>
-		<Badge variant="secondary" class="w-fit whitespace-normal text-xs font-medium">{clinic.online_booking_enabled === true ? "可線上預約" : clinic.online_booking_enabled === false ? (clinic.phone_booking_enabled ? "電話／現場預約" : "現場預約") : "查看預約方式"}</Badge>
+		<Badge variant="secondary" class="w-fit whitespace-normal text-xs font-medium">{clinic.online_booking_enabled === true ? t("可線上預約") : clinic.online_booking_enabled === false ? (clinic.phone_booking_enabled ? t("電話／現場預約") : t("現場預約")) : t("查看預約方式")}</Badge>
 		<div class="mt-auto flex flex-wrap items-center gap-2 border-t border-border/70 pt-4">
 			{#if onClick}
-				<Button href={`/clinic/${clinic.id}`} variant="outline" class="min-h-11 min-w-0 flex-1 basis-32 justify-between gap-2 rounded-xl px-3 text-primary hover:text-primary">查看院所資訊 <ArrowUpRight class="size-4" /></Button>
-				<Button onclick={onClick} variant="ghost" size="sm" class="min-h-11 shrink-0 rounded-xl px-3 text-muted-foreground">快速檢視</Button>
+				<Button href={l(`/clinic/${clinic.id}`)} variant="outline" class="min-h-11 min-w-0 flex-1 basis-32 justify-between gap-2 rounded-xl px-3 text-primary hover:text-primary">{t("查看院所資訊")} <ArrowUpRight class="size-4" /></Button>
+				<Button onclick={onClick} variant="ghost" size="sm" class="min-h-11 shrink-0 rounded-xl px-3 text-muted-foreground">{t("快速檢視")}</Button>
 			{:else}
 				<span class="inline-flex min-h-10 items-center gap-2 text-sm font-semibold text-primary">
-					查看店家資訊 <ArrowUpRight class="size-4" />
+					{t("查看店家資訊")} <ArrowUpRight class="size-4" />
 				</span>
 			{/if}
 		</div>

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { l, t } from "#lib/i18n.ts";
 	import AnnouncementsSection from "#lib/components/clinic-detail/AnnouncementsSection.svelte";
 	import BookingCard from "#lib/components/clinic-detail/BookingCard.svelte";
 	import BusinessHoursSection from "#lib/components/clinic-detail/BusinessHoursSection.svelte";
@@ -20,7 +21,7 @@
 
 	const clinic = $derived(data.clinic);
 	const bookingHref = $derived(clinic.online_booking_enabled ? `/booking/${clinic.id}` : clinic.phone_booking_enabled && clinic.phone ? `tel:${clinic.phone}` : "#contact");
-	const bookingLabel = $derived(clinic.online_booking_enabled ? "選擇服務與時間" : clinic.phone_booking_enabled && clinic.phone ? "來電詢問與預約" : "查看到訪方式");
+	const bookingLabel = $derived(clinic.online_booking_enabled ? t("選擇服務與時間") : clinic.phone_booking_enabled && clinic.phone ? t("來電詢問與預約") : t("查看到訪方式"));
 </script>
 
 {#snippet servicesSection()}
@@ -44,8 +45,8 @@
 	<ClinicDetailHeader {clinic} />
 	{#if data.isDemo}<div class="home-container pt-6">
 			<p class="rounded-2xl border border-primary/20 bg-primary/5 p-4 text-sm leading-relaxed">
-				示範院所：本頁的團隊、地址、費用與班表僅供功能展示，不提供實際看診服務。
-				{#if !demoSession}<a href="/demo" class="mt-2 inline-flex min-h-11 items-center font-medium text-primary underline underline-offset-4">體驗新版示範門面、完整預約與院所後台 →</a>{/if}
+				{t("示範院所：本頁的團隊、地址、費用與班表僅供功能展示，不提供實際看診服務。")}
+				{#if !demoSession}<a href={l("/demo")} class="mt-2 inline-flex min-h-11 items-center font-medium text-primary underline underline-offset-4">{t("體驗新版示範門面、完整預約與院所後台 →")}</a>{/if}
 			</p>
 		</div>{/if}
 

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { l, t } from "#lib/i18n.ts";
 	import Calendar from "@lucide/svelte/icons/calendar";
 	import { Button } from "#lib/components/ui/button/index.js";
 	import { cn } from "#lib/utils.ts";
@@ -17,7 +18,7 @@
 	)}
 >
 	<!-- 圖示與文字間不留空白（與舊版 JSX 輸出相同） -->
-	<Button href={`/booking/${clinicId}`} size="lg" class="w-full shadow-lg"
-		><Calendar class="size-5" />查看可約時段</Button
+	<Button href={l(`/booking/${clinicId}`)} size="lg" class="w-full shadow-lg"
+		><Calendar class="size-5" />{t("查看可約時段")}</Button
 	>
 </div>

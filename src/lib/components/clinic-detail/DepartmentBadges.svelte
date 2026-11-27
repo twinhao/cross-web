@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from "#lib/i18n.ts";
 	import Stethoscope from "@lucide/svelte/icons/stethoscope";
 	import { Badge } from "#lib/components/ui/badge/index.js";
 	import { categoryLabel } from "#lib/api/service-categories.ts";
@@ -25,7 +26,7 @@
 
 <!-- 只在看診大類顯示「診療科別」；非看診不顯示（undefined 視為看診） -->
 {#if departments.length > 0 && !(facilityType && facilityType !== "healthcare")}
-	<SectionCard icon={Stethoscope} title="診療科別" class={className}>
+	<SectionCard icon={Stethoscope} title={t("診療科別")} class={className}>
 		<div class="flex flex-wrap gap-2">
 			<!-- 後端資料可能有重複 code：以索引為 key（同舊版 React 只警告、照樣渲染） -->
 			{#each departments as dept, i (i)}

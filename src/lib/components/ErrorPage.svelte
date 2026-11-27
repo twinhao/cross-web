@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { l, t } from "#lib/i18n.ts";
 	import FileQuestion from "@lucide/svelte/icons/file-question-mark";
 	import TriangleAlert from "@lucide/svelte/icons/triangle-alert";
 	import { page } from "$app/state";
@@ -12,9 +13,9 @@
 	let { status = 404, withSeo = false }: { status?: number; withSeo?: boolean } = $props();
 
 	const notFound = $derived(status === 404);
-	const title = $derived(notFound ? "找不到頁面" : "頁面發生錯誤");
+	const title = $derived(notFound ? t("找不到頁面") : t("頁面發生錯誤"));
 	const message = $derived(
-		notFound ? "網址可能有誤，或院所已下架。可以回首頁，或重新搜尋院所。" : "暫時無法顯示這個頁面，請稍後再試。",
+		notFound ? t("網址可能有誤，或院所已下架。可以回首頁，或重新搜尋院所。") : t("暫時無法顯示這個頁面，請稍後再試。"),
 	);
 
 	$effect(() => {
@@ -37,8 +38,8 @@
 			<Empty.Description>{message}</Empty.Description>
 		</Empty.Header>
 		<Empty.Content class="flex-row flex-wrap justify-center">
-			<Button href="/" class="min-h-11">回首頁</Button>
-			<Button href="/search" variant="outline" class="min-h-11">搜尋院所</Button>
+			<Button href={l("/")} class="min-h-11">{t("回首頁")}</Button>
+			<Button href={l("/search")} variant="outline" class="min-h-11">{t("搜尋院所")}</Button>
 		</Empty.Content>
 	</Empty.Root>
 </PublicFrame>

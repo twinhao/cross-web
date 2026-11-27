@@ -157,7 +157,7 @@
   }
   function hrefFor(key: string) {
     const url = new SvelteURL(page.url.href);
-    url.pathname = demoSession ? "/demo" : `/admin/clinics/${facilityId}`;
+    url.pathname = demoSession ? (window.location.pathname.startsWith("/en/") ? "/en/demo" : "/demo") : `/admin/clinics/${facilityId}`;
     if (demoSession) url.searchParams.set("mode", "admin");
     url.search = workspaceParams(url.searchParams, tab, key, taipeiToday()).toString();
     return url.pathname + url.search;

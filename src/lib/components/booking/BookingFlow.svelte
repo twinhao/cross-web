@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { l, t } from "#lib/i18n.ts";
 	import { untrack } from "svelte";
 	import { tick } from "svelte";
 	import { Button } from "#lib/components/ui/button/index.js";
@@ -139,11 +140,11 @@
 	);
 
 	// 下一步按鈕文字
-	const nextButtonLabel = $derived(demoSession && currentStep === 3 ? "完成示範預約" : nextButtonLabelFor(currentStep, auth.isAuthenticated, isDemo));
+	const nextButtonLabel = $derived(demoSession && currentStep === 3 ? t("完成示範預約") : nextButtonLabelFor(currentStep, auth.isAuthenticated, isDemo));
 
 	// sticky 按鈕上方的選取摘要提示
 	const submitHint = $derived(submitHintFor(selection, currentStep));
-  const actionHint = $derived(isDemo ? "示範院所不會建立實際預約" : isSubmitting ? "正在確認名額，請稍候" : !selection.service ? "先選擇一項想預約的服務" : currentStep === 2 && (!selection.date || !selection.timeSlot) ? "選擇日期與時段後，即可繼續" : currentStep === 3 && auth.isAuthenticated && !selectedPatient ? "請選擇本次預約對象" : currentStep === 3 && auth.isAuthenticated && !formData.privacyAccepted ? "請核對資料並勾選同意條款" : submitHint);
+  const actionHint = $derived(isDemo ? t("示範院所不會建立實際預約") : isSubmitting ? t("正在確認名額，請稍候") : !selection.service ? t("先選擇一項想預約的服務") : currentStep === 2 && (!selection.date || !selection.timeSlot) ? t("選擇日期與時段後，即可繼續") : currentStep === 3 && auth.isAuthenticated && !selectedPatient ? t("請選擇本次預約對象") : currentStep === 3 && auth.isAuthenticated && !formData.privacyAccepted ? t("請核對資料並勾選同意條款") : submitHint);
 
 
 	// 處理下一步
@@ -154,7 +155,7 @@
 			if (isDemo || !validSlot) return;
 			if (!auth.isAuthenticated) {
 				saveBookingDraft(sessionStore, clinicId, selection);
-				goto(bookingAuthPath(page.url.pathname));
+				goto(l(bookingAuthPath(page.url.pathname)));
 				return;
 			}
 			// 送出預約
@@ -176,15 +177,15 @@
 				});
 
 				// 導向成功頁（舊版 router.push 不等待導航完成，送出鈕隨即恢復）
-				goto(demoSession ? `/demo?mode=success&booking=${encodeURIComponent(response.id)}` : bookingSuccessPath(clinicId, response.id, response.booking_number));
+				goto(l(demoSession ? `/demo?mode=success&booking=${encodeURIComponent(response.id)}` : bookingSuccessPath(clinicId, response.id, response.booking_number)));
 			} catch (error) {
 				console.error("Booking failed:", error);
 				const status = error && typeof error === "object" && "status" in error ? error.status : null;
         if (status === 409) {
-          submitError = "此時段已無法預約，請重新選擇可約時間。";
+          submitError = t("此時段已無法預約，請重新選擇可約時間。");
           store.dispatch({ type: "GO_TO_STEP", payload: 2 });
           loadSlots();
-        } else submitError = "預約未完成，請稍後重試；你的選擇與填寫資料已保留。";
+        } else submitError = t("預約未完成，請稍後重試；你的選擇與填寫資料已保留。");
         await focusStep();
 			} finally {
 				isSubmitting = false;
@@ -209,50 +210,50 @@
   <BookingStepper {currentStep} onStepClick={handleStepClick} {primaryColor}/>
   <div class="mx-auto grid w-full max-w-6xl items-start gap-8 px-4 py-6 sm:px-6 sm:py-8 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-12">
     <div bind:this={stepContent} tabindex="-1" class="min-w-0 scroll-mt-44 outline-none">
-      <p class="mb-3 text-xs text-muted-foreground">步驟 {currentStep} / 3</p>
-      {#if isDemo}<p class="mb-5 rounded-xl border border-primary/15 bg-primary/5 p-4 text-sm leading-6">這是示範院所，可體驗選擇流程，不會建立實際預約。<a href="/search" class="ml-1 text-primary underline">查看合作店家</a></p>{/if}
+      <p class="mb-3 text-xs text-muted-foreground">{t("步驟 {0} / 3", [currentStep])}</p>
+      {#if isDemo}<p class="mb-5 rounded-xl border border-primary/15 bg-primary/5 p-4 text-sm leading-6">{t("這是示範院所，可體驗選擇流程，不會建立實際預約。")}<a href={l("/search")} class="ml-1 text-primary underline">{t("查看合作店家")}</a></p>{/if}
       {#if submitError}<div role="alert" class="mb-5 rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm leading-6 text-destructive">{submitError}</div>{/if}
       {#if currentStep === 1}
         <ServiceList {services} selectedService={selection.service} onSelectService={service => store.dispatch({type:"SET_SERVICE",payload:service})} {primaryColor} {paymentType}/>
       {:else if currentStep === 2}
         <div class="space-y-6">
-          <div><h2 class="text-xl font-semibold tracking-tight">選擇預約時間</h2><p class="mt-2 text-sm leading-6 text-muted-foreground">選擇服務人員，再挑選適合你的日期與時段。</p></div>
+          <div><h2 class="text-xl font-semibold tracking-tight">{t("選擇預約時間")}</h2><p class="mt-2 text-sm leading-6 text-muted-foreground">{t("選擇服務人員，再挑選適合你的日期與時段。")}</p></div>
           <DoctorSelector {doctors} selectedDoctor={selectedDoctor} onSelectDoctor={doctor => store.dispatch({type:"SET_DOCTOR",payload:doctor})} {primaryColor}/>
-          <BookingSection title="日期與時段">
+          <BookingSection title={t("日期與時段")}>
             {#if slots.isLoading}
-              <div role="status" aria-label="載入可約時段中" class="space-y-4"><Skeleton class="h-8 w-36"/><Skeleton class="h-64 w-full rounded-xl"/></div>
+              <div role="status" aria-label={t("載入可約時段中")} class="space-y-4"><Skeleton class="h-8 w-36"/><Skeleton class="h-64 w-full rounded-xl"/></div>
             {:else if slots.error}
-              <div role="alert" class="space-y-3 py-6 text-center"><p class="text-sm text-muted-foreground">無法載入可預約時段，請稍後再試</p><Button variant="outline" class="min-h-11 rounded-xl" onclick={loadSlots}>重新載入</Button></div>
+              <div role="alert" class="space-y-3 py-6 text-center"><p class="text-sm text-muted-foreground">{t("無法載入可預約時段，請稍後再試")}</p><Button variant="outline" class="min-h-11 rounded-xl" onclick={loadSlots}>{t("重新載入")}</Button></div>
             {:else}
               <div class="grid gap-6 @container xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
                 <div class="min-w-0">{#key `${selectedService?.id}-${selectedDoctor?.id}`}<DatePicker dates={slots.dates} selectedDate={selection.date} onSelectDate={chooseDate} {primaryColor}/>{/key}</div>
                 <div bind:this={timePanel} tabindex="-1" class="min-w-0 scroll-mt-44 border-t border-border/70 pt-5 outline-none xl:border-t-0 xl:border-l xl:pt-0 xl:pl-5">
-                  {#if selection.date}<h3 class="mb-4 text-sm font-semibold">{selection.date.slice(5).replace("-"," / ")} 的可約時間</h3><TimeSlotGrid slots={selectedDateSlots} selectedSlot={currentSlot ?? null} onSelectSlot={slot => {submitError=null;store.dispatch({type:"SET_TIME_SLOT",payload:slot});}} {primaryColor}/>{:else}<div class="rounded-xl bg-muted/40 p-5 text-sm leading-6 text-muted-foreground">先選擇左側或上方日曆的日期，即可查看當天時段。</div>{/if}
+                  {#if selection.date}<h3 class="mb-4 text-sm font-semibold">{t("{0} 的可約時間", [selection.date.slice(5).replace("-"," / ")])}</h3><TimeSlotGrid slots={selectedDateSlots} selectedSlot={currentSlot ?? null} onSelectSlot={slot => {submitError=null;store.dispatch({type:"SET_TIME_SLOT",payload:slot});}} {primaryColor}/>{:else}<div class="rounded-xl bg-muted/40 p-5 text-sm leading-6 text-muted-foreground">{t("先選擇左側或上方日曆的日期，即可查看當天時段。")}</div>{/if}
                 </div>
               </div>
             {/if}
-            {#if !slots.isLoading && !slots.error && selection.timeSlot && !currentSlot}<p class="mt-4 text-sm text-destructive" role="status">原先選取的時段已無法預約，請重新選擇。</p>{/if}
+            {#if !slots.isLoading && !slots.error && selection.timeSlot && !currentSlot}<p class="mt-4 text-sm text-destructive" role="status">{t("原先選取的時段已無法預約，請重新選擇。")}</p>{/if}
           </BookingSection>
         </div>
       {:else}
         <div class="space-y-6">
-          <div><h2 class="text-xl font-semibold tracking-tight">確認預約資料</h2><p class="mt-2 text-sm leading-6 text-muted-foreground">核對服務、時間與預約對象，確認後再送出。</p></div>
+          <div><h2 class="text-xl font-semibold tracking-tight">{t("確認預約資料")}</h2><p class="mt-2 text-sm leading-6 text-muted-foreground">{t("核對服務、時間與預約對象，確認後再送出。")}</p></div>
           <div class="lg:hidden"><BookingSummary clinic={clinicConfig} {selection} {paymentType} onEdit={handleStepClick} compact/></div>
-          {#if slots.isLoading}<div role="status" aria-label="正在重新確認可約名額…" aria-busy="true"><span class="sr-only">正在重新確認可約名額…</span><Skeleton class="h-4 w-48 max-w-full" aria-hidden="true" /></div>{:else if slots.error || !validSlot}<div role="alert" class="space-y-3 rounded-xl border p-4"><p class="text-sm">無法確認這個時段的剩餘名額，請返回重新選擇。</p><Button variant="outline" class="min-h-11 rounded-xl" onclick={() => handleStepClick(2)}>重新選擇時段</Button></div>{/if}
+          {#if slots.isLoading}<div role="status" aria-label={t("正在重新確認可約名額…")} aria-busy="true"><span class="sr-only">{t("正在重新確認可約名額…")}</span><Skeleton class="h-4 w-48 max-w-full" aria-hidden="true" /></div>{:else if slots.error || !validSlot}<div role="alert" class="space-y-3 rounded-xl border p-4"><p class="text-sm">{t("無法確認這個時段的剩餘名額，請返回重新選擇。")}</p><Button variant="outline" class="min-h-11 rounded-xl" onclick={() => handleStepClick(2)}>{t("重新選擇時段")}</Button></div>{/if}
           {#if auth.isAuthenticated && !isDemo}
             <fieldset disabled={isSubmitting} class="min-w-0 space-y-6">
-              <BookingSection title="這次為誰預約？"><PatientSelector selectedId={selectedPatient?.id || null} onSelect={patient => selectedPatient = patient}/></BookingSection>
-              <BookingSection title="備註與同意"><BookingForm {primaryColor}/></BookingSection>
+              <BookingSection title={t("這次為誰預約？")}><PatientSelector selectedId={selectedPatient?.id || null} onSelect={patient => selectedPatient = patient}/></BookingSection>
+              <BookingSection title={t("備註與同意")}><BookingForm {primaryColor}/></BookingSection>
             </fieldset>
           {:else if !isDemo}
-            <BookingSection title="登入後完成預約"><p class="text-sm leading-7 text-muted-foreground">登入後選擇本人或家人，即可完成預約。你選擇的服務與時間會暫存 30 分鐘，登入後會再次確認名額。</p></BookingSection>
+            <BookingSection title={t("登入後完成預約")}><p class="text-sm leading-7 text-muted-foreground">{t("登入後選擇本人或家人，即可完成預約。你選擇的服務與時間會暫存 30 分鐘，登入後會再次確認名額。")}</p></BookingSection>
           {/if}
         </div>
       {/if}
     </div>
-    <aside aria-label="預約摘要" class="hidden min-w-0 lg:sticky lg:top-44 lg:block">
+    <aside aria-label={t("預約摘要")} class="hidden min-w-0 lg:sticky lg:top-44 lg:block">
       <BookingSummary clinic={clinicConfig} {selection} {paymentType} onEdit={currentStep > 1 ? handleStepClick : undefined}/>
-      <p class="mt-4 px-1 text-xs leading-6 text-muted-foreground">{isDemo ? "示範體驗不會建立預約。" : "送出前不會保留名額，預約結果以成功確認頁為準。"}</p>
+      <p class="mt-4 px-1 text-xs leading-6 text-muted-foreground">{isDemo ? t("示範體驗不會建立預約。") : t("送出前不會保留名額，預約結果以成功確認頁為準。")}</p>
     </aside>
   </div>
   <StickySubmitButton label={nextButtonLabel} onClick={handleNext} onBack={currentStep > 1 ? () => handleStepClick((currentStep - 1) as 1 | 2) : undefined} disabled={!canProceed} isLoading={isSubmitting} {primaryColor} hint={actionHint}/>

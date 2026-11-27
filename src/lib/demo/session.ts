@@ -3,6 +3,7 @@ import { demoAnalytics, demoBoard, demoCurrentNumber, demoDurations, demoPatient
 import type { AppointmentStatus } from "../types/clinic.ts";
 import { FALLBACK_TAXONOMY } from "../api/service-categories.ts";
 import { schedulePresets, validSchedulePresets, SESSION_KEYS, type SchedulePresets } from "../schedule-presets.ts";
+import { tc } from "../i18n/core.ts";
 
 export class DemoError extends Error {
   status: number;
@@ -32,7 +33,7 @@ export function createDemoSession() {
   function reset() { for (const url of objectUrls) URL.revokeObjectURL(url); objectUrls.clear(); state = createDemoData(); presets = schedulePresets(); }
   function upload(body: RequestInit["body"]) {
     const file = body instanceof FormData ? body.get("file") : null;
-    if (!(file instanceof File) || !["image/jpeg", "image/png", "image/webp", "image/avif"].includes(file.type) || file.size > 5 * 1024 * 1024) throw new DemoError(422, "請選擇 5MB 內的 JPG、PNG、WebP 或 AVIF 圖片；圖片只保留在此分頁。");
+    if (!(file instanceof File) || !["image/jpeg", "image/png", "image/webp", "image/avif"].includes(file.type) || file.size > 5 * 1024 * 1024) throw new DemoError(422, tc("請選擇 5MB 內的 JPG、PNG、WebP 或 AVIF 圖片；圖片只保留在此分頁。"));
     const url = URL.createObjectURL(file); objectUrls.add(url); return url;
   }
   function gallery() { return { photos: state.photos, revision: String(state.galleryRevision), max_photos: 12 }; }
@@ -42,10 +43,10 @@ export function createDemoSession() {
       if (method === "POST") { const row = { ...defaults, ...body, id: newId(), facility_id: DEMO_ID, created_at: new Date().toISOString() }; collection.push(row); return row; }
     }
     const index = collection.findIndex(row => row.id === id);
-    if (index < 0) throw new DemoError(404, "找不到這筆示範資料，請重新整理後再試。");
+    if (index < 0) throw new DemoError(404, tc("找不到這筆示範資料，請重新整理後再試。"));
     if (method === "DELETE") { collection.splice(index, 1); return {}; }
     if (method === "PATCH") Object.assign(collection[index], body, { id, facility_id: DEMO_ID });
-    if (!["GET", "PATCH"].includes(method)) throw new DemoError(405, "此示範操作尚未提供。");
+    if (!["GET", "PATCH"].includes(method)) throw new DemoError(405, tc("此示範操作尚未提供。"));
     return collection[index];
   }
   /** 與後端 resource_booking 同規則：服務需要的每個分類各挑一台在 [開始, 結束+清潔) 沒被占用的診間／設備。 */
@@ -92,16 +93,16 @@ export function createDemoSession() {
     const serviceId = text(body.service_id), date = text(body.appointment_date), time = text(body.appointment_time).slice(0, 5);
     const requestedStaff = text(body.staff_id ?? body.doctor_id) || null;
     const person = state.staff.find(person => (!requestedStaff || person.id === requestedStaff) && available(serviceId, person.id, !online).some(day => day.date === date && day.slots.some(slot => slot.time === time && slot.isAvailable)));
-    if (!person) throw new DemoError(409, "此示範時段已不可用，請重新選擇。");
+    if (!person) throw new DemoError(409, tc("此示範時段已不可用，請重新選擇。"));
     const service = state.services.find(row => row.id === serviceId);
     const duration = number(service?.duration_minutes ?? state.facility.slot_duration);
     const picked = pickResources(service, date, minutes(time), duration);
-    if (!picked) throw new DemoError(409, "此時段沒有可用的診間或設備，請重新選擇。");
+    if (!picked) throw new DemoError(409, tc("此時段沒有可用的診間或設備，請重新選擇。"));
     let patient = state.patients.find(row => row.id === (online ? body.member_patient_id : body.patient_id));
     if (!online && body.patient_id) {
-      if (!patient) throw new DemoError(404, "示範客戶不存在。");
-      if (!patient.is_active) throw new DemoError(409, "此示範客戶已停用。");
-      if ([body.patient_name, body.patient_national_id, body.patient_phone, body.patient_gender].some(value => value != null)) throw new DemoError(422, "已選取客戶，請勿另送身分資料。");
+      if (!patient) throw new DemoError(404, tc("示範客戶不存在。"));
+      if (!patient.is_active) throw new DemoError(409, tc("此示範客戶已停用。"));
+      if ([body.patient_name, body.patient_national_id, body.patient_phone, body.patient_gender].some(value => value != null)) throw new DemoError(422, tc("已選取客戶，請勿另送身分資料。"));
     }
     if (!online && !body.patient_id) {
       patient = {id: newId(), name: text(body.patient_name), phone: text(body.patient_phone), gender: body.patient_gender ?? null,
@@ -117,7 +118,7 @@ export function createDemoSession() {
   }
   function handle(endpoint: string, options: Options = {}): unknown {
     const url = new URL(endpoint, "https://demo.invalid");
-    if (url.origin !== "https://demo.invalid") throw new DemoError(403, "示範環境不允許外部請求。");
+    if (url.origin !== "https://demo.invalid") throw new DemoError(403, tc("示範環境不允許外部請求。"));
     for (const [key, value] of Object.entries(options.params ?? {})) url.searchParams.set(key, value);
     const path = url.pathname, method = options.method ?? "GET";
     const body: Record<string, unknown> = typeof options.body === "string" ? JSON.parse(options.body) : {};
@@ -147,40 +148,40 @@ export function createDemoSession() {
       if (suffix === "/schedule" && method === "GET") {
         const offset = Number(url.searchParams.get("week_offset") ?? 0), current = new Date(`${demoDay()}T12:00:00Z`), weekday = (current.getUTCDay() + 6) % 7;
         const monday = demoDay(-weekday + offset * 7), end = demoDay(6 - weekday + offset * 7);
-        return { week_start: monday, week_end: end, week_offset: offset, entries: state.schedules.filter(row => text(row.schedule_date) >= monday && text(row.schedule_date) <= end).map(row => ({ date: row.schedule_date, weekday: (new Date(`${row.schedule_date}T12:00Z`).getUTCDay() + 6) % 7, session: row.session, start_time: row.start_time, end_time: row.end_time, doctor_id: row.staff_id, doctor_name: row.staff_name, department: "示範團隊" })) };
+        return { week_start: monday, week_end: end, week_offset: offset, entries: state.schedules.filter(row => text(row.schedule_date) >= monday && text(row.schedule_date) <= end).map(row => ({ date: row.schedule_date, weekday: (new Date(`${row.schedule_date}T12:00Z`).getUTCDay() + 6) % 7, session: row.session, start_time: row.start_time, end_time: row.end_time, doctor_id: row.staff_id, doctor_name: row.staff_name, department: tc("示範團隊") })) };
       }
     }
     const base = `/api/v1/medical-facilities/${DEMO_ID}`;
     if (path === base) {
       if (method === "PATCH") Object.assign(state.facility, body, { id: DEMO_ID });
-      if (!["GET", "PATCH"].includes(method)) throw new DemoError(403, "示範院所無法刪除，請使用重置示範。");
+      if (!["GET", "PATCH"].includes(method)) throw new DemoError(403, tc("示範院所無法刪除，請使用重置示範。"));
       return state.facility;
     }
     if (path.startsWith(base + "/")) {
       const parts = path.slice(base.length + 1).split("/"), [resource, id, child, childId] = parts;
       if (resource === "settings" && !id) {
-        if (!["GET", "PATCH"].includes(method)) throw new DemoError(405, "請使用讀取或更新設定。");
+        if (!["GET", "PATCH"].includes(method)) throw new DemoError(405, tc("請使用讀取或更新設定。"));
         if (method === "PATCH") {
           if ("schedule_presets" in body) {
             const value = body.schedule_presets;
             if (value !== null) {
               const entries = value as Partial<SchedulePresets> | undefined;
-              if (!entries || !SESSION_KEYS.every(key => typeof entries[key]?.start === "string" && typeof entries[key]?.end === "string") || !validSchedulePresets(entries as SchedulePresets)) throw new DemoError(422, "請填寫有效的常用時段。");
+              if (!entries || !SESSION_KEYS.every(key => typeof entries[key]?.start === "string" && typeof entries[key]?.end === "string") || !validSchedulePresets(entries as SchedulePresets)) throw new DemoError(422, tc("請填寫有效的常用時段。"));
             }
             presets = schedulePresets(value as SchedulePresets | null);
           }
           if ("business_hours" in body) state.facility.business_hours = body.business_hours as typeof state.facility.business_hours;
           if ("slot_duration" in body) {
             const duration = number(body.slot_duration);
-            if (!Number.isInteger(duration) || duration < 15 || duration > 240) throw new DemoError(422, "請填寫有效的預約間隔。");
+            if (!Number.isInteger(duration) || duration < 15 || duration > 240) throw new DemoError(422, tc("請填寫有效的預約間隔。"));
             state.facility.slot_duration = duration;
           }
         }
         return { business_hours: state.facility.business_hours, slot_duration: state.facility.slot_duration, schedule_presets: presets };
       }
       if (resource === "photos") {
-        if (method === "POST") { if (state.photos.length >= 12) throw new DemoError(422, "示範相簿最多 12 張照片。"); state.photos.push({ id: newId(), url: upload(options.body), caption: "自行上傳的示範照片" }); }
-        if (method === "PATCH") { if (String(state.galleryRevision) !== text(body.revision)) throw new DemoError(409, "示範相簿已更新，請重新開啟。"); const photos = body.photos as { id: string; caption: string }[]; state.photos = photos.map(p => ({ ...state.photos.find(row => row.id === p.id)!, caption: p.caption })).filter(p => p.url); }
+        if (method === "POST") { if (state.photos.length >= 12) throw new DemoError(422, tc("示範相簿最多 12 張照片。")); state.photos.push({ id: newId(), url: upload(options.body), caption: tc("自行上傳的示範照片") }); }
+        if (method === "PATCH") { if (String(state.galleryRevision) !== text(body.revision)) throw new DemoError(409, tc("示範相簿已更新，請重新開啟。")); const photos = body.photos as { id: string; caption: string }[]; state.photos = photos.map(p => ({ ...state.photos.find(row => row.id === p.id)!, caption: p.caption })).filter(p => p.url); }
         if (method === "DELETE") state.photos = state.photos.filter(p => p.id !== id);
         if (method !== "GET") state.galleryRevision++;
         return gallery();
@@ -193,7 +194,7 @@ export function createDemoSession() {
         if (method === "DELETE") state.assignments[id] = links.filter(serviceId => serviceId !== childId);
         return state.assignments[id].map(serviceId => ({ id: `${id}-${serviceId}`, service_id: serviceId, staff_id: id }));
       }
-      if (resource === "staff" && id && child === "avatar") { const person = state.staff.find(row => row.id === id); if (!person) throw new DemoError(404, "找不到示範人員。"); person.avatar_url = method === "DELETE" ? null : upload(options.body); return person; }
+      if (resource === "staff" && id && child === "avatar") { const person = state.staff.find(row => row.id === id); if (!person) throw new DemoError(404, tc("找不到示範人員。")); person.avatar_url = method === "DELETE" ? null : upload(options.body); return person; }
       if (resource === "staff" && id && child === "leaves") return method === "GET" && !childId ? state.leaves.filter(row => row.staff_id === id) : rows(state.leaves, childId, method, { ...body, staff_id: id });
       if (resource === "staff" && id && child === "schedules") return method === "GET" && !childId ? state.schedules.filter(row => row.staff_id === id) : rows(state.schedules, childId, method, { ...body, staff_id: id, staff_name: state.staff.find(row => row.id === id)?.name }, { is_available: true });
       if (resource === "staff") return rows(state.staff, id, method, body, { is_active: true, is_public_visible: true, is_bookable: true });
@@ -216,30 +217,30 @@ export function createDemoSession() {
       }
       if (resource === "appointments") {
         if (child) {
-          if (!id || !["check-in", "queue-defer"].includes(child)) throw new DemoError(403, "此示範預約操作尚未提供。");
-          if (method !== "POST") throw new DemoError(405, "報到請使用送出操作。");
+          if (!id || !["check-in", "queue-defer"].includes(child)) throw new DemoError(403, tc("此示範預約操作尚未提供。"));
+          if (method !== "POST") throw new DemoError(405, tc("報到請使用送出操作。"));
           const row = state.appointments.find(row => row.id === id);
-          if (!row) throw new DemoError(404, "找不到示範預約。");
+          if (!row) throw new DemoError(404, tc("找不到示範預約。"));
           if (child === "queue-defer") {
             const deferred = body.deferred === true;
-            if (row.appointment_date !== demoDay()) throw new DemoError(409, "過號與返回僅能操作今天的預約");
-            if (row.status !== "checked_in" && !(deferred && row.status === "in_progress")) throw new DemoError(409, "目前狀態無法處理過號或返回，請重新讀取名單");
+            if (row.appointment_date !== demoDay()) throw new DemoError(409, tc("過號與返回僅能操作今天的預約"));
+            if (row.status !== "checked_in" && !(deferred && row.status === "in_progress")) throw new DemoError(409, tc("目前狀態無法處理過號或返回，請重新讀取名單"));
             if (!!row.queue_deferred === deferred) return row;
-            if (row.status !== body.expected_status) throw new DemoError(409, "此客戶的服務狀態已更新，請重新讀取名單後確認");
-            transition(row, "checked_in", deferred ? "過號暫停" : "已返回，依原號碼接續", true);
+            if (row.status !== body.expected_status) throw new DemoError(409, tc("此客戶的服務狀態已更新，請重新讀取名單後確認"));
+            transition(row, "checked_in", deferred ? tc("過號暫停") : tc("已返回，依原號碼接續"), true);
             row.queue_deferred = deferred; return row;
           }
-          if (!["confirmed", "checked_in"].includes(text(row.status))) throw new DemoError(409, "目前狀態無法報到，請先核對預約。");
+          if (!["confirmed", "checked_in"].includes(text(row.status))) throw new DemoError(409, tc("目前狀態無法報到，請先核對預約。"));
           if (row.status === "confirmed") transition(row, "checked_in");
           return row;
         }
         if (!id && method === "POST") return addAppointment(body, false);
         if (id) {
           const row = state.appointments.find(a => a.id === id);
-          if (!row) throw new DemoError(404, "找不到示範預約。");
+          if (!row) throw new DemoError(404, tc("找不到示範預約。"));
           if (method === "PATCH") {
             if (body.status != null) {
-              if (!["confirmed", "checked_in", "in_progress", "completed", "cancelled", "no_show"].includes(text(body.status))) throw new DemoError(422, "無效的預約狀態。");
+              if (!["confirmed", "checked_in", "in_progress", "completed", "cancelled", "no_show"].includes(text(body.status))) throw new DemoError(422, tc("無效的預約狀態。"));
               transition(row, body.status as AppointmentStatus, body.status_reason ? text(body.status_reason) : null);
             }
             // 狀態事件由示範操作產生，表單不得覆蓋既有紀錄。
@@ -257,34 +258,34 @@ export function createDemoSession() {
         if (method === "POST") {
           const group = state.appointments.filter(a => a.appointment_date === date && (a.staff_id ?? null) === (body.staff_id ?? null));
           const current = group.filter(a => a.status === "in_progress");
-          if (body.require_idle === true && current.length) throw new DemoError(409, "目前仍有服務中的客戶，請先完成服務並重新整理叫號台");
+          if (body.require_idle === true && current.length) throw new DemoError(409, tc("目前仍有服務中的客戶，請先完成服務並重新整理叫號台"));
           const waiting = group.filter(a => a.status === "checked_in" && !a.queue_deferred).sort((a, b) => (a.queue_number == null ? Infinity : number(a.queue_number)) - (b.queue_number == null ? Infinity : number(b.queue_number)) || text(a.appointment_time).localeCompare(text(b.appointment_time)))[0];
-          if (!waiting) throw new DemoError(409, "目前沒有已報到的示範客人。");
-          if (body.expected_appointment_id && body.expected_appointment_id !== waiting.id) throw new DemoError(409, "候診順序已更新，請重新整理後確認下一位客戶");
+          if (!waiting) throw new DemoError(409, tc("目前沒有已報到的示範客人。"));
+          if (body.expected_appointment_id && body.expected_appointment_id !== waiting.id) throw new DemoError(409, tc("候診順序已更新，請重新整理後確認下一位客戶"));
           current.forEach(a => transition(a, "completed")); transition(waiting, "in_progress");
           return { called: { id: waiting.id, queue_number: waiting.queue_number ?? null, patient_name: waiting.patient_name, appointment_time: text(waiting.appointment_time).slice(0, 5), status: waiting.status }, current_number: waiting.queue_number ?? null };
         }
         return { date, groups: state.staff.map(person => { const list = state.appointments.filter(a => a.staff_id === person.id && a.appointment_date === date); return { staff_id: person.id, staff_name: person.name, current_number: demoCurrentNumber(list), waiting_count: list.filter(a => a.status === "checked_in" && !a.queue_deferred).length, appointments: list }; }) };
       }
       if (resource === "analytics") {
-        if (method !== "GET") throw new DemoError(405, "分析僅提供讀取。");
+        if (method !== "GET") throw new DemoError(405, tc("分析僅提供讀取。"));
         if (id === "visitor-count") return demoVisitors(state, url.searchParams);
         if (id === "doctor-durations") return demoDurations(state, url.searchParams);
         if (!id) return demoAnalytics(state, url.searchParams);
       }
     }
-    throw new DemoError(403, "此操作不提供示範；不會連線至正式資料或發送通知。請使用目前的示範功能或重置資料。");
+    throw new DemoError(403, tc("此操作不提供示範；不會連線至正式資料或發送通知。請使用目前的示範功能或重置資料。"));
   }
   return { reset, snapshot: () => structuredClone(state), booking: (id: string) => { const row = state.appointments.find(a => a.id === id); return row ? booking(row) : null; }, async request(endpoint: string, options?: Options): Promise<unknown> { return structuredClone(handle(endpoint, options)); } };
 }
 
 let session: ReturnType<typeof createDemoSession> | undefined;
-export function getDemoSession() { if (typeof window === "undefined") throw new Error("示範操作僅限瀏覽器分頁。"); return session ??= createDemoSession(); }
-export const isDemoPath = (path: string) => path === "/demo" || path === "/demo/";
+export function getDemoSession() { if (typeof window === "undefined") throw new Error(tc("示範操作僅限瀏覽器分頁。")); return session ??= createDemoSession(); }
+export const isDemoPath = (path: string) => /^(\/en)?\/demo\/?$/.test(path);
 
 /** SSR 資料讀取器的本機相容介面，永不呼叫網路 fetch。 */
 export const demoFetch: typeof fetch = async (input, init) => {
   const path = typeof input === "string" ? input : input instanceof URL ? input.pathname + input.search : new URL(input.url).pathname;
   try { return Response.json(await getDemoSession().request(path, init)); }
-  catch (error) { return Response.json({ detail: error instanceof Error ? error.message : "示範資料無法讀取" }, { status: error instanceof DemoError ? error.status : 500 }); }
+  catch (error) { return Response.json({ detail: error instanceof Error ? error.message : tc("示範資料無法讀取") }, { status: error instanceof DemoError ? error.status : 500 }); }
 };

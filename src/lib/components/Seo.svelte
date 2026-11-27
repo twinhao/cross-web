@@ -4,6 +4,8 @@
 	export const SITE_TITLE = "Cross | 線上預約與院所管理平台";
 	export const SITE_DESC =
 		"線上預約看診、醫美諮詢與療程，查詢院所服務及可預約時段。Cross 協助院所集中管理預約、人員排班與候診叫號。";
+	export const EN_KEYWORDS =
+		"online booking,clinic appointment,doctor appointment,aesthetic clinic,medical aesthetics,treatment booking,clinic management,staff scheduling,queue management,Taiwan clinics,Cross";
 	export const SITE_KEYWORDS =
 		"線上預約,線上掛號,看診預約,診所預約,醫美諮詢,療程預約,院所管理,排班管理,台灣診所,Cross";
 
@@ -49,6 +51,7 @@
 <script lang="ts">
 	import { jsonLdScript } from "#lib/seo/serialize-json-ld.ts";
 	import { SITE_SHARE_IMAGE } from "#lib/seo/social.ts";
+	import { l, locale, localizeHref, t } from "#lib/i18n.ts";
 
 	/**
 	 * 每頁可覆寫的 <head> 標籤（對應舊 Next metadata 合併後的輸出）。
@@ -70,33 +73,40 @@
 		twitter,
 	}: SeoProps = $props();
 
-	const absolute = (path: string) =>
-		/^https?:\/\//.test(path) ? path : path === "/" ? SITE_URL : `${SITE_URL}${path}`;
-	const pageTitle = $derived(title ? `${title} | ${SITE_NAME}` : SITE_TITLE);
-	const pageDesc = $derived(description ?? SITE_DESC);
+	// 英文版：文字經 t() 翻譯、站內網址加 /en，並輸出中英 hreflang
+	const en = $derived(locale() === "en");
+	const toAbs = (path: string) => (path === "/" ? SITE_URL : `${SITE_URL}${path}`);
+	// 本站網址（含完整網址）依語言加 /en；外站網址不變
+	const absolute = (url: string) => {
+		const path = url.startsWith(SITE_URL) ? url.slice(SITE_URL.length) || "/" : url;
+		return /^https?:\/\//.test(path) ? path : toAbs(l(path));
+	};
+	const sitePath = $derived(canonical.startsWith(SITE_URL) ? canonical.slice(SITE_URL.length) || "/" : canonical);
+	const pageTitle = $derived(title ? `${t(title)} | ${SITE_NAME}` : t(SITE_TITLE));
+	const pageDesc = $derived(t(description ?? SITE_DESC));
 
 	// og 群組：沒覆寫用全站值；有覆寫只取頁面給的欄位
 	const og = $derived(
 		openGraph
 			? {
 					...openGraph,
-					title: openGraph.title ?? pageTitle,
-					description: openGraph.description ?? pageDesc,
+					title: openGraph.title ? t(openGraph.title) : pageTitle,
+					description: openGraph.description ? t(openGraph.description) : pageDesc,
 					url: openGraph.url && absolute(openGraph.url),
 				}
 			: {
-					title: SITE_TITLE,
-					description: SITE_DESC,
-					url: SITE_URL,
+					title: t(SITE_TITLE),
+					description: t(SITE_DESC),
+					url: absolute("/"),
 					siteName: SITE_NAME,
-					locale: "zh_TW",
+					locale: en ? "en_US" : "zh_TW",
 					type: "website",
 				},
 	);
 	const tw = $derived({
 		card: twitter?.card ?? "summary_large_image",
-		title: twitter ? (twitter.title ?? og.title) : SITE_TITLE,
-		description: twitter ? (twitter.description ?? og.description) : SITE_DESC,
+		title: twitter?.title ? t(twitter.title) : twitter ? og.title : t(SITE_TITLE),
+		description: twitter?.description ? t(twitter.description) : twitter ? og.description : t(SITE_DESC),
 	});
 	// 預設分享圖一律用正式網域的絕對網址（舊版 metadataBase = SITE_URL，preview 與本機也一樣），不隨請求來源變
 	const img = $derived(
@@ -107,7 +117,7 @@
 						? undefined
 						: {
 								url: `${SITE_URL}${SITE_SHARE_IMAGE}`,
-								alt: "Cross — 線上預約與院所管理",
+								alt: t("Cross — 線上預約與院所管理"),
 								type: "image/png",
 								width: 1200,
 								height: 630,
@@ -118,7 +128,7 @@
 <svelte:head>
 	<title>{pageTitle}</title>
 	<meta name="description" content={pageDesc} />
-	<meta name="keywords" content={keywords} />
+	<meta name="keywords" content={en ? EN_KEYWORDS : keywords} />
 	{#if noindex}
 		<meta name="robots" content="noindex, nofollow" />
 	{:else}
@@ -126,8 +136,13 @@
 		<meta name="googlebot" content="index, follow, max-image-preview:large, max-snippet:-1" />
 	{/if}
 	<link rel="canonical" href={absolute(canonical)} />
-	<meta property="og:title" content={og.title} />
-	<meta property="og:description" content={og.description} />
+	{#if !noindex && sitePath.startsWith("/")}
+		<link rel="alternate" hreflang="zh-Hant-TW" href={toAbs(localizeHref(sitePath, "zh-TW"))} />
+		<link rel="alternate" hreflang="en" href={toAbs(localizeHref(sitePath, "en"))} />
+		<link rel="alternate" hreflang="x-default" href={toAbs(localizeHref(sitePath, "zh-TW"))} />
+	{/if}
+	<meta property="og:title" content={t(og.title)} />
+	<meta property="og:description" content={t(og.description)} />
 	{#if og.url}<meta property="og:url" content={og.url} />{/if}
 	{#if og.siteName}<meta property="og:site_name" content={og.siteName} />{/if}
 	{#if og.locale}<meta property="og:locale" content={og.locale} />{/if}
@@ -140,8 +155,8 @@
 	{/if}
 	{#if og.type}<meta property="og:type" content={og.type} />{/if}
 	<meta name="twitter:card" content={tw.card} />
-	<meta name="twitter:title" content={tw.title} />
-	<meta name="twitter:description" content={tw.description} />
+	<meta name="twitter:title" content={t(tw.title)} />
+	<meta name="twitter:description" content={t(tw.description)} />
 	{#if img}
 		<!-- 舊版 twitter 圖一律沿用 og 圖（Next 自動帶入） -->
 		<meta name="twitter:image" content={img.url} />

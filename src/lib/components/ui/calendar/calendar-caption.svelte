@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from "#lib/i18n.ts";
   import {
     DateFormatter,
     getLocalTimeZone,
@@ -65,13 +66,13 @@
           .subtract({ months: monthIndex });
     }}
   >
-    <Select.Trigger aria-label="選擇月份" class="min-h-11 min-w-0 px-3">
+    <Select.Trigger aria-label={t("選擇月份")} class="min-h-11 min-w-0 px-3">
       <Select.Value />
     </Select.Trigger>
     <Select.Content class="z-[90] max-h-64" align="start">
       {#each items as item (item.value)}<Select.Item
           value={item.value}
-          label={item.label}
+          label={t(item.label)}
           class="min-h-10"
         />{/each}
     </Select.Content>
@@ -96,13 +97,13 @@
           .subtract({ months: monthIndex });
     }}
   >
-    <Select.Trigger aria-label="選擇年份" class="min-h-11 min-w-0 px-3">
+    <Select.Trigger aria-label={t("選擇年份")} class="min-h-11 min-w-0 px-3">
       <Select.Value />
     </Select.Trigger>
     <Select.Content class="z-[90] max-h-64" align="start">
       {#each items as item (item.value)}<Select.Item
           value={item.value}
-          label={item.label}
+          label={t(item.label)}
           class="min-h-10"
         />{/each}
     </Select.Content>

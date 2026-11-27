@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from "#lib/i18n.ts";
 	import { onMount } from "svelte";
 	import { mode, setMode, userPrefersMode } from "mode-watcher";
 	import Check from "@lucide/svelte/icons/check";
@@ -13,9 +14,9 @@
 
 	// 三態主題：亮 / 暗 / 跟隨系統
 	const THEME_OPTIONS = [
-		{ value: "light", label: "亮色", icon: Sun },
-		{ value: "dark", label: "暗色", icon: Moon },
-		{ value: "system", label: "跟隨系統", icon: Monitor },
+		{ value: "light", label: t("亮色"), icon: Sun },
+		{ value: "dark", label: t("暗色"), icon: Moon },
+		{ value: "system", label: t("跟隨系統"), icon: Monitor },
 	] as const;
 
 	// 以 mounted 守衛避免 server/client 不一致：掛載前先渲染中性佔位，layout 不跳動且不洩漏錯誤主題
@@ -30,7 +31,7 @@
 	<Button
 		variant="ghost"
 		size="icon-sm"
-		aria-label="切換主題"
+		aria-label={t("切換主題")}
 		class={cn("text-foreground", className)}
 		disabled
 	>
@@ -44,7 +45,7 @@
 					{...props}
 					variant="ghost"
 					size="icon-sm"
-					aria-label="切換主題"
+					aria-label={t("切換主題")}
 					class={cn("text-foreground hover:text-primary", className)}
 				>
 					<!-- 按鈕圖示反映「實際呈現」的主題（system 會解析成 light/dark） -->
@@ -69,7 +70,7 @@
 						)}
 					>
 						<opt.icon class="size-4 shrink-0" />
-						<span class="flex-1 text-left">{opt.label}</span>
+						<span class="flex-1 text-left">{t(opt.label)}</span>
 						{#if active}
 							<Check class="size-4 shrink-0 text-primary" />
 						{/if}

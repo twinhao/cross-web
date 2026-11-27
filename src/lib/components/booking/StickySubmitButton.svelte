@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from "#lib/i18n.ts";
   import ArrowRight from "@lucide/svelte/icons/arrow-right";
   import ArrowLeft from "@lucide/svelte/icons/arrow-left";
   import Loader2 from "@lucide/svelte/icons/loader-circle";
@@ -13,8 +14,8 @@
   <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3">
     {#if hint}<p class="w-full min-w-0 text-xs leading-5 text-muted-foreground sm:w-auto sm:flex-1" role="status">{hint}</p>{/if}
     <div class="flex w-full items-center gap-3 sm:w-auto">
-      {#if onBack}<Button variant="outline" class="min-h-12 rounded-xl px-4" disabled={isLoading} onclick={onBack}><ArrowLeft/>返回</Button>{/if}
-      <Button onclick={onClick} disabled={disabled || isLoading} class="min-h-12 min-w-0 flex-1 rounded-xl px-6 text-sm font-semibold sm:flex-none" style={`background-color:${primaryColor};color:${inkOn(primaryColor)}`}>{#if isLoading}<Loader2 class="size-4 animate-spin"/>處理中…{:else}{label}<ArrowRight class="size-4"/>{/if}</Button>
+      {#if onBack}<Button variant="outline" class="min-h-12 rounded-xl px-4" disabled={isLoading} onclick={onBack}><ArrowLeft/>{t("返回")}</Button>{/if}
+      <Button onclick={onClick} disabled={disabled || isLoading} class="min-h-12 min-w-0 flex-1 rounded-xl px-6 text-sm font-semibold sm:flex-none" style={`background-color:${primaryColor};color:${inkOn(primaryColor)}`}>{#if isLoading}<Loader2 class="size-4 animate-spin"/>{t("處理中…")}{:else}{label}<ArrowRight class="size-4"/>{/if}</Button>
     </div>
   </div>
 </div>

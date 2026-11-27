@@ -1,3 +1,4 @@
+import { tc } from "../i18n/core.ts";
 // Google / Apple 登入的純邏輯，移植自舊版 app/auth/page.tsx 與 components/auth/social-login-buttons.tsx。
 // 舊版經 @react-oauth/google（GoogleLogin）與 react-apple-signin-auth 1.2.1；新版直接載 GIS / Apple JS SDK，
 // 這裡保留兩個套件實際送給 SDK 的參數與回呼行為。相對路徑 import：node --test 可直接載入本檔。
@@ -29,7 +30,7 @@ export const GOOGLE_BUTTON_OPTIONS = {
   shape: "rectangular",
   logo_alignment: undefined,
   width: "400",
-  locale: undefined,
+  locale: undefined as string | undefined, // 渲染時依網站語言帶入
   click_listener: undefined,
   state: undefined,
 } as const;
@@ -113,7 +114,7 @@ export function appleResponseHandler(handlers: {
     if (handlers.disabled) return;
     const idToken = response.authorization?.id_token;
     if (!idToken) {
-      handlers.onError?.("Apple 未回傳授權，請重試");
+      handlers.onError?.(tc("Apple 未回傳授權，請重試"));
       return;
     }
     handlers.onSuccess(idToken, buildAppleUserName(response.user));

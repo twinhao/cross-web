@@ -1,10 +1,11 @@
 <script lang="ts">
+	import { t } from "#lib/i18n.ts";
 	import { Skeleton } from "#lib/components/ui/skeleton/index.js";
 
 	// 移植自舊版 app/booking/[clinic-id]/loading.tsx：預約資料載入中的骨架
 </script>
 
-<div class="min-h-[75vh] bg-background pb-24" role="status" aria-label="載入預約資訊中">
+<div class="min-h-[75vh] bg-background pb-24" role="status" aria-label={t("載入預約資訊中")}>
 	<div class="border-b border-border/70">
 		<div class="mx-auto max-w-6xl px-5 py-8">
 			<Skeleton class="mb-6 h-4 w-28" />

@@ -21,7 +21,8 @@ const code = compile(source, { generate: "server", filename: "Seo.svelte" })
   .replace(
     /(["'])#lib\/seo\/social\.ts\1/,
     JSON.stringify(new URL("../src/lib/seo/social.ts", import.meta.url).href),
-  );
+  )
+  .replace(/(["'])#lib\/i18n\.ts\1/, JSON.stringify(new URL("../src/lib/i18n.ts", import.meta.url).href));
 const { default: Seo } = await import(stub(code));
 
 /** render 後依出現順序列出 title / description / keywords / robots / canonical / og / twitter，格式同 baseline 擷取 */
@@ -31,6 +32,8 @@ function headLines(props) {
     tag.match(new RegExp(`\\s${name}="([^"]*)"`))?.[1].replace(/&quot;/g, '"').replace(/&amp;/g, "&");
   const lines = [`title=${head.match(/<title>([^<]*)<\/title>/)[1]}`];
   for (const tag of head.match(/<(meta|link)\b[^>]*>/g) ?? []) {
+    // hreflang 是英文版新增的，另以專屬測試檢查，不列入舊版基準比對
+    if (attr(tag, "rel") === "alternate") continue;
     const key = attr(tag, "name") ?? attr(tag, "property") ?? attr(tag, "rel");
     lines.push(`${key}=${attr(tag, "content") ?? attr(tag, "href")}`);
   }
@@ -232,4 +235,15 @@ test("og:image / twitter:image 一律以 https://cross.twinhao.com/ 開頭，不
     ],
   );
   assert.ok(!head.includes(REQUEST_ORIGIN), "不得出現請求來源");
+});
+
+test("中英 hreflang：正式網域的中文、英文與預設版本；noindex 頁不輸出", () => {
+  const { head } = render(Seo, { props: { title: "退款政策", canonical: "/refund" } });
+  const alt = [...head.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)"/g)].map((m) => `${m[1]}=${m[2]}`);
+  assert.deepEqual(alt, [
+    "zh-Hant-TW=https://cross.twinhao.com/refund",
+    "en=https://cross.twinhao.com/en/refund",
+    "x-default=https://cross.twinhao.com/refund",
+  ]);
+  assert.doesNotMatch(render(Seo, { props: { canonical: "/member", noindex: true } }).head, /hreflang/);
 });

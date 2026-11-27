@@ -3,6 +3,7 @@
 </script>
 
 <script lang="ts">
+	import { t } from "#lib/i18n.ts";
 	import SearchX from "@lucide/svelte/icons/search-x";
 	import { Button } from "#lib/components/ui/button/index.js";
 	import type { Clinic } from "#lib/types/clinic.ts";
@@ -41,12 +42,12 @@
 		<div class="mb-4 flex size-16 items-center justify-center rounded-2xl bg-accent text-primary">
 			<SearchX class="size-7" />
 		</div>
-		<h3 class="mb-1 text-lg font-semibold text-foreground">找不到符合條件的院所</h3>
+		<h3 class="mb-1 text-lg font-semibold text-foreground">{t("找不到符合條件的院所")}</h3>
 		<p class="max-w-xs text-sm text-muted-foreground">
-			試著放寬關鍵字或調整篩選條件，或許就能找到適合的選擇。
+			{t("試著放寬關鍵字或調整篩選條件，或許就能找到適合的選擇。")}
 		</p>
 		{#if onReset}
-			<Button variant="outline" class="mt-5" onclick={onReset}>清除所有篩選</Button>
+			<Button variant="outline" class="mt-5" onclick={onReset}>{t("清除所有篩選")}</Button>
 		{/if}
 	</div>
 {:else}

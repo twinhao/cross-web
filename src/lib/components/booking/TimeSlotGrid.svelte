@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from "#lib/i18n.ts";
 	import { groupSlotsByPeriod } from "#lib/booking/booking-flow.ts";
 	import { inkOn } from "#lib/color-contrast.ts";
 	import { TIME_PERIODS } from "#lib/constants/booking-constants.ts";
@@ -25,7 +26,7 @@
 </script>
 
 {#if !hasAnySlot}
-	<div class="rounded-2xl bg-muted/40 py-8 text-center text-sm text-muted-foreground">此日期暫無可預約時段</div>
+	<div class="rounded-2xl bg-muted/40 py-8 text-center text-sm text-muted-foreground">{t("此日期暫無可預約時段")}</div>
 {:else}
 	<div class="space-y-5">
 		{#each periods as period (period)}
@@ -34,8 +35,8 @@
 			{#if periodSlots.length > 0}
 				<div>
 					<h3 class="mb-2.5 flex items-center gap-2 text-sm font-semibold text-foreground">
-						{TIME_PERIODS[period].label}<span class="text-xs font-normal text-muted-foreground"
-							>· {availableSlots.length} 個可預約</span
+						{t(TIME_PERIODS[period].label)}<span class="text-xs font-normal text-muted-foreground"
+							>{t("· {0} 個可預約", [availableSlots.length])}</span
 						>
 					</h3>
 

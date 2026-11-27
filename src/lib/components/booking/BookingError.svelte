@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from "#lib/i18n.ts";
 	import AlertTriangle from "@lucide/svelte/icons/triangle-alert";
 	import { Button } from "#lib/components/ui/button/index.js";
 
@@ -13,8 +14,8 @@
 		<div class="mx-auto mb-4 flex size-16 items-center justify-center rounded-full bg-destructive/10">
 			<AlertTriangle class="size-8 text-destructive" />
 		</div>
-		<h1 class="mb-2 text-xl font-semibold text-foreground">伺服器異常</h1>
-		<p class="mb-6 text-muted-foreground">無法載入預約資料，請稍後再試</p>
-		<Button onclick={handleRetry} class="w-full" size="lg">重新整理</Button>
+		<h1 class="mb-2 text-xl font-semibold text-foreground">{t("伺服器異常")}</h1>
+		<p class="mb-6 text-muted-foreground">{t("無法載入預約資料，請稍後再試")}</p>
+		<Button onclick={handleRetry} class="w-full" size="lg">{t("重新整理")}</Button>
 	</div>
 </div>

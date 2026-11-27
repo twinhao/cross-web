@@ -1,6 +1,8 @@
 import type { BusinessHours } from "./types/clinic.ts";
+import { tc } from "./i18n/core.ts";
 
 /** 公開頁統一使用臺北星期，避免 SSR 與手機時區不同而標錯今天。 */
+// 回傳中文星期，與 API 的 business_hours[].day 比對；顯示時再以 t() 翻譯
 export function taipeiWeekday(now = new Date()): string {
   const day = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Taipei", weekday: "short" }).format(now);
   return ({ Sun: "週日", Mon: "週一", Tue: "週二", Wed: "週三", Thu: "週四", Fri: "週五", Sat: "週六" } as Record<string, string>)[day] ?? day;
@@ -37,5 +39,5 @@ export function openingPeriods(hours: BusinessHours): { start: string; end: stri
 
 export function formatBusinessHours(hours: BusinessHours): string {
   const periods = openingPeriods(hours);
-  return periods.length ? periods.map((period) => `${period.start}–${period.end}`).join("、") : "休息";
+  return periods.length ? periods.map((period) => `${period.start}–${period.end}`).join("、") : tc("休息");
 }

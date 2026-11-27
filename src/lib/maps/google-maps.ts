@@ -1,3 +1,4 @@
+import { tc } from "../i18n/core.ts";
 export interface MapCoordinates {
   latitude: number;
   longitude: number;
@@ -21,12 +22,12 @@ const MAP_HOSTS = new Set([
 /** 只接受 HTTPS Google 地圖網址；每一個短連結轉址也須重新檢查。 */
 export function googleMapsUrl(input: string): URL {
   if (!input || input.length > 8192)
-    throw new Error("請貼上 Google 地圖的分享連結。");
+    throw new Error(tc("請貼上 Google 地圖的分享連結。"));
   let url: URL;
   try {
     url = new URL(input.trim());
   } catch {
-    throw new Error("請貼上完整的 Google 地圖分享連結。");
+    throw new Error(tc("請貼上完整的 Google 地圖分享連結。"));
   }
   const host = url.hostname;
   const short =
@@ -45,7 +46,7 @@ export function googleMapsUrl(input: string): URL {
     (!short && !maps)
   )
     throw new Error(
-      "請使用 Google 地圖的分享連結（maps.app.goo.gl 或 google.com/maps）。",
+      tc("請使用 Google 地圖的分享連結（maps.app.goo.gl 或 google.com/maps）。"),
     );
   url.hash = "";
   return url;

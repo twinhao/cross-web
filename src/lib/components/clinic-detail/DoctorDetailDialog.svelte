@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from "#lib/i18n.ts";
 	import Briefcase from "@lucide/svelte/icons/briefcase";
 	import GraduationCap from "@lucide/svelte/icons/graduation-cap";
 	import Stethoscope from "@lucide/svelte/icons/stethoscope";
@@ -26,14 +27,14 @@
 	);
 	const education = $derived(detail?.education ?? []);
 	const experience = $derived(detail?.experience ?? []);
-	const roleLabel = $derived(member ? member.title || MEMBER_ROLES[member.role] : "");
+	const roleLabel = $derived(member ? t(member.title || MEMBER_ROLES[member.role]) : "");
 </script>
 
 {#if member}
 	<Dialog bind:open {onOpenChange}>
 		<DialogContent class="sm:max-w-md">
 			<DialogHeader>
-				<DialogTitle class="sr-only">{member.name} 詳細資料</DialogTitle>
+				<DialogTitle class="sr-only">{t("{0} 詳細資料", [member.name])}</DialogTitle>
 			</DialogHeader>
 
 			<!-- 頭部：頭像 + 姓名 + 職稱/科別 -->
@@ -71,7 +72,7 @@
 				{#if specialties.length > 0}
 					<section>
 						<h3 class="mb-2 flex items-center gap-1.5 text-sm font-semibold text-foreground">
-							<Stethoscope class="size-4 text-primary" />專長
+							<Stethoscope class="size-4 text-primary" />{t("專長")}
 						</h3>
 						<div class="flex flex-wrap gap-1.5">
 							{#each specialties as s, i (i)}
@@ -87,7 +88,7 @@
 				{#if education.length > 0}
 					<section>
 						<h3 class="mb-2 flex items-center gap-1.5 text-sm font-semibold text-foreground">
-							<GraduationCap class="size-4 text-primary" />學歷
+							<GraduationCap class="size-4 text-primary" />{t("學歷")}
 						</h3>
 						<ul class="space-y-1.5">
 							{#each education as e, i (i)}
@@ -103,7 +104,7 @@
 				{#if experience.length > 0}
 					<section>
 						<h3 class="mb-2 flex items-center gap-1.5 text-sm font-semibold text-foreground">
-							<Briefcase class="size-4 text-primary" />經歷
+							<Briefcase class="size-4 text-primary" />{t("經歷")}
 						</h3>
 						<ul class="space-y-1.5">
 							{#each experience as e, i (i)}
@@ -116,7 +117,7 @@
 				{/if}
 
 				{#if specialties.length === 0 && education.length === 0 && experience.length === 0}
-					<p class="text-center text-sm text-muted-foreground">尚無更多公開資料</p>
+					<p class="text-center text-sm text-muted-foreground">{t("尚無更多公開資料")}</p>
 				{/if}
 			</div>
 		</DialogContent>

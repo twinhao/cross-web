@@ -6,6 +6,11 @@ import { onTokenExpired } from "#lib/auth/auth-events.ts";
 import { sessionExpiredLoginPath, shouldClearSession } from "#lib/auth/session.ts";
 import { canAccessAdmin, getAdminHomePath, isSystemAdmin } from "#lib/auth/roles.ts";
 import type { User } from "#lib/types/auth.ts";
+import { localeOf, localizeHref } from "#lib/i18n/core.ts";
+import { tc } from "../i18n/core.ts";
+
+// 導向時維持目前語言（英文版網址加 /en）
+const here = (href: string) => (typeof window === "undefined" ? href : localizeHref(href, localeOf(window.location.pathname)));
 
 /**
  * 登入狀態（移植自舊版 auth-context.tsx，行為相同）。
@@ -62,8 +67,8 @@ export class Auth {
 	/** 使用者在過期對話框按下確認後導向登入頁 */
 	confirmSessionExpired = () => {
 		this.showSessionExpiredDialog = false;
-		this.sessionExpiredMessage = "您的登入已過期，請重新登入";
-		goto(sessionExpiredLoginPath(window.location.pathname, window.location.search));
+		this.sessionExpiredMessage = tc("您的登入已過期，請重新登入");
+		goto(here(sessionExpiredLoginPath(window.location.pathname, window.location.search)));
 
 		// 重置標記
 		setTimeout(() => {
@@ -105,7 +110,7 @@ export class Auth {
 		await authApi.register({ email, password });
 		// 註冊成功後自動登入並導向民眾端首頁
 		await this.login(email, password);
-		goto("/");
+		goto(here("/"));
 	};
 
 	logout = (redirectTo: string = "/"): void => {
@@ -113,7 +118,7 @@ export class Auth {
 		localStorage.removeItem("refresh_token");
 		this.user = null;
 		this.sessionExpiredMessage = null;
-		goto(redirectTo);
+		goto(here(redirectTo));
 	};
 
 	// 清除過期訊息
@@ -131,7 +136,7 @@ export function setAuth(): Auth {
 
 export function getAuth(): Auth {
 	const auth = getContext<Auth | undefined>(AUTH_KEY);
-	if (!auth) throw new Error("getAuth 必須在 root layout 之下使用");
+	if (!auth) throw new Error(tc("getAuth 必須在 root layout 之下使用"));
 	return auth;
 }
 
@@ -153,7 +158,7 @@ export function requireMember(nextPath: () => string): { readonly ready: boolean
 		const next = nextPath();
 		if (auth.isLoading) return;
 		if (!auth.isAuthenticated) {
-			goto(`/auth?next=${encodeURIComponent(next)}`, { replaceState: true });
+			goto(here(`/auth?next=${encodeURIComponent(next)}`), { replaceState: true });
 			return;
 		}
 		if (canAccessAdmin(auth.user)) {

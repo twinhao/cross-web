@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from "#lib/i18n.ts";
   import type { Snippet } from "svelte";
   import { navigating } from "$app/state";
   import SiteHeader from "#lib/components/layout/SiteHeader.svelte";
@@ -27,7 +28,7 @@
     return () => clearTimeout(timer);
   });
 
-  const label = $derived(shown?.variant === "clinic" ? "正在載入院所…" : shown?.variant === "landing" ? "正在載入院所列表…" : "正在載入頁面…");
+  const label = $derived(shown?.variant === "clinic" ? t("正在載入院所…") : shown?.variant === "landing" ? t("正在載入院所列表…") : t("正在載入頁面…"));
 </script>
 
 <div class="contents" inert={!!shown}>{@render children()}</div>

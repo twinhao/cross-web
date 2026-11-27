@@ -9,6 +9,7 @@ import type {
 } from "../types/booking.ts";
 import type { PaymentType } from "../types/clinic.ts";
 import { bookingDraftKey, decodeBookingDraft, encodeBookingDraft } from "../booking-draft.ts";
+import { tc } from "../i18n/core.ts";
 
 // 預約流程的純邏輯，移植自舊版：
 // - app/booking/[clinic-id]/page.tsx 的 loadBookingData 與 notFound / redirect 判斷 → loadBookingPage
@@ -103,13 +104,13 @@ export function canProceed(input: ProceedInput): boolean {
 export function nextButtonLabel(currentStep: number, isAuthenticated: boolean, isDemo: boolean): string {
   switch (currentStep) {
     case 1:
-      return "選擇預約時間";
+      return tc("選擇預約時間");
     case 2:
-      return "確認預約資料";
+      return tc("確認預約資料");
     case 3:
-      return isDemo ? "僅供體驗" : isAuthenticated ? "確認送出預約" : "登入並繼續預約";
+      return isDemo ? tc("僅供體驗") : isAuthenticated ? tc("確認送出預約") : tc("登入並繼續預約");
     default:
-      return "下一步";
+      return tc("下一步");
   }
 }
 
@@ -187,7 +188,7 @@ export function groupDatesByMonth(dates: BookableDate[]): DateGroup[] {
   for (const dateInfo of dates) {
     const [year, monthStr] = dateInfo.date.split("-");
     const yearMonth = `${year}-${monthStr}`;
-    const label = `${year}年${parseInt(monthStr, 10)}月`;
+    const label = tc("{0}年{1}月", [year, parseInt(monthStr, 10)]);
 
     if (yearMonth !== currentYearMonth) {
       groups.push({ yearMonth, label, dates: [dateInfo] });
@@ -215,7 +216,7 @@ export function groupSlotsByPeriod(slots: TimeSlot[]): Record<TimeOfDay, TimeSlo
 export function groupServicesByCategory(services: ServiceOption[]): [string, ServiceOption[]][] {
   const groups: Record<string, ServiceOption[]> = {};
   for (const service of services) {
-    const category = service.category || "其他";
+    const category = service.category || tc("其他");
     if (!groups[category]) groups[category] = [];
     groups[category].push(service);
   }

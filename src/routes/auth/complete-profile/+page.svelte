@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { l, t } from "#lib/i18n.ts";
   import ContentSkeleton from "#lib/components/loading/ContentSkeleton.svelte";
   import DateInput from "#lib/components/ui/date-input/DateInput.svelte";
 	import UserPlus from "@lucide/svelte/icons/user-plus";
@@ -54,7 +55,7 @@
 		try {
 			const patients = await memberPatientApi.list();
 			if (patients.length > 0) {
-				goto(next, { replaceState: true });
+				goto(l(next), { replaceState: true });
 				return;
 			}
 		} catch {
@@ -67,7 +68,7 @@
 		const next = nextUrl;
 		if (auth.isLoading) return;
 		if (!auth.isAuthenticated) {
-			goto(`/auth?next=${encodeURIComponent(next)}`, { replaceState: true });
+			goto(l(`/auth?next=${encodeURIComponent(next)}`), { replaceState: true });
 			return;
 		}
 		untrack(() => checkExistingProfile(next));
@@ -104,10 +105,10 @@
 				phone: phone || undefined,
 				relation: "self",
 			});
-			goto(nextUrl);
+			goto(l(nextUrl));
 		} catch (err) {
-			const msg = err instanceof Error ? err.message : "建立失敗，請稍後再試";
-			error = msg.includes("已經是") ? "此身分識別碼已經綁定過帳號" : msg;
+			const msg = err instanceof Error ? err.message : t("建立失敗，請稍後再試");
+			error = msg.includes("已經是") ? t("此身分識別碼已經綁定過帳號") : msg;
 		} finally {
 			isSubmitting = false;
 		}
@@ -116,7 +117,7 @@
 
 <PublicFrame>
 	{#if auth.isLoading || isCheckingProfile}
-		<div class="flex min-h-[70vh] items-center justify-center bg-background p-4"><div class="w-full max-w-lg rounded-2xl border bg-card p-6"><ContentSkeleton variant="form" label="正在載入個人資料…" /></div></div>
+		<div class="flex min-h-[70vh] items-center justify-center bg-background p-4"><div class="w-full max-w-lg rounded-2xl border bg-card p-6"><ContentSkeleton variant="form" label={t("正在載入個人資料…")} /></div></div>
 	{:else}
 		<div class="flex min-h-[70vh] items-center justify-center bg-background p-4">
 			<Card class="w-full max-w-lg">
@@ -124,11 +125,11 @@
 					<div class={cn(lumaIconBadge, "size-14")}>
 						<UserPlus class="size-6" />
 					</div>
-					<CardTitle class="mt-3 text-xl"><h1>建立個人資料</h1></CardTitle>
+					<CardTitle class="mt-3 text-xl"><h1>{t("建立個人資料")}</h1></CardTitle>
 					<CardDescription>
 						{auth.user?.email
-							? `${auth.user.email}，請填寫以下資料完成註冊`
-							: "首次登入需填寫基本資料以開始使用預約服務"}
+							? t("{0}，請填寫以下資料完成註冊", [auth.user.email])
+							: t("首次登入需填寫基本資料以開始使用預約服務")}
 					</CardDescription>
 				</CardHeader>
 				<CardContent>
@@ -142,12 +143,12 @@
 						{/if}
 
 						<div class="grid gap-2">
-							<Label for="name">姓名 <span class="text-destructive">*</span></Label>
-							<Input id="name" bind:value={name} placeholder="王小明" required />
+							<Label for="name">{t("姓名")} <span class="text-destructive">*</span></Label>
+							<Input id="name" bind:value={name} placeholder={t("王小明")} required />
 						</div>
 
 						<div class="grid gap-2">
-							<Label>身分識別碼 <span class="text-destructive">*</span></Label>
+							<Label>{t("身分識別碼")} <span class="text-destructive">*</span></Label>
 							<div class="grid grid-cols-[140px_1fr] gap-2">
 								<Select
 									type="single"
@@ -161,7 +162,7 @@
 									<SelectTrigger id="identifier-type"><SelectValue /></SelectTrigger>
 									<SelectContent>
 										{#each identifierItems as option (option.value)}
-											<SelectItem value={option.value} label={option.label} />
+											<SelectItem value={option.value} label={t(option.label)} />
 										{/each}
 									</SelectContent>
 								</Select>
@@ -180,26 +181,26 @@
 
 						<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
 							<div class="grid gap-2">
-								<Label for="birth-date">生日 <span class="text-destructive">*</span></Label>
+								<Label for="birth-date">{t("生日")} <span class="text-destructive">*</span></Label>
 								<DateInput purpose="birthday" id="birth-date" bind:value={birthDate} required />
 							</div>
 							<div class="grid gap-2">
-								<Label>性別 <span class="text-destructive">*</span></Label>
+								<Label>{t("性別")} <span class="text-destructive">*</span></Label>
 								<RadioGroup value={gender} onValueChange={(v) => (gender = v)} class="flex gap-4 pt-2">
 									<label for="gender-m" class="flex items-center gap-2">
 										<RadioGroupItem value="M" id="gender-m" />
-										<span class="text-sm">男</span>
+										<span class="text-sm">{t("男")}</span>
 									</label>
 									<label for="gender-f" class="flex items-center gap-2">
 										<RadioGroupItem value="F" id="gender-f" />
-										<span class="text-sm">女</span>
+										<span class="text-sm">{t("女")}</span>
 									</label>
 								</RadioGroup>
 							</div>
 						</div>
 
 						<div class="grid gap-2">
-							<Label for="phone">電話（選填）</Label>
+							<Label for="phone">{t("電話（選填）")}</Label>
 							<Input
 								id="phone"
 								type="tel"
@@ -218,7 +219,7 @@
 								!birthDate ||
 								!gender}
 						>
-							{isSubmitting ? "建立中..." : "完成註冊"}
+							{isSubmitting ? t("建立中...") : t("完成註冊")}
 						</Button>
 					</form>
 				</CardContent>

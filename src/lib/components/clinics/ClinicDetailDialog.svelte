@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { l, t } from "#lib/i18n.ts";
 	import Calendar from "@lucide/svelte/icons/calendar";
 	import Clock from "@lucide/svelte/icons/clock";
 	import Info from "@lucide/svelte/icons/info";
@@ -46,7 +47,7 @@
 							{clinic.clinic_name}
 						</DialogTitle>
 						<DialogDescription class="sr-only">
-							{clinic.clinic_name}的詳細資訊、科別、聯絡方式與營業時間
+							{t("{0}的詳細資訊、科別、聯絡方式與營業時間", [clinic.clinic_name])}
 						</DialogDescription>
 						<div class="flex items-center gap-2">
 							<Badge class="text-xs font-medium bg-accent text-primary">
@@ -68,7 +69,7 @@
 				<!-- 診療科別：只在看診大類顯示（非看診的子類別與大類重疊，不另列） -->
 				{#if clinic.facility_type === "healthcare" && clinic.departments.length > 0}
 					<div class="space-y-2">
-						<h4 class="text-sm font-medium text-foreground">診療科別</h4>
+						<h4 class="text-sm font-medium text-foreground">{t("診療科別")}</h4>
 						<div class="flex flex-wrap gap-1.5">
 							{#each clinic.departments as dept, i (i)}
 								<Badge variant="outline" class="text-xs px-2 py-1 border-0 bg-accent text-primary">
@@ -81,7 +82,7 @@
 
 				<!-- 聯絡資訊 -->
 				<div class="space-y-3">
-					<h4 class="text-sm font-medium text-foreground">聯絡資訊</h4>
+					<h4 class="text-sm font-medium text-foreground">{t("聯絡資訊")}</h4>
 					<div class="space-y-2.5 text-sm">
 						{#if clinic.address}
 							<div class="flex items-start gap-3 text-foreground">
@@ -101,16 +102,16 @@
 				<!-- 門診時間 -->
 				{#if clinic.business_hours && clinic.business_hours.length > 0}
 					<div class="space-y-2">
-						<h4 class="text-sm font-medium text-foreground">門診時間</h4>
+						<h4 class="text-sm font-medium text-foreground">{t("門診時間")}</h4>
 						<div class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1.5 text-sm">
 							{#each clinic.business_hours as hours, i (i)}
 								<div class="contents">
 									<div class="flex items-center gap-2 text-muted-foreground">
 										<Clock class="h-3.5 w-3.5 text-amber-500" />
-										<span>{hours.day}</span>
+										<span>{t(hours.day)}</span>
 									</div>
 									<span class={hours.is_closed ? "text-muted-foreground" : "text-foreground"}>
-										{hours.is_closed ? "休診" : formatBusinessHours(hours)}
+										{hours.is_closed ? t("休診") : formatBusinessHours(hours)}
 									</span>
 								</div>
 							{/each}
@@ -121,7 +122,7 @@
 				<!-- 專業人員 -->
 				{#if clinic.members && clinic.members.length > 0}
 					<div class="space-y-2">
-						<h4 class="text-sm font-medium text-foreground">專業人員</h4>
+						<h4 class="text-sm font-medium text-foreground">{t("專業人員")}</h4>
 						<div class="space-y-2">
 							{#each clinic.members.slice(0, 3) as member, i (i)}
 								<div class="flex items-center gap-3 text-sm">
@@ -129,11 +130,11 @@
 									<div>
 										<!-- 名稱與職稱之間只靠 ml-2，不留空白（與舊版 JSX 輸出相同） -->
 										<span class="text-foreground font-medium">{member.name}</span>{#if member.title}<span
-												class="text-muted-foreground ml-2">{member.title}</span
+												class="text-muted-foreground ml-2">{t(member.title)}</span
 											>{/if}
 										{#if member.specialties && member.specialties.length > 0}
 											<p class="text-xs text-muted-foreground">
-												專長: {member.specialties.join(", ")}
+												{t("專長: {0}", [member.specialties.join(", ")])}
 											</p>
 										{/if}
 									</div>
@@ -141,7 +142,7 @@
 							{/each}
 							{#if clinic.members.length > 3}
 								<p class="text-xs text-muted-foreground pl-7">
-									還有 {clinic.members.length - 3} 位人員...
+									{t("還有 {0} 位人員...", [clinic.members.length - 3])}
 								</p>
 							{/if}
 						</div>
@@ -151,7 +152,7 @@
 				<!-- 服務項目 -->
 				{#if clinic.services && clinic.services.length > 0}
 					<div class="space-y-2">
-						<h4 class="text-sm font-medium text-foreground">服務項目</h4>
+						<h4 class="text-sm font-medium text-foreground">{t("服務項目")}</h4>
 						<div class="space-y-1.5">
 							{#each clinic.services.slice(0, 4) as service, i (i)}
 								<!-- 價格 badge 統一規則（依 payment_type gating，三端一致） -->
@@ -160,12 +161,12 @@
 									<span class="text-foreground">{service.name}</span>
 									{#if priceBadge}
 										{#if priceBadge.kind === "price"}
-											<span class="font-medium text-primary">{priceBadge.label}</span>
+											<span class="font-medium text-primary">{t(priceBadge.label)}</span>
 										{:else}
 											<span
 												class="rounded-md bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700 dark:bg-emerald-900/20 dark:text-emerald-300"
 											>
-												{priceBadge.label}
+												{t(priceBadge.label)}
 											</span>
 										{/if}
 									{/if}
@@ -173,28 +174,28 @@
 							{/each}
 							{#if clinic.services.length > 4}
 								<p class="text-xs text-muted-foreground">
-									還有 {clinic.services.length - 4} 項服務...
+									{t("還有 {0} 項服務...", [clinic.services.length - 4])}
 								</p>
 							{/if}
 						</div>
 					</div>
 				{/if}
 
-				<p class="text-sm text-muted-foreground">{clinic.online_booking_enabled === true ? "可線上選擇服務與時段；名額以送出時為準。" : clinic.phone_booking_enabled ? "尚未開放線上預約，請聯絡院所確認時間。" : "尚未開放線上預約，請查看到訪資訊。"}</p>
-                {#if !clinic.services?.length && clinic.service_names?.length}<section class="space-y-2"><h4 class="text-sm font-medium">服務項目</h4><ul class="space-y-1.5 text-sm text-muted-foreground">{#each clinic.service_names.slice(0, 4) as name, i (i)}<li>{name}</li>{/each}</ul><p class="text-xs text-muted-foreground">完整服務與時長請見院所介紹。</p></section>{/if}
+				<p class="text-sm text-muted-foreground">{clinic.online_booking_enabled === true ? t("可線上選擇服務與時段；名額以送出時為準。") : clinic.phone_booking_enabled ? t("尚未開放線上預約，請聯絡院所確認時間。") : t("尚未開放線上預約，請查看到訪資訊。")}</p>
+                {#if !clinic.services?.length && clinic.service_names?.length}<section class="space-y-2"><h4 class="text-sm font-medium">{t("服務項目")}</h4><ul class="space-y-1.5 text-sm text-muted-foreground">{#each clinic.service_names.slice(0, 4) as name, i (i)}<li>{name}</li>{/each}</ul><p class="text-xs text-muted-foreground">{t("完整服務與時長請見院所介紹。")}</p></section>{/if}
 
 				<!-- 操作按鈕（圖示與文字間不留空白，與舊版 JSX 輸出相同） -->
 				<div class={clinic.address ? "grid grid-cols-[minmax(0,1fr)_2.75rem] gap-2 pt-2 sm:flex" : "grid grid-cols-1 gap-2 pt-2 sm:flex"}>
 					{#if clinic.online_booking_enabled === true}<Button
-						href={`/booking/${clinic.id}`}
+						href={l(`/booking/${clinic.id}`)}
 						class="col-span-full min-h-11 min-w-0 flex-1 bg-primary text-primary-foreground hover:bg-primary/90"
-						><Calendar class="size-4" />查看可約時段</Button>
-					{:else if clinic.phone_booking_enabled && clinic.phone}<Button href={`tel:${clinic.phone}`} class="col-span-full min-h-11 min-w-0 flex-1"><Phone class="size-4" />電話預約</Button>
-					{:else}<p class="col-span-full flex min-h-11 flex-1 items-center text-sm text-muted-foreground">{clinic.online_booking_enabled === false ? "目前提供現場預約" : "預約方式請見院所介紹"}</p>{/if}
+						><Calendar class="size-4" />{t("查看可約時段")}</Button>
+					{:else if clinic.phone_booking_enabled && clinic.phone}<Button href={`tel:${clinic.phone}`} class="col-span-full min-h-11 min-w-0 flex-1"><Phone class="size-4" />{t("電話預約")}</Button>
+					{:else}<p class="col-span-full flex min-h-11 flex-1 items-center text-sm text-muted-foreground">{clinic.online_booking_enabled === false ? t("目前提供現場預約") : t("預約方式請見院所介紹")}</p>{/if}
 					<Button
-						href={`/clinic/${clinic.id}`}
+						href={l(`/clinic/${clinic.id}`)}
 						class="min-h-11 min-w-0 flex-1 bg-card text-primary border border-primary/40 hover:bg-accent/50"
-						><Info class="size-4" />詳細介紹</Button
+						><Info class="size-4" />{t("詳細介紹")}</Button
 					>
 					{#if clinic.address}
 						<Button
@@ -202,7 +203,7 @@
 							target="_blank"
 							rel="noopener noreferrer"
 							class="min-h-11 min-w-11 bg-card text-primary border border-border hover:bg-accent/50 px-3"
-							title="導航前往"
+							title={t("導航前往")}
 						>
 							<Navigation class="h-4 w-4" />
 						</Button>

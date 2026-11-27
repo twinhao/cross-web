@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from "#lib/i18n.ts";
 	import { untrack } from "svelte";
 	import PlusIcon from "@lucide/svelte/icons/plus";
 	import UserCheck from "@lucide/svelte/icons/user-check";
@@ -100,9 +101,9 @@
 	<!-- 舊版「未登入：顯示 inline 登入」分支，見上方說明；預約流程中不會出現，這裡不顯示任何內容 -->
 {:else if auth.isLoading || isLoading}
 	<!-- Loading -->
-	<div role="status" aria-label="載入預約對象中" class="space-y-3 py-2"><Skeleton class="h-4 w-32"/><Skeleton class="h-20 w-full rounded-xl"/></div>
+	<div role="status" aria-label={t("載入預約對象中")} class="space-y-3 py-2"><Skeleton class="h-4 w-32"/><Skeleton class="h-20 w-full rounded-xl"/></div>
 {:else if loadError}
-  <div role="alert" class="space-y-3 rounded-xl border p-4"><p class="text-sm">無法載入預約對象，請重新載入後再選擇。</p><Button variant="outline" class="min-h-11 rounded-xl" onclick={()=>fetchPatients(selectedId,auth.user?.last_booked_member_patient_id,onSelect)}>重新載入預約對象</Button></div>
+  <div role="alert" class="space-y-3 rounded-xl border p-4"><p class="text-sm">{t("無法載入預約對象，請重新載入後再選擇。")}</p><Button variant="outline" class="min-h-11 rounded-xl" onclick={()=>fetchPatients(selectedId,auth.user?.last_booked_member_patient_id,onSelect)}>{t("重新載入預約對象")}</Button></div>
 {:else}
 	<!-- 已登入：顯示看診對象列表 -->
 	<div class={className}>
@@ -112,8 +113,8 @@
 				<div class="mx-auto flex size-14 items-center justify-center rounded-2xl bg-primary/10 text-primary">
 					<UserCheck class="size-7" />
 				</div>
-				<p class="mt-4 text-base font-semibold text-foreground">這是您本人要看診嗎？</p>
-				<p class="mt-1 text-sm text-muted-foreground">一次填好本人就診資料，之後預約自動帶入</p>
+				<p class="mt-4 text-base font-semibold text-foreground">{t("這是您本人要看診嗎？")}</p>
+				<p class="mt-1 text-sm text-muted-foreground">{t("一次填好本人就診資料，之後預約自動帶入")}</p>
 
 				<Button
 					type="button"
@@ -122,7 +123,7 @@
 					onclick={() => openDialog("self")}
 				>
 					<UserCheck class="size-5" />
-					為本人預約
+					{t("為本人預約")}
 				</Button>
 
 				<Button
@@ -132,19 +133,19 @@
 					onclick={() => openDialog("other")}
 				>
 					<UserPlus class="size-4" />
-					為其他家人預約
+					{t("為其他家人預約")}
 				</Button>
 			</div>
 		{:else}
 			<!-- 已有看診對象：清單 -->
 			<div>
 				<div class="mb-3 flex items-center justify-between">
-					<p class="text-xs text-muted-foreground">選擇一位預約對象</p>
+					<p class="text-xs text-muted-foreground">{t("選擇一位預約對象")}</p>
 					<!-- 已達上限時隱藏新增入口 -->
 					{#if canAddPatient}
 						<Button type="button" variant="outline" size="sm" class="rounded-full" onclick={() => openDialog("other")}>
 							<PlusIcon class="size-3.5" />
-							新增
+							{t("新增")}
 						</Button>
 					{/if}
 				</div>
@@ -152,7 +153,7 @@
 				<!-- 看診人達上限提示 -->
 				{#if !canAddPatient}
 					<p class="mb-3 rounded-2xl bg-muted/60 px-4 py-2.5 text-center text-xs text-muted-foreground">
-						最多可建立 {MAX_PATIENTS} 位看診人，如需新增請先刪除其他看診人
+						{t("最多可建立 {0} 位看診人，如需新增請先刪除其他看診人", [MAX_PATIENTS])}
 					</p>
 				{/if}
 
@@ -182,10 +183,10 @@
 								<div class="flex items-center gap-2">
 									<span class="font-semibold text-foreground">{patient.name}</span>
 									{#if isSelf}
-										<span class="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">本人</span>
+										<span class="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">{t("本人")}</span>
 									{:else}
 										<span class="rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground"
-											>{RELATION_LABELS[patient.relation] ?? "其他"}</span
+											>{RELATION_LABELS[patient.relation] ?? t("其他")}</span
 										>
 									{/if}
 								</div>

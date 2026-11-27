@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from "#lib/i18n.ts";
 	import Seo from "#lib/components/Seo.svelte";
 	import SiteFooter from "#lib/components/layout/SiteFooter.svelte";
 	import SiteHeader from "#lib/components/layout/SiteHeader.svelte";
@@ -14,7 +15,7 @@
 		href="#main-content"
 		class="sr-only z-[100] rounded-lg bg-primary px-4 py-3 text-primary-foreground focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
 	>
-		跳到主要內容
+		{t("跳到主要內容")}
 	</a>
 	<SiteHeader home />
 	<main id="main-content" class="flex-1">

@@ -1,5 +1,6 @@
 import { api, MissingFetchError } from "./client.ts";
 import type { FacilityType, PaymentType } from "../types/clinic.ts";
+import { tc } from "../i18n/core.ts";
 
 // ========== 服務分類字彙（單一來源，對應後端 GET /api/v1/service-categories） ==========
 //
@@ -139,7 +140,7 @@ export function buildCategoryLabelMap(tax: ServiceTaxonomy): Record<string, stri
 export function categoryLabel(tax: ServiceTaxonomy, code: string): string {
   for (const ft of tax.facility_types) {
     const hit = ft.categories.find((c) => c.code === code);
-    if (hit) return hit.label;
+    if (hit) return tc(hit.label);
   }
   return code;
 }
@@ -157,7 +158,7 @@ export function facilityTypeLabel(
   tax: ServiceTaxonomy,
   facilityType: FacilityType,
 ): string {
-  return tax.facility_types.find((f) => f.value === facilityType)?.label ?? facilityType;
+  return tc(tax.facility_types.find((f) => f.value === facilityType)?.label ?? facilityType);
 }
 
 /** 取付款方式的中文 label（健保/自費/健保+自費） */

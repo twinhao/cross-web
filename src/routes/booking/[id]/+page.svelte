@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { l } from "#lib/i18n.ts";
 	import { goto } from "$app/navigation";
 	import { bookingApi } from "#lib/api/booking.ts";
 	import { loadBookingPage, type BookingPageResult } from "#lib/booking/booking-flow.ts";
@@ -23,7 +24,7 @@
 		loadBookingPage(bookingApi, id).then((next) => {
 			if (cancelled) return;
 			// 舊版 redirect()：以 replace 導回院所頁（顯示現場 / 電話預約），導向期間維持骨架
-			if (next.kind === "redirect") goto(next.to, { replaceState: true });
+			if (next.kind === "redirect") goto(l(next.to), { replaceState: true });
 			else result = next;
 		});
 		return () => {

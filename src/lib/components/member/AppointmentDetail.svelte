@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { l, t } from "#lib/i18n.ts";
   import ContentSkeleton from "#lib/components/loading/ContentSkeleton.svelte";
   import MemberLoading from "#lib/components/member/MemberLoading.svelte";
 	import ArrowLeft from "@lucide/svelte/icons/arrow-left";
@@ -113,7 +114,7 @@
 			appt = { ...target, status: "cancelled" };
 			cancelOpen = false;
 		} catch (err) {
-			cancelError = err instanceof Error ? err.message : "取消失敗，請稍後再試";
+			cancelError = err instanceof Error ? err.message : t("取消失敗，請稍後再試");
 		} finally {
 			isCancelling = false;
 		}
@@ -129,28 +130,28 @@
 {/snippet}
 
 {#if !guard.ready}
-	<MemberLoading title="預約詳情" variant="appointment" />
+	<MemberLoading title={t("預約詳情")} variant="appointment" />
 {:else}
 	<div class="min-h-[60vh] bg-background pb-12">
 		<!-- Header -->
 		<div class="border-b border-border/60 bg-background/80 px-4 py-4 backdrop-blur sm:px-6">
 			<div class="mx-auto flex max-w-4xl items-center gap-3">
-				<a href="/member" class="inline-flex items-center text-sm text-muted-foreground hover:text-foreground">
+				<a href={l("/member")} class="inline-flex items-center text-sm text-muted-foreground hover:text-foreground">
 					<ArrowLeft class="mr-1 size-4" />
-					返回
+					{t("返回")}
 				</a>
-				<h1 class="text-lg font-bold text-foreground">預約詳情</h1>
+				<h1 class="text-lg font-bold text-foreground">{t("預約詳情")}</h1>
 			</div>
 		</div>
 
 		<div class="mx-auto max-w-4xl space-y-5 px-4 py-6 sm:px-6">
 			{#if isLoading}
-				<ContentSkeleton variant="appointment" label="正在載入預約詳情…" />
+				<ContentSkeleton variant="appointment" label={t("正在載入預約詳情…")} />
 			{:else if notFound || !appt}
 				<Card class="flex flex-col items-center gap-3 p-12 text-center">
 					<XCircle class="size-10 text-muted-foreground" />
-					<p class="text-sm text-muted-foreground">找不到這筆預約</p>
-					<Button href="/member" size="sm">返回我的預約</Button>
+					<p class="text-sm text-muted-foreground">{t("找不到這筆預約")}</p>
+					<Button href={l("/member")} size="sm">{t("返回我的預約")}</Button>
 				</Card>
 			{:else}
 				<!-- 狀態 hero -->
@@ -163,7 +164,7 @@
 					<div class="pointer-events-none absolute -top-16 -right-10 size-56 rounded-full bg-white/10 blur-2xl"></div>
 					<div class="relative">
 						<Badge variant={STATUS_VARIANT[appt.status]} class="bg-white/20 text-white">
-							{APPOINTMENT_STATUS_LABELS[appt.status]}
+							{t(APPOINTMENT_STATUS_LABELS[appt.status])}
 						</Badge>
 						<h2 class="mt-3 flex items-center gap-2 text-2xl font-bold">
 							<MapPin class="size-5 shrink-0" />
@@ -189,21 +190,21 @@
 
 				<!-- 詳細資訊 -->
 				<Card class="divide-y divide-border/60 p-0">
-					{@render infoRow(Hash, "預約編號", appt.booking_number)}
+					{@render infoRow(Hash, t("預約編號"), appt.booking_number)}
 					{#if (appt.queue_number ?? queueStatus?.queue_number) != null}
-						{@render infoRow(Ticket, "您的看診號", `${appt.queue_number ?? queueStatus?.queue_number} 號`)}
+						{@render infoRow(Ticket, t("您的看診號"), t("{0} 號", [appt.queue_number ?? queueStatus?.queue_number]))}
 					{/if}
-					{@render infoRow(MapPin, "診所", appt.facility_name)}
-					{@render infoRow(CalendarDays, "預約日期", formatFullDate(appt.appointment_date))}
-					{@render infoRow(Clock, "預約時間", formatTime(appt.appointment_time))}
-					{@render infoRow(Stethoscope, "醫師", appt.staff_name ?? "未指定")}
-					{@render infoRow(CheckCircle2, "狀態", APPOINTMENT_STATUS_LABELS[appt.status])}
+					{@render infoRow(MapPin, t("診所"), appt.facility_name)}
+					{@render infoRow(CalendarDays, t("預約日期"), formatFullDate(appt.appointment_date))}
+					{@render infoRow(Clock, t("預約時間"), formatTime(appt.appointment_time))}
+					{@render infoRow(Stethoscope, t("醫師"), appt.staff_name ?? t("未指定"))}
+					{@render infoRow(CheckCircle2, t("狀態"), APPOINTMENT_STATUS_LABELS[appt.status])}
 				</Card>
 
 				<!-- 取消預約（僅 confirmed） -->
 				{#if appt.status === "confirmed"}
 					<Card class="space-y-3 p-5">
-						<p class="text-sm text-muted-foreground">如需更改時間，請先取消此預約再重新預約。</p>
+						<p class="text-sm text-muted-foreground">{t("如需更改時間，請先取消此預約再重新預約。")}</p>
 						<Button
 							variant="destructive"
 							class="w-full"
@@ -213,7 +214,7 @@
 							}}
 						>
 							<XCircle class="mr-1.5 size-4" />
-							取消預約
+							{t("取消預約")}
 						</Button>
 					</Card>
 				{/if}
@@ -224,9 +225,9 @@
 		<AlertDialog bind:open={cancelOpen}>
 			<AlertDialogContent>
 				<AlertDialogHeader>
-					<AlertDialogTitle>確認取消預約</AlertDialogTitle>
+					<AlertDialogTitle>{t("確認取消預約")}</AlertDialogTitle>
 					<AlertDialogDescription>
-						取消後此時段將釋出，若仍需就診請重新預約。確定要取消嗎？
+						{t("取消後此時段將釋出，若仍需就診請重新預約。確定要取消嗎？")}
 					</AlertDialogDescription>
 				</AlertDialogHeader>
 				{#if cancelError}
@@ -235,7 +236,7 @@
 					</div>
 				{/if}
 				<AlertDialogFooter class="gap-2 sm:gap-3">
-					<AlertDialogCancel disabled={isCancelling}>先不要</AlertDialogCancel>
+					<AlertDialogCancel disabled={isCancelling}>{t("先不要")}</AlertDialogCancel>
 					<AlertDialogAction
 						type="button"
 						onclick={(e) => {
@@ -245,7 +246,7 @@
 						disabled={isCancelling}
 						class="bg-destructive text-white hover:bg-destructive/90"
 					>
-						{isCancelling ? "取消中..." : "確認取消"}
+						{isCancelling ? t("取消中...") : t("確認取消")}
 					</AlertDialogAction>
 				</AlertDialogFooter>
 			</AlertDialogContent>

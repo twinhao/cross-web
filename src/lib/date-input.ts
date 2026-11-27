@@ -1,4 +1,5 @@
 import { parseDate, type DateValue } from "@internationalized/date";
+import { tc } from "./i18n/core.ts";
 
 /** 日期以日曆日保存，不經過 UTC／本地時間轉換。 */
 export function calendarDate(value: string | undefined): DateValue | undefined {
@@ -17,12 +18,12 @@ export function dateInputError(
   max?: string,
   required = false,
 ): string {
-  if (!value) return required ? "請選擇日期。" : "";
+  if (!value) return required ? tc("請選擇日期。") : "";
   const date = calendarDate(value);
-  if (!date) return "請輸入有效日期（YYYY-MM-DD）。";
+  if (!date) return tc("請輸入有效日期（YYYY-MM-DD）。");
   const lower = calendarDate(min),
     upper = calendarDate(max);
-  if (lower && date.compare(lower) < 0) return `請選擇 ${min} 或之後的日期。`;
-  if (upper && date.compare(upper) > 0) return `請選擇 ${max} 或之前的日期。`;
+  if (lower && date.compare(lower) < 0) return tc("請選擇 {0} 或之後的日期。", [min]);
+  if (upper && date.compare(upper) > 0) return tc("請選擇 {0} 或之前的日期。", [max]);
   return "";
 }

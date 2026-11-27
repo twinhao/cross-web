@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from "#lib/i18n.ts";
 	import { onMount } from "svelte";
 	import QRCode from "qrcode";
 	import Check from "@lucide/svelte/icons/check";
@@ -75,7 +76,7 @@
 
 	async function handleNativeShare() {
 		try {
-			await navigator.share({ title: clinicName, text: `${clinicName}｜Cross`, url });
+			await navigator.share({ title: clinicName, text: t("{0}｜Cross", [clinicName]), url });
 		} catch {
 			// 使用者取消或裝置不支援 → 忽略
 		}
@@ -95,9 +96,9 @@
 <Dialog bind:open {onOpenChange}>
 	<DialogContent class="sm:max-w-[420px]">
 		<DialogHeader>
-			<DialogTitle>分享院所頁</DialogTitle>
+			<DialogTitle>{t("分享院所頁")}</DialogTitle>
 			<DialogDescription>
-				掃描 QR Code 或複製連結，讓對方查看院所介紹、服務與目前提供的預約方式。
+				{t("掃描 QR Code 或複製連結，讓對方查看院所介紹、服務與目前提供的預約方式。")}
 			</DialogDescription>
 		</DialogHeader>
 
@@ -131,7 +132,7 @@
 					size="icon"
 					class="h-11 w-11 shrink-0"
 					onclick={handleCopy}
-					aria-label="複製連結"
+					aria-label={t("複製連結")}
 				>
 					{#if copied}
 						<Check class="size-4 text-primary" />
@@ -143,21 +144,21 @@
 
 			<!-- 動作（圖示與文字間不留空白，與舊版 JSX 輸出相同） -->
 			{#if canNativeShare}
-				<Button class="w-full gap-2" onclick={handleNativeShare}><Share2 class="size-4" />分享給朋友</Button>
+				<Button class="w-full gap-2" onclick={handleNativeShare}><Share2 class="size-4" />{t("分享給朋友")}</Button>
 			{/if}
 			<div class="flex gap-2">
 				<Button
 					variant={canNativeShare ? "outline" : "default"}
 					class="flex-1 gap-2"
 					onclick={handleDownload}
-					disabled={!qrDataUrl}><Download class="size-4" />下載 QR Code</Button
+					disabled={!qrDataUrl}><Download class="size-4" />{t("下載 QR Code")}</Button
 				>
 				<Button
 					href={url}
 					target="_blank"
 					rel="noopener noreferrer"
 					variant="outline"
-					class="flex-1 gap-2"><ExternalLink class="size-4" />開啟頁面</Button
+					class="flex-1 gap-2"><ExternalLink class="size-4" />{t("開啟頁面")}</Button
 				>
 			</div>
 		</div>

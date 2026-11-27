@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { l, t } from "#lib/i18n.ts";
 	import Seo from "#lib/components/Seo.svelte";
 	import LandingClinicGrid from "#lib/components/seo/LandingClinicGrid.svelte";
 
@@ -12,17 +13,17 @@
 <Seo {...data.seo} />
 
 <div class="home-container py-10 sm:py-14">
-	<nav class="mb-4 text-sm text-muted-foreground" aria-label="麵包屑">
-		<a href="/" class="hover:text-primary">首頁</a><span class="mx-1.5">/</span><a
-			href="/specialty"
-			class="hover:text-primary">科別</a
-		><span class="mx-1.5">/</span><span class="text-foreground">{data.label}</span>
+	<nav class="mb-4 text-sm text-muted-foreground" aria-label={t("麵包屑")}>
+		<a href={l("/")} class="hover:text-primary">{t("首頁")}</a><span class="mx-1.5">/</span><a
+			href={l("/specialty")}
+			class="hover:text-primary">{t("科別")}</a
+		><span class="mx-1.5">/</span><span class="text-foreground">{t(data.label)}</span>
 	</nav>
 
 	<header class="mb-8 rounded-3xl bg-[#eff4fa] p-6 dark:bg-[#142238] sm:p-10">
-		<h1 class="text-3xl font-semibold leading-snug tracking-tight text-foreground sm:text-4xl">{data.label}診所推薦</h1>
+		<h1 class="text-3xl font-semibold leading-snug tracking-tight text-foreground sm:text-4xl">{t("{0}診所推薦", [data.label])}</h1>
 		<p class="mt-4 max-w-3xl text-sm leading-7 text-muted-foreground sm:text-base">
-			共 <strong class="text-foreground">{data.clinics.length}</strong> 家{data.label}診所可線上預約掛號。比較各院所的門診時間、醫師團隊與服務項目， 挑選最適合你的{data.label}診所並直接線上預約。
+			{t("共")} <strong class="text-foreground">{data.clinics.length}</strong> {t("家{0}診所可線上預約掛號。比較各院所的門診時間、醫師團隊與服務項目， 挑選最適合你的{1}診所並直接線上預約。", [data.label, data.label])}
 		</p>
 	</header>
 
@@ -31,9 +32,9 @@
 		<div class="mb-8 flex flex-wrap gap-2">
 			{#each data.cities as c (c.city)}
 				<a
-					href={`/area/${encodeURIComponent(c.city)}`}
+					href={l(`/area/${encodeURIComponent(c.city)}`)}
 					class="rounded-full bg-secondary/70 px-3 py-1.5 text-sm text-foreground ring-1 ring-border/60 transition hover:ring-primary/40"
-					>{c.city}<span class="ml-1 text-xs text-muted-foreground tabular-nums">{c.count}</span></a
+					>{t(c.city)}<span class="ml-1 text-xs text-muted-foreground tabular-nums">{c.count}</span></a
 				>
 			{/each}
 		</div>

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from "#lib/i18n.ts";
 	import History from "@lucide/svelte/icons/history";
 	import MapPin from "@lucide/svelte/icons/map-pin";
 	import { untrack } from "svelte";
@@ -42,7 +43,7 @@
 	<div>
 		<h2 class="mb-3 flex items-center gap-1.5 text-base font-semibold text-foreground">
 			<History class="size-4 text-muted-foreground" />
-			最近瀏覽
+			{t("最近瀏覽")}
 		</h2>
 		<div
 			class="-mx-4 flex gap-3 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
@@ -86,13 +87,13 @@
 							</div>
 							{#if clinic.facility_type}
 								<Badge class={cn("w-fit border-0 text-[11px]", FACILITY_TYPE_COLORS[clinic.facility_type])}>
-									{FACILITY_TYPE_LABELS[clinic.facility_type]}
+									{t(FACILITY_TYPE_LABELS[clinic.facility_type])}
 								</Badge>
 							{/if}
 							{#if clinic.city}
 								<div class="flex items-center gap-1 text-xs text-muted-foreground">
 									<MapPin class="size-3 shrink-0" />
-									{clinic.city}
+									{t(clinic.city)}
 								</div>
 							{/if}
 						</Card>

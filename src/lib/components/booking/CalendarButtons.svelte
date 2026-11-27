@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from "#lib/i18n.ts";
 	import Calendar from "@lucide/svelte/icons/calendar";
 	import { Button } from "#lib/components/ui/button/index.js";
 	import { appleCalendarData, googleCalendarUrl, isAppleDevice } from "#lib/booking/calendar.ts";
@@ -22,18 +23,18 @@
 </script>
 
 <div class="space-y-3 px-4">
-	<p class="text-center text-sm text-muted-foreground">加入行事曆</p>
+	<p class="text-center text-sm text-muted-foreground">{t("加入行事曆")}</p>
 
 	<div class="flex gap-3">
 		<Button variant="outline" size="lg" class="flex-1" href={googleUrl} target="_blank" rel="noopener noreferrer">
 			<Calendar class="size-5" style="color: {primaryColor}" />
-			Google 日曆
+			{t("Google 日曆")}
 		</Button>
 
 		{#if showApple}
 			<Button variant="outline" size="lg" class="flex-1" onclick={handleAppleCalendar}>
 				<Calendar class="size-5" style="color: {primaryColor}" />
-				Apple 日曆
+				{t("Apple 日曆")}
 			</Button>
 		{/if}
 	</div>

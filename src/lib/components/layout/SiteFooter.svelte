@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { l, t } from "#lib/i18n.ts";
 	import { BRAND_ICON } from "#lib/brand.ts";
 	import ArrowUpRight from "@lucide/svelte/icons/arrow-up-right";
 	import { getAuth } from "#lib/auth/auth.svelte.ts";
@@ -15,30 +16,30 @@
 
 	const LINK_GROUPS: { title: string; links: FooterLink[] }[] = [
 		{
-			title: "預約服務",
+			title: t("預約服務"),
 			links: [
-				{ label: "找診所", href: "/search" },
-				{ label: "各縣市診所", href: "/area" },
-				{ label: "各科別診所", href: "/specialty" },
-				{ label: "我的預約", href: "/member" },
+				{ label: t("找診所"), href: "/search" },
+				{ label: t("各縣市診所"), href: "/area" },
+				{ label: t("各科別診所"), href: "/specialty" },
+				{ label: t("我的預約"), href: "/member" },
 			],
 		},
 		{
-			title: "醫療院所",
+			title: t("醫療院所"),
 			links: [
-				{ label: "診所登入", href: "/admin" },
-				{ label: "院所導入", href: "/join" },
-				{ label: "方案與定價", href: "/pricing" },
-				{ label: "申請加入", href: "/join/apply" },
+				{ label: t("診所登入"), href: "/admin" },
+				{ label: t("院所導入"), href: "/join" },
+				{ label: t("方案與定價"), href: "/pricing" },
+				{ label: t("申請加入"), href: "/join/apply" },
 			],
 		},
 		{
-			title: "關於 Cross",
+			title: t("關於 Cross"),
 			links: [
-				{ label: "隱私權政策", href: "/privacy" },
-				{ label: "服務條款", href: "/terms" },
-				{ label: "退款政策", href: "/refund" },
-				{ label: "客服與支援", href: "/support" },
+				{ label: t("隱私權政策"), href: "/privacy" },
+				{ label: t("服務條款"), href: "/terms" },
+				{ label: t("退款政策"), href: "/refund" },
+				{ label: t("客服與支援"), href: "/support" },
 			],
 		},
 	];
@@ -63,7 +64,7 @@
 		<div class="grid gap-10 lg:grid-cols-[1.4fr_2fr] lg:gap-16">
 			<!-- 品牌欄 -->
 			<div class="space-y-5">
-				<a href="/" class="inline-flex items-center gap-2.5">
+				<a href={l("/")} class="inline-flex items-center gap-2.5">
 					<img
 						src={BRAND_ICON}
 						alt="Cross"
@@ -81,32 +82,32 @@
 				<p
 					class={`max-w-xs text-sm leading-7 ${home ? "text-blue-100/75" : "text-muted-foreground"}`}
 				>
-					從線上預約到院所日常管理，讓每一次安排更清楚，把時間留給照顧。
+					{t("從線上預約到院所日常管理，讓每一次安排更清楚，把時間留給照顧。")}
 				</p>
 			</div>
 
 			<!-- 連結欄 -->
-			<nav aria-label="頁尾導覽" class="grid grid-cols-2 gap-8 sm:grid-cols-3">
+			<nav aria-label={t("頁尾導覽")} class="grid grid-cols-2 gap-8 sm:grid-cols-3">
 				{#each LINK_GROUPS as group (group.title)}
 					<div class="space-y-3.5">
 						<h4
 							class={`text-xs font-semibold uppercase tracking-wider ${home ? "text-white" : "text-foreground"}`}
 						>
-							{group.title}
+							{t(group.title)}
 						</h4>
 						<ul class="space-y-2.5 text-sm">
 							{#each group.links as link (link.label)}
 								<li>
 									{#if link.external}
-										<a href={link.href} target="_blank" rel="noopener noreferrer" class={linkClass}>
-											{link.label}
+										<a href={l(link.href)} target="_blank" rel="noopener noreferrer" class={linkClass}>
+											{t(link.label)}
 											<ArrowUpRight
 												class="h-3.5 w-3.5 opacity-0 -translate-x-1 transition-all group-hover:opacity-100 group-hover:translate-x-0"
 											/>
 										</a>
 									{:else}
-										<a href={link.href === "/member" && isAdmin ? getAdminHomePath(auth.user) : link.href} class={linkClass}>
-											{link.href === "/member" && isAdmin ? "管理後台" : link.href === "/search" ? "找院所與服務" : link.label}
+										<a href={l(link.href === "/member" && isAdmin ? getAdminHomePath(auth.user) : link.href)} class={linkClass}>
+											{link.href === "/member" && isAdmin ? t("管理後台") : link.href === "/search" ? t("找院所與服務") : link.label}
 										</a>
 									{/if}
 								</li>

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from "#lib/i18n.ts";
   import { Calendar as CalendarPrimitive } from "bits-ui";
   import ChevronRightIcon from "@lucide/svelte/icons/chevron-right";
   import {
@@ -33,7 +34,7 @@
   {...restProps}
 >
   {#snippet child({ props })}
-    <button {...props} aria-label={restProps["aria-label"] ?? "下個月"}>
+    <button {...props} aria-label={restProps["aria-label"] ?? t("下個月")}>
       {#if children}{@render children?.()}{:else}{@render Fallback()}{/if}
     </button>
   {/snippet}

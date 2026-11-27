@@ -9,6 +9,7 @@
 </script>
 
 <script lang="ts">
+	import { t } from "#lib/i18n.ts";
 	import ChevronRight from "@lucide/svelte/icons/chevron-right";
 	import Megaphone from "@lucide/svelte/icons/megaphone";
 	import {
@@ -27,7 +28,7 @@
 </script>
 
 {#if announcements.length > 0}
-	<SectionCard icon={Megaphone} title="公告" class={className}>
+	<SectionCard icon={Megaphone} title={t("公告")} class={className}>
 		<div class="divide-y divide-border">
 			<!-- 後端資料可能有重複 id：以索引為 key（同舊版 React 只警告、照樣渲染） -->
 			{#each announcements as a, i (i)}
@@ -56,7 +57,7 @@
 	>
 		<DialogContent class="sm:max-w-[480px]">
 			<DialogHeader>
-				<DialogTitle>{selected?.title ?? "公告"}</DialogTitle>
+				<DialogTitle>{selected?.title ?? t("公告")}</DialogTitle>
 				<DialogDescription>{selected ? formatDate(selected.created_at) : ""}</DialogDescription>
 			</DialogHeader>
 			<p class="whitespace-pre-wrap text-sm leading-relaxed text-foreground">{selected?.content}</p>

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from "#lib/i18n.ts";
 	import MapPin from "@lucide/svelte/icons/map-pin";
 	import Navigation from "@lucide/svelte/icons/navigation";
 	import Phone from "@lucide/svelte/icons/phone";
@@ -16,7 +17,7 @@
 </script>
 
 {#if clinic.address || clinic.phone}
-	<SectionCard icon={MapPin} title="聯絡資訊" class={className}>
+	<SectionCard icon={MapPin} title={t("聯絡資訊")} class={className}>
 		<div class="space-y-3">
 			{#if clinic.address}
 				<div class="flex items-start gap-2.5">
@@ -44,12 +45,12 @@
 							rel="noopener noreferrer"
 							variant="outline"
 							size="sm"
-							class="flex-1"><Navigation class="size-4" />導航</Button
+							class="flex-1"><Navigation class="size-4" />{t("導航")}</Button
 						>
 					{/if}
 					{#if clinic.phone}
 						<Button href={`tel:${clinic.phone}`} variant="outline" size="sm" class="flex-1"
-							><Phone class="size-4" />撥打</Button
+							><Phone class="size-4" />{t("撥打")}</Button
 						>
 					{/if}
 				</div>

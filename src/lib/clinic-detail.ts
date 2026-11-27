@@ -24,6 +24,7 @@ import type {
   Service,
 } from "./types/clinic.ts";
 import type { WeeklySchedule } from "./types/schedule.ts";
+import { localizeHref, tl, type Locale } from "./i18n/core.ts";
 
 type Fetch = typeof globalThis.fetch;
 
@@ -345,26 +346,35 @@ export function buildClinicSeo(
   clinic: Clinic,
   clinicId: string,
   tax: ServiceTaxonomy,
+  lang: Locale = "zh-TW",
 ): SeoProps {
   const isHealthcare = clinic.facility_type === "healthcare";
-  const action = isHealthcare ? "線上預約掛號" : "線上預約";
+  const en = lang === "en";
+  const action = isHealthcare ? tl(lang, "線上預約掛號") : tl(lang, "線上預約");
   const keyword = localKeyword(clinic, tax); // 城市 + 主科別/服務型態
   const labels = clinicCategoryLabels(clinic, tax);
   const place = `${clinic.city ?? ""}${clinic.address ?? ""}`.trim();
 
   // title 帶入在地關鍵字（城市+主科別），命中「地區+科別」搜尋意圖
-  const title = keyword
-    ? `${clinic.clinic_name}｜${keyword}${action}`
-    : `${clinic.clinic_name}｜${action}`;
+  const title = en
+    ? `${clinic.clinic_name} | ${action}`
+    : keyword
+      ? `${clinic.clinic_name}｜${keyword}${action}`
+      : `${clinic.clinic_name}｜${action}`;
 
   // description 優先用診所自我介紹（差異化內容），否則組合在地資訊
   const intro = clinic.description?.trim();
   const description = intro
     ? intro.slice(0, 150)
-    : `${clinic.clinic_name}${place ? `（${place}）` : ""}${action}。` +
-      `${labels.length ? `服務項目：${labels.join("、")}。` : ""}` +
-      `${clinic.phone ? `電話 ${clinic.phone}。` : ""}` +
-      `查看門診時間、醫師團隊與服務項目，免打電話直接線上預約。`;
+    : en
+      ? `${clinic.clinic_name}${place ? ` (${place})` : ""}: ${action}. ` +
+        `${labels.length ? `Services: ${labels.map((x) => tl(lang, x)).join(", ")}. ` : ""}` +
+        `${clinic.phone ? `Phone ${clinic.phone}. ` : ""}` +
+        `See opening hours, the care team and services, and book online without calling.`
+      : `${clinic.clinic_name}${place ? `（${place}）` : ""}${action}。` +
+        `${labels.length ? `服務項目：${labels.join("、")}。` : ""}` +
+        `${clinic.phone ? `電話 ${clinic.phone}。` : ""}` +
+        `查看門診時間、醫師團隊與服務項目，免打電話直接線上預約。`;
   const path = `/clinic/${clinicId}`;
   const demo = isDemoClinic(clinicId);
 
@@ -372,14 +382,14 @@ export function buildClinicSeo(
     title,
     description,
     noindex: demo,
-    keywords: [clinic.clinic_name, ...labels, clinic.city ?? "", "線上預約", "掛號"]
+    keywords: [clinic.clinic_name, ...labels, clinic.city ?? "", tl(lang, "線上預約"), tl(lang, "掛號")]
       .filter(Boolean)
       .join("、"),
     canonical: path,
     openGraph: {
       type: "website",
       siteName: "Cross",
-      url: `${SITE_URL}${path}`,
+      url: `${SITE_URL}${localizeHref(path, lang)}`,
       title: `${title} | Cross`,
       description,
     },
@@ -397,7 +407,7 @@ export function buildClinicSeo(
       height: 630,
     },
     // 示範院所不輸出結構化資料
-    jsonLd: demo ? undefined : buildClinicJsonLd(clinic, clinicId, tax),
+    jsonLd: demo ? undefined : buildClinicJsonLd(clinic, clinicId, tax, lang),
   };
 }
 
@@ -405,6 +415,7 @@ export function buildClinicJsonLd(
   clinic: Clinic,
   clinicId: string,
   tax: ServiceTaxonomy,
+  lang: Locale = "zh-TW",
 ) {
   const isBeauty =
     clinic.facility_type === "beauty" || clinic.facility_type === "aesthetic";
@@ -486,11 +497,11 @@ export function buildClinicJsonLd(
   const breadcrumb = {
     "@type": "BreadcrumbList",
     itemListElement: [
-      { "@type": "ListItem", position: 1, name: "首頁", item: SITE_URL },
+      { "@type": "ListItem", position: 1, name: tl(lang, "首頁"), item: SITE_URL },
       {
         "@type": "ListItem",
         position: 2,
-        name: "診所搜尋",
+        name: tl(lang, "診所搜尋"),
         item: `${SITE_URL}/search`,
       },
       { "@type": "ListItem", position: 3, name: clinic.clinic_name, item: url },

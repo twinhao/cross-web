@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { l, t } from "#lib/i18n.ts";
 	import Seo from "#lib/components/Seo.svelte";
 	import LandingClinicGrid from "#lib/components/seo/LandingClinicGrid.svelte";
 
@@ -13,17 +14,17 @@
 
 <div class="home-container py-10 sm:py-14">
 	<!-- 麵包屑 -->
-	<nav class="mb-4 text-sm text-muted-foreground" aria-label="麵包屑">
-		<a href="/" class="hover:text-primary">首頁</a><span class="mx-1.5">/</span><a
-			href="/area"
-			class="hover:text-primary">地區</a
-		><span class="mx-1.5">/</span><span class="text-foreground">{data.city}</span>
+	<nav class="mb-4 text-sm text-muted-foreground" aria-label={t("麵包屑")}>
+		<a href={l("/")} class="hover:text-primary">{t("首頁")}</a><span class="mx-1.5">/</span><a
+			href={l("/area")}
+			class="hover:text-primary">{t("地區")}</a
+		><span class="mx-1.5">/</span><span class="text-foreground">{t(data.city)}</span>
 	</nav>
 
 	<header class="mb-8 rounded-3xl bg-[#eff4fa] p-6 dark:bg-[#142238] sm:p-10">
-		<h1 class="text-3xl font-semibold leading-snug tracking-tight text-foreground sm:text-4xl">{data.city}診所推薦</h1>
+		<h1 class="text-3xl font-semibold leading-snug tracking-tight text-foreground sm:text-4xl">{t("{0}診所推薦", [data.city])}</h1>
 		<p class="mt-4 max-w-3xl text-sm leading-7 text-muted-foreground sm:text-base">
-			{data.city}共有 <strong class="text-foreground">{data.clinics.length}</strong> 家診所提供線上預約掛號服務。你可以在此查看{data.cityCategories.length > 0 ? ` ${data.intro} 等` : ""}各科別的門診時間、醫師團隊與服務項目，免打電話即可直接線上預約，省去等候時間。
+			{t("{0}共有", [data.city])} <strong class="text-foreground">{data.clinics.length}</strong> {t("家診所提供線上預約掛號服務。你可以在此查看{0}各科別的門診時間、醫師團隊與服務項目，免打電話即可直接線上預約，省去等候時間。", [data.cityCategories.length > 0 ? ` ${data.intro} 等` : ""])}
 		</p>
 	</header>
 
@@ -32,9 +33,9 @@
 		<div class="mb-8 flex flex-wrap gap-2">
 			{#each data.cityCategories as c (c.code)}
 				<a
-					href={`/specialty/${encodeURIComponent(c.code)}`}
+					href={l(`/specialty/${encodeURIComponent(c.code)}`)}
 					class="rounded-full bg-secondary/70 px-3 py-1.5 text-sm text-foreground ring-1 ring-border/60 transition hover:ring-primary/40"
-					>{c.label}<span class="ml-1 text-xs text-muted-foreground tabular-nums">{c.count}</span></a
+					>{t(c.label)}<span class="ml-1 text-xs text-muted-foreground tabular-nums">{c.count}</span></a
 				>
 			{/each}
 		</div>

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { l, t } from "#lib/i18n.ts";
 	import ArrowUpRight from "@lucide/svelte/icons/arrow-up-right";
 	import Crown from "@lucide/svelte/icons/crown";
 	import MapPin from "@lucide/svelte/icons/map-pin";
@@ -20,7 +21,7 @@
 	{#each clinics as clinic, i (i)}
 		<li>
 			<a
-				href={`/clinic/${clinic.id}`}
+				href={l(`/clinic/${clinic.id}`)}
 				class="group flex h-full flex-col gap-4 rounded-3xl border border-border/80 bg-card p-6 transition-colors hover:border-primary/40"
 			>
 				<ClinicLogo logo={clinic.logo} name={clinic.name} />
@@ -28,7 +29,7 @@
 					{#if clinic.is_featured}
 						<!-- 圖示與文字間不留空白（與舊版 JSX 輸出相同） -->
 						<Badge class="gap-1 border-0 bg-gradient-to-r from-amber-400 to-amber-500 text-amber-950"
-							><Crown class="size-3.5" />精選</Badge
+							><Crown class="size-3.5" />{t("精選")}</Badge
 						>
 					{/if}
 					<h2 class="line-clamp-1 text-base font-semibold text-foreground group-hover:text-primary">
@@ -63,7 +64,7 @@
 				<!-- 舊版 JSX「認識店家 <ArrowUpRight />」文字後有一個空白 -->
 				<span
 					class="mt-2 inline-flex items-center justify-between border-t border-border pt-4 text-sm font-medium text-primary"
-					>認識店家 <ArrowUpRight class="size-4" /></span
+					>{t("認識店家")} <ArrowUpRight class="size-4" /></span
 				>
 			</a>
 		</li>

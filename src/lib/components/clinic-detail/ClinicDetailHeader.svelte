@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { l, t } from "#lib/i18n.ts";
 	import ArrowLeft from "@lucide/svelte/icons/arrow-left";
 	import ArrowRight from "@lucide/svelte/icons/arrow-right";
 	import CalendarDays from "@lucide/svelte/icons/calendar-days";
@@ -21,19 +22,19 @@
 
 	let shareOpen = $state(false);
 	const canCall = $derived(clinic.phone_booking_enabled && !!clinic.phone);
-	const bookingLabel = $derived(clinic.online_booking_enabled ? "查看可約時段" : canCall ? "電話預約" : "查看到訪方式");
+	const bookingLabel = $derived(clinic.online_booking_enabled ? t("查看可約時段") : canCall ? t("電話預約") : t("查看到訪方式"));
 	const bookingHref = $derived(demoSession ? "/demo?view=booking" : clinic.online_booking_enabled ? `/booking/${clinic.id}` : canCall ? `tel:${clinic.phone}` : "#contact");
 </script>
 
 <section class={cn("border-b border-border/60 bg-card", className)}>
 	<div class="home-container py-6 sm:py-10">
 		<div class="mb-7 flex items-center justify-between gap-3">
-			<a href="/search" class="inline-flex min-h-10 items-center gap-2 text-sm text-muted-foreground hover:text-primary"
-				><ArrowLeft class="size-4" />探索服務</a
+			<a href={l("/search")} class="inline-flex min-h-10 items-center gap-2 text-sm text-muted-foreground hover:text-primary"
+				><ArrowLeft class="size-4" />{t("探索服務")}</a
 			>
 			<div class="flex items-center gap-2">
 				<FavoriteButton clinicId={clinic.id} nextPath={`/clinic/${clinic.id}`} />
-				<Button variant="outline" size="icon" onclick={() => (shareOpen = true)} aria-label="分享此頁面" class="size-11 md:size-9"
+				<Button variant="outline" size="icon" onclick={() => (shareOpen = true)} aria-label={t("分享此頁面")} class="size-11 md:size-9"
 					><Share2 class="size-4" /></Button
 				>
 			</div>
@@ -61,58 +62,58 @@
 			{/if}
 			<div class="min-w-0 flex-1">
 				<div class="mb-3 flex flex-wrap gap-2">
-					{#if clinic.facility_type}<Badge variant="secondary">{FACILITY_TYPE_LABELS[clinic.facility_type]}</Badge>{/if}
-					{#if clinic.payment_type}<Badge variant="outline">{PAYMENT_TYPES[clinic.payment_type]}</Badge>{/if}
+					{#if clinic.facility_type}<Badge variant="secondary">{t(FACILITY_TYPE_LABELS[clinic.facility_type])}</Badge>{/if}
+					{#if clinic.payment_type}<Badge variant="outline">{t(PAYMENT_TYPES[clinic.payment_type])}</Badge>{/if}
 					{#if !clinic.facility_type || clinic.facility_type === "healthcare"}<Badge variant="outline"
-							>{HOSPITAL_LEVELS[clinic.hospital_level]}</Badge
+							>{t(HOSPITAL_LEVELS[clinic.hospital_level])}</Badge
 						>{/if}
 				</div>
 				<h1 class="break-words text-3xl font-semibold leading-snug tracking-tight sm:text-4xl">{clinic.clinic_name}</h1>
 				<div class="mt-4 flex flex-wrap gap-4 text-sm text-muted-foreground">
-					{#if clinic.city}<span class="inline-flex items-center gap-1.5"><MapPin class="size-4" />{clinic.city}</span>{/if}
+					{#if clinic.city}<span class="inline-flex items-center gap-1.5"><MapPin class="size-4" />{t(clinic.city)}</span>{/if}
 					{#if clinic.rating != null}<span class="inline-flex items-center gap-1.5"
 							><Star class="size-4 fill-amber-400 text-amber-400" />{clinic.rating.toFixed(1)}{clinic.review_count
-								? `（${clinic.review_count} 則評論）`
+								? t("（{0} 則評論）", [clinic.review_count])
 								: ""}</span
 						>{/if}
 				</div>
 			</div>
 		</div>
-		{#if clinic.description}<p class="mt-6 max-w-2xl whitespace-pre-line text-sm leading-8 text-muted-foreground sm:text-base">{clinic.description}</p>{/if}
+		{#if clinic.description}<p class="mt-6 max-w-2xl whitespace-pre-line text-sm leading-8 text-muted-foreground sm:text-base">{t(clinic.description)}</p>{/if}
 		<div class="mt-7 flex flex-wrap gap-3">
-			<Button href={bookingHref} size="lg" class="min-h-12">
+			<Button href={l(bookingHref)} size="lg" class="min-h-12">
 				{#if clinic.online_booking_enabled}<CalendarDays aria-hidden="true" />{:else if canCall}<Phone aria-hidden="true" />{:else}<MapPin aria-hidden="true" />{/if}
 				{bookingLabel}<ArrowRight aria-hidden="true" />
 			</Button>
-			{#if clinic.services?.length}<Button href="#services" size="lg" variant="outline" class="min-h-12">先了解服務</Button>{/if}
+			{#if clinic.services?.length}<Button href="#services" size="lg" variant="outline" class="min-h-12">{t("先了解服務")}</Button>{/if}
 		</div>
-		<p class="mt-3 text-xs leading-6 text-muted-foreground">{clinic.online_booking_enabled ? "先選服務與時間，確認資料後再送出預約。" : canCall ? "本院所採電話／現場預約，請向院所確認服務與可到訪時間。" : "本院所採現場預約，到訪前請先查看營業與交通資訊。"}</p>
+		<p class="mt-3 text-xs leading-6 text-muted-foreground">{clinic.online_booking_enabled ? t("先選服務與時間，確認資料後再送出預約。") : canCall ? t("本院所採電話／現場預約，請向院所確認服務與可到訪時間。") : t("本院所採現場預約，到訪前請先查看營業與交通資訊。")}</p>
 		</div>
 		{#if clinic.photos?.length}
 			<ClinicGallery photos={clinic.photos} clinicName={clinic.clinic_name} />
 		{:else}
 			<div class="rounded-3xl border border-border/70 bg-muted/40 p-6 sm:p-8">
-				<p class="home-eyebrow">到訪前，先認識我們</p>
+				<p class="home-eyebrow">{t("到訪前，先認識我們")}</p>
 				{#if clinic.services?.length}
-					<h2 class="mt-3 text-xl font-semibold">從你需要的服務開始。</h2>
+					<h2 class="mt-3 text-xl font-semibold">{t("從你需要的服務開始。")}</h2>
 					<ul class="mt-5 divide-y divide-border">
-						{#each clinic.services.slice(0, 3) as service, i (i)}<li><a href="#services" class="flex min-h-16 items-center justify-between gap-4 py-3 text-sm transition-colors hover:text-primary"><span class="min-w-0 break-words font-medium">{service.name}</span><span class="shrink-0 text-xs text-muted-foreground">{service.duration_minutes} 分鐘</span></a></li>{/each}
+						{#each clinic.services.slice(0, 3) as service, i (i)}<li><a href="#services" class="flex min-h-16 items-center justify-between gap-4 py-3 text-sm transition-colors hover:text-primary"><span class="min-w-0 break-words font-medium">{service.name}</span><span class="shrink-0 text-xs text-muted-foreground">{t("{0} 分鐘", [service.duration_minutes])}</span></a></li>{/each}
 					</ul>
-					<a href="#services" class="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-primary">查看服務介紹 <ArrowRight class="size-4" aria-hidden="true" /></a>
+					<a href="#services" class="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-primary">{t("查看服務介紹")} <ArrowRight class="size-4" aria-hidden="true" /></a>
 				{:else}
-					<h2 class="mt-3 text-xl font-semibold">安排你的下一次到訪。</h2>
-					<p class="mt-4 text-sm leading-7 text-muted-foreground">先認識院所與團隊，再依院所提供的預約方式安排時間。</p>
+					<h2 class="mt-3 text-xl font-semibold">{t("安排你的下一次到訪。")}</h2>
+					<p class="mt-4 text-sm leading-7 text-muted-foreground">{t("先認識院所與團隊，再依院所提供的預約方式安排時間。")}</p>
 				{/if}
-				{#if clinic.members?.length}<a href="#team" class="flex min-h-11 items-center gap-2 border-t border-border pt-4 text-sm hover:text-primary">認識服務團隊 <ArrowRight class="size-4" aria-hidden="true" /></a>{/if}
+				{#if clinic.members?.length}<a href="#team" class="flex min-h-11 items-center gap-2 border-t border-border pt-4 text-sm hover:text-primary">{t("認識服務團隊")} <ArrowRight class="size-4" aria-hidden="true" /></a>{/if}
 				{#if clinic.address}<p class="mt-4 flex items-start gap-2 text-xs leading-6 text-muted-foreground"><MapPin class="mt-1 size-4 shrink-0" aria-hidden="true" />{clinic.address}</p>{/if}
 			</div>
 		{/if}
 		</div>
-		<nav aria-label="店家內容" class="mt-7 flex flex-wrap gap-2 border-t border-border/70 pt-5 text-sm">
-			{#if clinic.photos?.length}<a href="#photos" class="rounded-full bg-muted px-4 py-2.5 hover:text-primary">院所環境</a>{/if}
-			{#if clinic.services?.length}<a href="#services" class="rounded-full bg-card px-4 py-2.5 hover:text-primary">服務項目</a>{/if}
-			{#if clinic.members?.length}<a href="#team" class="rounded-full bg-card px-4 py-2.5 hover:text-primary">專業團隊</a>{/if}
-			<a href="#contact" class="rounded-full bg-card px-4 py-2.5 hover:text-primary">聯絡與交通</a>
+		<nav aria-label={t("店家內容")} class="mt-7 flex flex-wrap gap-2 border-t border-border/70 pt-5 text-sm">
+			{#if clinic.photos?.length}<a href="#photos" class="rounded-full bg-muted px-4 py-2.5 hover:text-primary">{t("院所環境")}</a>{/if}
+			{#if clinic.services?.length}<a href="#services" class="rounded-full bg-card px-4 py-2.5 hover:text-primary">{t("服務項目")}</a>{/if}
+			{#if clinic.members?.length}<a href="#team" class="rounded-full bg-card px-4 py-2.5 hover:text-primary">{t("專業團隊")}</a>{/if}
+			<a href="#contact" class="rounded-full bg-card px-4 py-2.5 hover:text-primary">{t("聯絡與交通")}</a>
 		</nav>
 	</div>
 	<ShareClinicDialog clinicId={clinic.id} clinicName={clinic.clinic_name} bind:open={shareOpen} />

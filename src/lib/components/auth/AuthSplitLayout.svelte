@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { l, t } from "#lib/i18n.ts";
 	import Check from "@lucide/svelte/icons/check";
 	import type { Snippet } from "svelte";
 	import { BRAND_ICON } from "#lib/brand.ts";
@@ -13,14 +14,14 @@
 
 	const COPY = {
 		consumer: {
-			headline: "預約看診，從此簡單",
-			subtitle: "健保、自費、醫美，一站搞定。",
-			bullets: ["一站搜尋全台合作店家", "24 小時線上預約掛號", "預約紀錄一目了然"],
+			headline: t("預約看診，從此簡單"),
+			subtitle: t("健保、自費、醫美，一站搞定。"),
+			bullets: [t("一站搜尋全台合作店家"), t("24 小時線上預約掛號"), t("預約紀錄一目了然")],
 		},
 		console: {
-			headline: "院所管理 Console",
-			subtitle: "線上接收預約，管理排程與人員。",
-			bullets: ["24 小時線上接收預約", "排程班表與人員管理", "App 推播提醒，降低爽約"],
+			headline: t("院所管理 Console"),
+			subtitle: t("線上接收預約，管理排程與人員。"),
+			bullets: [t("24 小時線上接收預約"), t("排程班表與人員管理"), t("App 推播提醒，降低爽約")],
 		},
 	} as const;
 
@@ -43,7 +44,7 @@
 				style="position:absolute;height:100%;width:100%;left:0;top:0;right:0;bottom:0;color:transparent"
 			/>
 			<div class="absolute inset-0 bg-gradient-to-t from-[#102647] via-[#102647]/15 to-[#102647]/35"></div>
-			<a href="/" class="relative flex w-fit items-center gap-3 text-xl font-semibold"
+			<a href={l("/")} class="relative flex w-fit items-center gap-3 text-xl font-semibold"
 				><img
 					src={BRAND_ICON}
 					alt=""
@@ -56,18 +57,18 @@
 			>
 			<div class="relative max-w-md pb-3">
 				<p class="text-xs font-medium tracking-[0.16em] text-blue-100">YOUR EVERYDAY CARE</p>
-				<h2 class="mt-4 text-4xl font-semibold leading-snug tracking-tight">留點時間，<br />好好照顧自己。</h2>
-				<p class="mt-5 text-base leading-8 text-blue-100">從找到服務到管理預約，<br />每一次安排，都更從容。</p>
+				<h2 class="mt-4 text-4xl font-semibold leading-snug tracking-tight">{t("留點時間，")}<br />{t("好好照顧自己。")}</h2>
+				<p class="mt-5 text-base leading-8 text-blue-100">{t("從找到服務到管理預約，")}<br />{t("每一次安排，都更從容。")}</p>
 			</div>
 		</aside>
 		<main class="relative flex min-h-screen flex-col items-center justify-center px-5 py-20 sm:px-10">
 			<a
-				href="/"
+				href={l("/")}
 				class="absolute top-7 left-6 inline-flex min-h-10 items-center gap-2 text-sm text-muted-foreground hover:text-primary"
-				>← 返回 Cross 首頁</a
+				>{t("← 返回 Cross 首頁")}</a
 			>
 			{@render children()}
-			<p class="mt-7 text-xs text-muted-foreground">Cross · 你的健康日常</p>
+			<p class="mt-7 text-xs text-muted-foreground">{t("Cross · 你的健康日常")}</p>
 		</main>
 	</div>
 {:else}
@@ -86,7 +87,7 @@
 			></div>
 
 			<!-- logo -->
-			<a href="/" class="relative inline-flex items-center gap-2.5" aria-label="返回首頁">
+			<a href={l("/")} class="relative inline-flex items-center gap-2.5" aria-label={t("返回首頁")}>
 				<span class="flex size-9 items-center justify-center rounded-xl bg-white/95 p-1">
 					<img
 					src={BRAND_ICON}
@@ -104,7 +105,7 @@
 			<!-- 標語 + 賣點 -->
 			<div class="relative max-w-sm">
 				<h2 class="text-3xl font-bold leading-tight tracking-tight">{copy.headline}</h2>
-				<p class="mt-3 text-base text-primary-foreground/80">{copy.subtitle}</p>
+				<p class="mt-3 text-base text-primary-foreground/80">{t(copy.subtitle)}</p>
 				<ul class="mt-8 space-y-3.5">
 					{#each copy.bullets as b (b)}
 						<li class="flex items-center gap-3">

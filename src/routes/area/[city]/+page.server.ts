@@ -3,11 +3,12 @@ import { LANDING_PAGE_CACHE } from "../../../lib/cache-control.ts";
 import { categoriesWithCounts } from "../../../lib/seo/landing-data.ts";
 import { buildAreaSeo, cityClinics, loadLandingData, withLabels } from "../../../lib/seo/landing-pages.ts";
 import type { PageServerLoad } from "./$types";
+import { localeOf } from "../../../lib/i18n/core.ts";
 
 // 移植自舊 Next 的 app/area/[city]/page.tsx（generateMetadata + 頁面資料，revalidate = 3600）。
 // 舊版 params 未解碼故自行 decodeURIComponent；SvelteKit 的 params 已解碼，直接比對。
 // 相對路徑 import：node --test 可直接載入本檔。
-export const load: PageServerLoad = async ({ params, fetch, setHeaders }) => {
+export const load: PageServerLoad = async ({ params, fetch, setHeaders, url }) => {
 	const city = params.city;
 	const { clinics: all, taxonomy } = await loadLandingData(fetch);
 	const clinics = cityClinics(all, city);
@@ -29,6 +30,6 @@ export const load: PageServerLoad = async ({ params, fetch, setHeaders }) => {
 			.slice(0, 5)
 			.map((c) => c.label)
 			.join("、"),
-		seo: buildAreaSeo(city, clinics),
+		seo: buildAreaSeo(city, clinics, localeOf(url?.pathname ?? "/")),
 	};
 };

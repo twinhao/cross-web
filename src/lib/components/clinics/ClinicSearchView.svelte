@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { l, t } from "#lib/i18n.ts";
 	import { untrack, onMount } from "svelte";
 	import { page } from "$app/state";
 	import { goto } from "$app/navigation";
@@ -23,7 +24,7 @@
 	const sort = $derived((SORT_OPTIONS.find((item) => item.value === (page.shallow?.url ?? page.url).searchParams.get("sort"))?.value ?? "default") as SortKey);
 	function updateFilters(next: ClinicFilters, nextSort = sort) {
 		const query = searchFiltersQuery(next, nextSort);
-		void goto(`/search${query ? `?${query}` : ""}`, { shallow: true, replace: true, reset: false, state: page.state });
+		void goto(l(`/search${query ? `?${query}` : ""}`), { shallow: true, replace: true, reset: false, state: page.state });
 	}
 	let loadError = $state(false);
 	let reloadKey = $state(0);
@@ -69,11 +70,11 @@
 	<div class="flex items-center justify-between gap-3">
 		<p class="text-sm text-muted-foreground" role="status">
 			{#if isLoading}
-				載入院所中…
+				{t("載入院所中…")}
 			{:else if loadError}
-				尚未取得院所資料
+				{t("尚未取得院所資料")}
 			{:else}
-				共 <span class="font-semibold text-foreground">{filteredClinics.length}</span> 間院所
+				{t("共")} <span class="font-semibold text-foreground">{filteredClinics.length}</span> {t("間院所")}
 			{/if}
 		</p>
 
@@ -82,7 +83,7 @@
 				disabled={!interactive}
 				size="sm"
 				class="w-[132px] rounded-full data-[size=sm]:h-11 md:data-[size=sm]:h-8 border-transparent bg-card ring-1 ring-border/60"
-				aria-label="排序方式"
+				aria-label={t("排序方式")}
 			>
 				<SelectValue />
 			</SelectTrigger>
@@ -91,7 +92,7 @@
 					<!-- 舊版 Radix 以 focus 標示游標項目（focus:bg-accent focus:text-primary）；Bits UI 改用 data-highlighted -->
 					<SelectItem
 						value={opt.value}
-						label={opt.label}
+						label={t(opt.label)}
 						class="min-h-11 md:min-h-9 data-highlighted:bg-accent data-highlighted:text-primary"
 					/>
 				{/each}
@@ -104,9 +105,9 @@
 	{:else if loadError}
 		<div class="rounded-3xl border bg-card p-8 text-center" role="alert">
 			<!-- p 與按鈕之間不留空白文字節點，與舊版 JSX 輸出相同 -->
-			<p class="mb-4">暫時無法載入院所，請稍後再試。</p><Button
+			<p class="mb-4">{t("暫時無法載入院所，請稍後再試。")}</p><Button
 				variant="outline"
-				onclick={() => (reloadKey += 1)}>重新載入</Button
+				onclick={() => (reloadKey += 1)}>{t("重新載入")}</Button
 			>
 		</div>
 	{:else}

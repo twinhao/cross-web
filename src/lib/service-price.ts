@@ -1,4 +1,5 @@
 import type { PaymentType } from "./types/clinic.ts";
+import { tc } from "./i18n/core.ts";
 
 /**
  * 服務價格 badge 統一規則（web / Android / iOS 三端一致）：
@@ -24,5 +25,5 @@ export function getServicePriceBadge(
   if ((paymentType ?? "nhi") === "self_pay") {
     return null;
   }
-  return { kind: "nhi", label: "健保給付" };
+  return { kind: "nhi", label: tc("健保給付") };
 }

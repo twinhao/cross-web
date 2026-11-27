@@ -52,6 +52,13 @@ Cross Web 使用 SvelteKit 3.1 / Svelte 5，UI 一律繁體中文。正式網址
 
 Run Snyk code scanning on new first-party code. Fix any issues found and rescan until clean.
 
+## 英文版（2026-11-28）
+
+- 民眾端與介紹頁有英文版，網址加 `/en` 前綴（`src/hooks.ts` 的 `reroute` 對應回同一路由）；院所後台維持中文，不加 `/en`。
+- 翻譯以中文原句為 key：元件用 `t("中文")`、站內連結用 `l("/path")`（`#lib/i18n.ts`）；純 `.ts` 模組用 `tc()`，伺服器 load 用 `tl(localeOf(url.pathname), …)`（`#lib/i18n/core.ts`）。譯文在 `src/lib/i18n/en.ts`，缺譯文時顯示中文。
+- 新增民眾端中文時一併補譯文；`node scripts/i18n-missing.mjs` 列出缺少的句子，`tests/i18n.test.mjs` 會在有缺漏時失敗。
+- 根版型依網址設定語言並在換語言時重建頁面；`Seo` 依語言輸出標題、canonical 與中英 hreflang。院所填寫的資料（名稱、介紹、服務）不翻譯。
+
 ## 預約工作區規則
 
 - 2026-11-10 示範補齊動態分析及 `mode=board` 候診看板：四視角共用分頁資料；近 7／30／90 天、未到／回訪與來源均從目前預約計算，服務／等待時長從狀態事件推導，不能回到固定示意數字。過號不上板，返回保號且不中斷目前服務，姓名在記憶體 API 遮罩。看板沿用正式 `QueueBoardView`，禁止導往真實 `/display/{DEMO_ID}` 或正式 API。詳見 `docs/demo-experience.md`。

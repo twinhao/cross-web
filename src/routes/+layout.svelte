@@ -14,15 +14,26 @@
 	import { createSmoothScrollPause } from "#lib/navigation/smooth-scroll.ts";
 	import { jsonLdScript } from "#lib/seo/serialize-json-ld.ts";
 	import { BRAND_ICON, BRAND_FAVICON, BRAND_APPLE_ICON } from "#lib/brand.ts";
+	import { localeOf, setLocale } from "#lib/i18n.ts";
 
 	let { children } = $props();
+
+	// 每次渲染先設定語言，讓純 .ts 模組的 tc() 取得目前語言
+	$effect(() => {
+		document.documentElement.lang = lang === "en" ? "en" : "zh-Hant-TW";
+	});
+	const lang = $derived.by(() => {
+		const next = localeOf(page.url.pathname);
+		setLocale(next);
+		return next;
+	});
 
 	const auth = setAuth();
 	// 示範頁使用獨立 context；不讀取或改動真實帳號，離開後才初始化真實登入狀態。
 	let authStarted = false;
 	let cleanupAuth: (() => void) | undefined;
 	afterNavigate(() => {
-		if (!authStarted && !/^\/demo\/?$/.test(page.url.pathname)) {
+		if (!authStarted && !/^(\/en)?\/demo\/?$/.test(page.url.pathname)) {
 			authStarted = true;
 			cleanupAuth = auth.init();
 		}
@@ -81,11 +92,14 @@
 <!-- 主題：亮 / 暗 / 跟隨系統，以 <html class="dark"> 套用；首屏初始化腳本在 app.html，這裡不重複注入 -->
 <ModeWatcher modeStorageKey="theme" defaultMode="system" disableTransitions disableHeadScriptInjection />
 
-<!-- 頁面沒有提供 seo（例如需登入的頁面）時輸出全站預設 metadata，與舊版 root layout 相同 -->
-{#if !page.data.seo && !page.error}
-	<Seo canonical="/" />
-{/if}
 
-<NavigationSkeleton>{@render children()}</NavigationSkeleton>
+<!-- 語言依網址（/en 為英文）。換語言時整個頁面重建，元件初始化時取的文字也會更新 -->
+{#key lang}
+	<!-- 頁面沒有提供 seo（例如需登入的頁面）時輸出全站預設 metadata -->
+	{#if !page.data.seo && !page.error}
+		<Seo canonical="/" />
+	{/if}
+	<NavigationSkeleton>{@render children()}</NavigationSkeleton>
+{/key}
 
 <SessionExpiredDialog open={auth.showSessionExpiredDialog} onConfirm={auth.confirmSessionExpired} />

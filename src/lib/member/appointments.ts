@@ -1,6 +1,7 @@
 import type { MemberAppointment, MemberQueueStatus } from "../api/member-appointment.ts";
 import { QUEUE_ACTIVE_STATUSES, isTaipeiToday } from "../constants/appointment.ts";
 import type { AppointmentStatus } from "../types/clinic.ts";
+import { currentLocale, tc } from "../i18n/core.ts";
 
 // 會員頁與預約詳情的純邏輯，移植自舊版 app/member/page.tsx 與 app/member/appointments/[id]/page.tsx。
 // 相對路徑 import：node --test 可直接載入本檔。
@@ -38,6 +39,7 @@ export function formatMonthDay(d: string): string {
 }
 
 export function formatWeekday(d: string): string {
+  if (currentLocale() === "en") return localDate(d).toLocaleDateString("en-US", { weekday: "short" });
   return `週${WEEKDAYS[localDate(d).getDay()]}`;
 }
 
@@ -47,6 +49,7 @@ export function formatTime(t: string): string {
 
 export function formatFullDate(d: string): string {
   const dt = localDate(d);
+  if (currentLocale() === "en") return dt.toLocaleDateString("en-US", { weekday: "short", year: "numeric", month: "short", day: "numeric" });
   return `${dt.getFullYear()} 年 ${dt.getMonth() + 1} 月 ${dt.getDate()} 日（週${WEEKDAYS[dt.getDay()]}）`;
 }
 
@@ -65,7 +68,7 @@ export function getInitials(name: string): string {
 
 /** 會員頁標題名稱：顯示名稱 → email 帳號 → 「會員」 */
 export function memberDisplayName(user: { display_name?: string | null; email?: string | null } | null): string {
-  return user?.display_name || user?.email?.split("@")[0] || "會員";
+  return user?.display_name || user?.email?.split("@")[0] || tc("會員");
 }
 
 /** 會員頁四個分頁的預約清單 */

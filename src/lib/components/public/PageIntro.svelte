@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { l, t } from "#lib/i18n.ts";
 	import ChevronRight from "@lucide/svelte/icons/chevron-right";
 	import type { Snippet } from "svelte";
 
@@ -19,8 +20,8 @@
 
 <section class="border-b border-border/60 bg-[#eff4fa] dark:bg-[#142238]">
 	<div class="home-container {compact ? 'py-6 sm:py-8' : 'py-10 sm:py-16'}">
-		<nav aria-label="麵包屑" class="mb-5 flex items-center gap-2 text-xs text-muted-foreground">
-			<a href="/" class="hover:text-primary">首頁</a>
+		<nav aria-label={t("麵包屑")} class="mb-5 flex items-center gap-2 text-xs text-muted-foreground">
+			<a href={l("/")} class="hover:text-primary">{t("首頁")}</a>
 			<ChevronRight class="size-3" />
 			<span aria-current="page">{title}</span>
 		</nav>

@@ -90,7 +90,7 @@ export function resetFavoritesCache(): void {
  * @returns 全站共用的收藏實例（isFavorite／toggleFavorite／ready）
  */
 export function useFavorites(enabled: () => boolean = () => true): Favorites {
-	const store = typeof window !== "undefined" && /^\/demo\/?$/.test(window.location?.pathname ?? "") ? demoFavorites : favorites;
+	const store = typeof window !== "undefined" && /^(\/en)?\/demo\/?$/.test(window.location?.pathname ?? "") ? demoFavorites : favorites;
 	$effect(() => {
 		if (enabled()) untrack(() => void store.ensureLoaded());
 	});

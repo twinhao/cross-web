@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { l, t } from "#lib/i18n.ts";
   import MemberLoading from "#lib/components/member/MemberLoading.svelte";
 	import Compass from "@lucide/svelte/icons/compass";
 	import Heart from "@lucide/svelte/icons/heart";
@@ -50,14 +51,14 @@
 </script>
 
 {#if !guard.ready}
-	<MemberLoading title="收藏店家" variant="clinics" />
+	<MemberLoading title={t("收藏店家")} variant="clinics" />
 {:else}
 	<div class="min-h-[60vh] bg-background">
 		<!-- Header -->
 		<div class="border-b border-border/60 bg-background/80 px-4 py-4 backdrop-blur sm:px-6">
 			<div class="mx-auto flex max-w-5xl items-center gap-3">
 
-				<h1 class="text-lg font-bold text-foreground">收藏店家</h1>
+				<h1 class="text-lg font-bold text-foreground">{t("收藏店家")}</h1>
 				{#if !isLoading && visibleClinics.length > 0}
 					<span class="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary">
 						{visibleClinics.length}
@@ -76,16 +77,16 @@
 					>
 						<Heart class="size-7" />
 					</span>
-					<p class="text-sm text-muted-foreground">還沒有收藏任何診所</p>
-					<Button onclick={() => goto("/search")}>
+					<p class="text-sm text-muted-foreground">{t("還沒有收藏任何診所")}</p>
+					<Button onclick={() => goto(l("/search"))}>
 						<Compass class="mr-1.5 size-4" />
-						去逛逛診所
+						{t("去逛逛診所")}
 					</Button>
 				</Card>
 			{:else}
 				<div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
 					{#each visibleClinics as clinic, i (`${clinic.id}-${i}`)}
-						<ClinicCard {clinic} onClick={() => goto(`/clinic/${clinic.id}`)} />
+						<ClinicCard {clinic} onClick={() => goto(l(`/clinic/${clinic.id}`))} />
 					{/each}
 				</div>
 			{/if}

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from "#lib/i18n.ts";
 	import { ApiError } from "#lib/api/client.ts";
 	import { memberApi } from "#lib/api/member.ts";
 	import { Button } from "#lib/components/ui/button/index.js";
@@ -50,11 +51,11 @@
 		const trimmedName = displayName.trim();
 		const trimmedPhone = phone.trim();
 		if (trimmedName.length > 100) {
-			error = "顯示名稱長度不可超過 100 字";
+			error = t("顯示名稱長度不可超過 100 字");
 			return;
 		}
 		if (trimmedPhone.length > 20) {
-			error = "手機號碼長度不可超過 20 字";
+			error = t("手機號碼長度不可超過 20 字");
 			return;
 		}
 
@@ -69,7 +70,7 @@
 			onOpenChange(false);
 		} catch (err) {
 			// 優先讀後端回傳的繁中錯誤訊息（ApiError.data.detail）
-			let msg = "儲存失敗，請稍後再試";
+			let msg = t("儲存失敗，請稍後再試");
 			if (err instanceof ApiError) {
 				const data = err.data as { detail?: unknown; message?: unknown } | null;
 				const detail = data?.detail ?? data?.message;
@@ -94,8 +95,8 @@
 >
 	<DialogContent class="sm:max-w-md">
 		<DialogHeader>
-			<DialogTitle>編輯個人資料</DialogTitle>
-			<DialogDescription>更新顯示名稱與手機號碼，Email 為登入身分無法修改</DialogDescription>
+			<DialogTitle>{t("編輯個人資料")}</DialogTitle>
+			<DialogDescription>{t("更新顯示名稱與手機號碼，Email 為登入身分無法修改")}</DialogDescription>
 		</DialogHeader>
 
 		<form onsubmit={handleSubmit} class="space-y-4">
@@ -108,39 +109,39 @@
 			<div class="space-y-2">
 				<Label for="ep-email">Email</Label>
 				<Input id="ep-email" value={user?.email ?? ""} disabled readonly autocomplete="email" />
-				<p class="text-xs text-muted-foreground">Email 為第三方登入身分識別，無法編輯</p>
+				<p class="text-xs text-muted-foreground">{t("Email 為第三方登入身分識別，無法編輯")}</p>
 			</div>
 
 			<div class="space-y-2">
-				<Label for="ep-display-name">顯示名稱</Label>
+				<Label for="ep-display-name">{t("顯示名稱")}</Label>
 				<Input
 					id="ep-display-name"
 					bind:value={displayName}
-					placeholder="例：王小明"
+					placeholder={t("例：王小明")}
 					maxlength={100}
 					autocomplete="name"
 				/>
 			</div>
 
 			<div class="space-y-2">
-				<Label for="ep-phone">手機號碼</Label>
+				<Label for="ep-phone">{t("手機號碼")}</Label>
 				<Input
 					id="ep-phone"
 					type="tel"
 					bind:value={phone}
-					placeholder="例：0912345678"
+					placeholder={t("例：0912345678")}
 					maxlength={20}
 					autocomplete="tel"
 				/>
-				<p class="text-xs text-muted-foreground">留空即清除手機號碼</p>
+				<p class="text-xs text-muted-foreground">{t("留空即清除手機號碼")}</p>
 			</div>
 
 			<DialogFooter class="gap-2 sm:gap-3">
 				<Button type="button" variant="outline" onclick={() => onOpenChange(false)} disabled={isSubmitting}>
-					取消
+					{t("取消")}
 				</Button>
 				<Button type="submit" disabled={isSubmitting}>
-					{isSubmitting ? "儲存中..." : "儲存"}
+					{isSubmitting ? t("儲存中...") : t("儲存")}
 				</Button>
 			</DialogFooter>
 		</form>

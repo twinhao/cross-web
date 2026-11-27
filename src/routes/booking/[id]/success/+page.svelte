@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { l, t } from "#lib/i18n.ts";
   import ContentSkeleton from "#lib/components/loading/ContentSkeleton.svelte";
 	import { untrack } from "svelte";
 	import ArrowLeft from "@lucide/svelte/icons/arrow-left";
@@ -38,20 +39,20 @@
 		<!-- Header -->
 		<div class="px-4 py-6">
 			<a
-				href={`/clinic/${clinicId}`}
+				href={l(`/clinic/${clinicId}`)}
 				class="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
 			>
 				<ArrowLeft class="size-4" />
-				返回診所
+				{t("返回診所")}
 			</a>
 		</div>
 
 		{#if isLoading}
-			<div class="py-4"><ContentSkeleton variant="appointment" label="正在載入預約結果…" /></div>
+			<div class="py-4"><ContentSkeleton variant="appointment" label={t("正在載入預約結果…")} /></div>
 		{:else if error || !booking}
 			<div class="flex flex-col items-center gap-3 py-20 text-center">
-				<p class="text-sm text-muted-foreground">無法載入預約資訊</p>
-				<Button href={`/clinic/${clinicId}`} variant="outline" size="sm">返回診所首頁</Button>
+				<p class="text-sm text-muted-foreground">{t("無法載入預約資訊")}</p>
+				<Button href={l(`/clinic/${clinicId}`)} variant="outline" size="sm">{t("返回診所首頁")}</Button>
 			</div>
 		{:else}
 			<!-- Success Card -->
@@ -64,8 +65,8 @@
 
 		<!-- Actions -->
     <div class="mt-4 grid gap-3 px-4">
-      <Button href="/member" class="min-h-12 rounded-xl">查看我的預約</Button>
-      <Button href={`/clinic/${clinicId}`} variant="outline" class="min-h-12 rounded-xl">返回診所首頁</Button>
+      <Button href={l("/member")} class="min-h-12 rounded-xl">{t("查看我的預約")}</Button>
+      <Button href={l(`/clinic/${clinicId}`)} variant="outline" class="min-h-12 rounded-xl">{t("返回診所首頁")}</Button>
     </div>
     {#if booking && !isLoading && !error}<div class="py-6"><CalendarButtons {booking} {primaryColor}/></div>{/if}
 

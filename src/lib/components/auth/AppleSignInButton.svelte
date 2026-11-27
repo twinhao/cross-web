@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from "#lib/i18n.ts";
 	import { onMount } from "svelte";
 	import { NEXT_PUBLIC_APPLE_CLIENT_ID, NEXT_PUBLIC_APPLE_REDIRECT_URI } from "$app/env/public";
 	import {
@@ -59,9 +60,9 @@
 {/snippet}
 
 {#if !clientId}
-	<button type="button" disabled class={SOCIAL_BUTTON_CLASS}>{@render appleIcon()}Apple 登入尚未設定</button>
+	<button type="button" disabled class={SOCIAL_BUTTON_CLASS}>{@render appleIcon()}{t("Apple 登入尚未設定")}</button>
 {:else}
 	<button type="button" onclick={handleClick} {disabled} class={SOCIAL_BUTTON_CLASS}
-		>{@render appleIcon()}<span>使用 Apple 帳號登入</span></button
+		>{@render appleIcon()}<span>{t("使用 Apple 帳號登入")}</span></button
 	>
 {/if}
