@@ -1,22 +1,9 @@
-// 每間診所專屬的分享卡（1200×630，移植自舊 Next 的 app/clinic/[clinic-id]/opengraph-image.tsx）：
-// 有 logo 用 logo，沒 logo 也以診所名 + 品牌呈現，讓每次分享都是「該診所自己的」識別，而非千篇一律的 Cross 品牌圖。
-// 中文需載入 Noto Sans TC 子集（cf-workers-og 內建字型僅 Latin），載入失敗則優雅退化。
-// 不用 JSX：版面以 Satori 接受的 { type, props } 元素物件描述，樣式與舊版逐項相同。
-import { ImageResponse } from "cf-workers-og";
+import { Resvg } from "@cf-wasm/resvg";
 import { parseCityFromAddress } from "../constants/clinic-constants.ts";
 
 type Fetch = typeof globalThis.fetch;
 
 export const OG_SIZE = { width: 1200, height: 630 };
-
-/** Satori 元素（對應 React element 的 type / props） */
-export interface OgNode {
-  type: string;
-  props: { style?: Record<string, string | number>; children?: OgChild | OgChild[]; [key: string]: unknown };
-}
-type OgChild = OgNode | string;
-
-const el = (type: string, props: OgNode["props"]): OgNode => ({ type, props });
 
 interface OgClinic {
   id: string;
@@ -47,11 +34,16 @@ async function loadTcSubset(fetch: Fetch, text: string): Promise<ArrayBuffer | n
     const url = `https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@700&text=${encodeURIComponent(
       text,
     )}`;
-    // 不帶瀏覽器 UA：Google Fonts css2 會回 truetype（Satori 不支援 woff2）
-    const css = await (await fetch(url)).text();
+    // 不帶瀏覽器 UA：Google Fonts css2 會回 truetype（Resvg 需使用可載入的 OpenType 字型）
+    const response = await fetch(url);
+    if (!response.ok) return null;
+    const css = await response.text();
     const src = css.match(/src:\s*url\(([^)]+)\)\s*format\(['"]?(?:truetype|opentype)['"]?\)/);
     if (!src) return null;
-    return await (await fetch(src[1])).arrayBuffer();
+    const fontUrl = new URL(src[1]);
+    if (fontUrl.origin !== "https://fonts.gstatic.com") return null;
+    const font = await fetch(fontUrl.href, { redirect: "manual" });
+    return font.ok ? await font.arrayBuffer() : null;
   } catch {
     return null;
   }
@@ -66,238 +58,101 @@ async function logoDataUrl(fetch: Fetch, logo: string | null): Promise<{ logo: s
   try {
     const r = await fetch(logo);
     if (!r.ok) return { logo: null, ok: false };
-    const ct = (r.headers.get("content-type") || "").toLowerCase();
+    const ct = r.headers.get("content-type")?.split(";")[0].trim().toLowerCase();
     // Satori 僅可靠支援 PNG / JPEG / GIF；AVIF / WebP / SVG 會在渲染階段拋錯。
     // 診所 logo 目前以 AVIF 提供，故不支援的格式一律退回 null，改用品牌十字記號。
-    if (!/image\/(png|jpe?g|gif)/.test(ct)) return { logo: null, ok: true };
-    const buf = await r.arrayBuffer();
-    return { logo: `data:${ct};base64,${Buffer.from(buf).toString("base64")}`, ok: true };
+    if (!ct || !/^(image\/(png|jpe?g|gif))$/.test(ct)) return { logo: null, ok: true };
+    const buf = Buffer.from(await r.arrayBuffer());
+    const valid = ct === "image/png"
+      ? buf.subarray(0, 8).toString("hex") === "89504e470d0a1a0a"
+      : ct === "image/gif"
+        ? /^(GIF87a|GIF89a)$/.test(buf.subarray(0, 6).toString("ascii"))
+        : buf.subarray(0, 3).toString("hex") === "ffd8ff";
+    if (!valid) return { logo: null, ok: false };
+    return { logo: `data:${ct};base64,${buf.toString("base64")}`, ok: true };
   } catch {
     return { logo: null, ok: false };
   }
 }
 
-// 醫療十字品牌記號（用 div 畫，免字型）
-function crossMark(s = 56, color = "#2563EB"): OgNode {
-  const bar = Math.round(s * 0.26);
-  const off = Math.round((s - bar) / 2);
-  return el("div", {
-    style: { display: "flex", position: "relative", width: s, height: s },
-    children: [
-      el("div", {
-        style: { position: "absolute", left: off, top: 0, width: bar, height: s, background: color, borderRadius: 6 },
-      }),
-      el("div", {
-        style: { position: "absolute", left: 0, top: off, width: s, height: bar, background: color, borderRadius: 6 },
-      }),
-    ],
-  });
+// 動態文字僅放在 SVG 文字節點，院所上傳的圖片只允許點陣圖。
+function escapeXml(text: string): string {
+  return Array.from(text, (character) => {
+    const code = character.codePointAt(0) ?? 0;
+    if ((code < 32 && code !== 9 && code !== 10 && code !== 13)
+       || (code >= 0xd800 && code <= 0xdfff) || code === 0xfffe || code === 0xffff) return "";
+    return character;
+  }).join("").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 }
 
-/** 診所分享卡版面；hasFont=false 時文字區走 Latin 分支（Cross / Online Clinic Booking） */
-export function clinicCardElement({
-  name,
-  subtitle,
-  logo,
-  hasFont,
-}: {
-  name: string;
-  subtitle: string;
-  logo: string | null;
-  hasFont: boolean;
-}): OgNode {
-  return el("div", {
-    style: {
-      width: "100%",
-      height: "100%",
-      display: "flex",
-      flexDirection: "column",
-      background: "#ffffff",
-      fontFamily: hasFont ? "Noto Sans TC, sans-serif" : "sans-serif",
-    },
-    children: [
-      // 頂部品牌色帶
-      el("div", {
-        style: { display: "flex", height: 14, background: "linear-gradient(90deg,#2563EB,#1E3A8A)" },
-      }),
-
-      // 主體
-      el("div", {
-        style: {
-          display: "flex",
-          flex: 1,
-          alignItems: "center",
-          padding: "0 84px",
-          gap: 56,
-        },
-        children: [
-          // logo 或十字記號
-          logo
-            ? el("img", {
-                src: logo,
-                width: 260,
-                height: 260,
-                style: {
-                  width: 260,
-                  height: 260,
-                  borderRadius: 36,
-                  objectFit: "contain",
-                  background: "#ffffff",
-                  border: "1px solid #e2e8f0",
-                },
-                alt: "",
-              })
-            : el("div", {
-                style: {
-                  display: "flex",
-                  width: 260,
-                  height: 260,
-                  borderRadius: 36,
-                  alignItems: "center",
-                  justifyContent: "center",
-                  background: "linear-gradient(135deg,#EFF6FF,#DBEAFE)",
-                  border: "1px solid #BFDBFE",
-                },
-                children: crossMark(120),
-              }),
-
-          // 文字區
-          el("div", {
-            style: { display: "flex", flexDirection: "column", flex: 1 },
-            children: [
-              hasFont
-                ? el("div", {
-                    style: {
-                      display: "flex",
-                      fontSize: name.length > 12 ? 60 : 76,
-                      fontWeight: 700,
-                      color: "#0f172a",
-                      lineHeight: 1.2,
-                    },
-                    children: name,
-                  })
-                : el("div", {
-                    style: { display: "flex", fontSize: 96, fontWeight: 800, color: "#0f172a", letterSpacing: -2 },
-                    children: "Cross",
-                  }),
-
-              el("div", {
-                style: {
-                  display: "flex",
-                  marginTop: 24,
-                  fontSize: 38,
-                  color: "#2563EB",
-                  fontWeight: 700,
-                },
-                children: hasFont ? subtitle : "Online Clinic Booking",
-              }),
-            ],
-          }),
-        ],
-      }),
-
-      // 頁尾品牌列
-      el("div", {
-        style: {
-          display: "flex",
-          alignItems: "center",
-          gap: 14,
-          padding: "0 84px 56px",
-        },
-        children: [
-          crossMark(40),
-          el("div", {
-            style: { display: "flex", fontSize: 34, fontWeight: 800, color: "#1E3A8A", letterSpacing: -1 },
-            children: "Cross",
-          }),
-          el("div", {
-            style: { display: "flex", fontSize: 28, color: "#64748b", marginLeft: 8 },
-            children: "cross.twinhao.com",
-          }),
-        ],
-      }),
-    ],
-  });
+export function clinicCardSvg(name: string, subtitle: string, logo: string | null): string {
+  const characters = Array.from(name);
+  const maxPerLine = characters.length <= 12 ? 12 : 13;
+  const fontSize = characters.length <= 12 ? 58 : 48;
+  const lines = [characters.slice(0, maxPerLine), characters.slice(maxPerLine, maxPerLine * 2)];
+  if (characters.length > maxPerLine * 2) lines[1][maxPerLine - 1] = "…";
+  const showLogo = logo && /^data:image\/(?:png|jpe?g|gif);base64,[a-z0-9+/=]+$/i.test(logo);
+  const heading = lines.filter((line) => line.length).map((line, i) =>
+    `<text x="400" y="${lines[1].length ? 235 + i * 62 : 269}" font-size="${fontSize}" fill="#0f172a">${escapeXml(line.join(""))}</text>`,
+  ).join("");
+  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${OG_SIZE.width}" height="${OG_SIZE.height}">
+    <defs>
+      <linearGradient id="brand"><stop stop-color="#2563eb"/><stop offset="1" stop-color="#1e3a8a"/></linearGradient>
+      <linearGradient id="mark" x2="1" y2="1"><stop stop-color="#eff6ff"/><stop offset="1" stop-color="#dbeafe"/></linearGradient>
+      <clipPath id="clip"><rect x="84" y="142" width="260" height="260" rx="36"/></clipPath>
+    </defs>
+    <rect width="1200" height="630" fill="#fff"/>
+    <rect width="1200" height="14" fill="url(#brand)"/>
+    <rect x="84" y="142" width="260" height="260" rx="36" fill="${showLogo ? "#fff" : "url(#mark)"}" stroke="#bfdbfe"/>
+    ${showLogo ? `<image x="84" y="142" width="260" height="260" clip-path="url(#clip)" xlink:href="${logo}"/>` :
+      '<path d="M214 224v96m-48-48h96" fill="none" stroke="#2563eb" stroke-linecap="round" stroke-width="28"/>'}
+    <g font-family="sans-serif" font-weight="700">
+      ${heading}
+      <text x="400" y="${lines[1].length ? 356 : 329}" font-size="38" fill="#2563eb">${escapeXml(subtitle)}</text>
+      <path d="M104 542v32m-16-16h32" fill="none" stroke="#2563eb" stroke-linecap="round" stroke-width="9"/>
+      <text x="138" y="571" font-size="34" fill="#1e3a8a">Cross</text>
+      <text x="256" y="571" font-size="28" fill="#64748b">cross.twinhao.com</text>
+    </g>
+  </svg>`;
 }
 
-/** 任何意外時的 Latin 品牌卡 */
-function fallbackCardElement(): OgNode {
-  return el("div", {
-    style: {
-      width: "100%",
-      height: "100%",
-      display: "flex",
-      flexDirection: "column",
-      alignItems: "center",
-      justifyContent: "center",
-      background: "linear-gradient(135deg,#2563EB,#1E3A8A)",
-      color: "#ffffff",
-      fontFamily: "sans-serif",
-    },
-    children: [
-      el("div", {
-        style: { display: "flex", fontSize: 130, fontWeight: 800, letterSpacing: -3 },
-        children: "Cross",
-      }),
-      el("div", {
-        style: { display: "flex", marginTop: 24, fontSize: 34, color: "rgba(255,255,255,0.85)" },
-        children: "Online Clinic Booking",
-      }),
-    ],
-  });
-}
-
-/** ImageResponse 在讀取 body 時才渲染；這裡直接讀完，渲染錯誤才會落在呼叫端的 try/catch 內 */
-async function renderPng(element: OgNode, options: NonNullable<Parameters<typeof ImageResponse.create>[1]>): Promise<ArrayBuffer> {
-  // cf-workers-og 的型別要 ReactElement；Satori 實際接受同形狀的元素物件
-  return (await ImageResponse.create(element as never, options)).arrayBuffer();
-}
-
-/** 分享卡結果；degraded=true 表示這張卡受暫時失敗影響，不是該診所應有的樣子 */
 export interface ClinicOgResult {
   png: ArrayBuffer;
   degraded: boolean;
 }
 
-/**
- * 產生診所分享卡 PNG。後端資料經 backendFetch（event.fetch，走代理）；
- * Google Fonts 與 logo 是外部網址，用 externalFetch（全域 fetch，不帶這次請求的 cookie）。
- * 任何意外（字型 / 圖片 / 渲染）→ 安全退回 Latin 品牌卡，永不 500。
- * degraded：字型載入失敗、後端暫時失敗、logo 下載失敗，或退回品牌卡時為 true，呼叫端據此不讓 CDN 長時間快取
- * （舊版每次請求重新產生，暫時失敗下一次就恢復）。院所不在清單、logo 格式不支援是固定結果，不算退化。
- */
 export async function renderClinicOg(
   clinicId: string,
   { backendFetch, externalFetch }: { backendFetch: Fetch; externalFetch: Fetch },
 ): Promise<ClinicOgResult> {
   try {
     const { clinic, ok: clinicOk } = await getClinic(backendFetch, clinicId);
-
     const name = clinic?.name ?? "診所線上預約";
     const city = parseCityFromAddress(clinic?.address ?? undefined) ?? "";
     const subtitle = `${city ? `${city}・` : ""}線上預約掛號`;
-
     const [fontData, { logo, ok: logoOk }] = await Promise.all([
-      // 子集需含「實際會渲染」的所有字元：診所名/副標（中文）+ 頁尾品牌字（Latin
-      // 「Cross」「cross.twinhao.com」）。否則 Latin 字在純中文子集下無字形 → 渲染失敗。
-      loadTcSubset(externalFetch, `${name}${subtitle}線上預約掛號診所 Cross cross.twinhao.com`),
+      loadTcSubset(externalFetch, `${name}${subtitle}線上預約掛號診所 … Cross cross.twinhao.com`),
       logoDataUrl(externalFetch, clinic?.logo ?? null),
     ]);
-
-    const hasFont = !!fontData;
-
-    const png = await renderPng(clinicCardElement({ name, subtitle, logo, hasFont }), {
-      ...OG_SIZE,
-      // 載入失敗時「省略 fonts」讓 cf-workers-og 用內建 Latin 字型（傳空陣列會讓
-      // Satori 丟 No fonts are loaded）；此時版面走 Latin 分支。
-      ...(fontData
-        ? {
-            fonts: [{ name: "Noto Sans TC", data: fontData, style: "normal" as const, weight: 700 as const }],
-          }
-        : {}),
-    });
-    return { png, degraded: !clinicOk || !hasFont || !logoOk };
+    if (fontData) {
+      const renderer = await Resvg.async(clinicCardSvg(name, subtitle, logo), {
+        font: { fontBuffers: [new Uint8Array(fontData)], sansSerifFamily: "Noto Sans TC" },
+        languages: ["zh-TW"],
+      });
+      try {
+        const image = renderer.render();
+        try {
+          return { png: Uint8Array.from(image.asPng()).buffer, degraded: !clinicOk || !logoOk };
+        } finally {
+          image.free();
+        }
+      } finally {
+        renderer.free();
+      }
+    }
   } catch {
-    return { png: await renderPng(fallbackCardElement(), { ...OG_SIZE }), degraded: true };
+    // 字型、點陣圖或渲染暫時失敗時使用靜態品牌圖。
   }
+  const fallback = await backendFetch("/og.png");
+  return { png: await fallback.arrayBuffer(), degraded: true };
 }

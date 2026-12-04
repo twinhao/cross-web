@@ -233,7 +233,7 @@
               </Field.Label><Input
                 id="booking-patient-search"
                 bind:value={search}
-                placeholder="輸入至少 2 字：姓名、電話或身分證"
+                placeholder="姓名、電話、完整證號或末四碼"
                 autocomplete="off"
               />
             </div>

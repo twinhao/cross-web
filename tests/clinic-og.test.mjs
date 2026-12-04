@@ -1,25 +1,22 @@
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import { isRedirect } from "@sveltejs/kit";
 import { CLINIC_OG_CACHE, CLINIC_OG_DEGRADED_CACHE } from "../src/lib/cache-control.ts";
 
 // 診所專屬分享圖（移植自舊版 app/clinic/[clinic-id]/opengraph-image.tsx）：
 // - 1200×630 PNG；有 logo（PNG/JPEG/GIF）用 logo，否則十字記號；中文用 Noto Sans TC 子集
-// - 字型載入失敗退回 Latin（Cross / Online Clinic Booking）；任何意外退回漸層品牌卡，永不 500
+// - 字型載入失敗退回 Latin（Cross / Online Clinic Booking）；任何意外退回靜態品牌圖，永不 500
 // - 後端只經 event.fetch（相對路徑走代理）；Google Fonts、logo 是外部網址，用全域 fetch（不帶 event 的 cookie）
 // - 只有「完整」的卡片才讓 CDN 快取一天；字型、後端、logo 暫時失敗或退回品牌卡時照舊版不快取
 //   （舊版 public, max-age=0, must-revalidate，每次重新產生），避免一次失敗把錯的卡釘在 CDN 上 24 小時
 const { GET } = await import("../src/routes/clinic/[id]/og.png/+server.ts");
-const { clinicCardElement, renderClinicOg } = await import("../src/lib/og/clinic-og.ts");
+const { clinicCardSvg, renderClinicOg } = await import("../src/lib/og/clinic-og.ts");
 
 const ID = "c406782c-628f-411c-890c-62a3dc4a5cf0";
 const RAW = { id: ID, name: "喬鋭德鶴", address: "高雄市三民區博愛里長明街175號", logo: null };
-// 以 cf-workers-og 自帶的 Latin 字型充當「下載到的字型子集」（測試不連 Google Fonts）
-const fontDir = new URL("../node_modules/cf-workers-og/dist/", import.meta.url);
-const fontModule = readdirSync(fontDir).find(name => name.startsWith("fonts.shared-") && name.endsWith(".js"));
-const fontBase64 = readFileSync(new URL(fontModule, fontDir), "utf8").match(/const DEFAULT_FONT_BASE64 = `([\s\S]*?)`;/)[1];
-const FONT = Buffer.from(fontBase64, "base64");
+// 官方 Noto Sans TC 子集，讓 PNG 測試離線也能畫出虛構院所名稱。
+const FONT = readFileSync(new URL("./fixtures/og/noto-sans-tc.ttf", import.meta.url));
 // 1×1 透明 PNG
 const PNG_1PX = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==",
@@ -66,6 +63,7 @@ function event(clinics, { status = 200 } = {}) {
     params: { id: ID },
     url: new URL(`https://cross.twinhao.com/clinic/${ID}/og.png`),
     fetch: async (url) => {
+      if (url === "/og.png") return new Response(readFileSync(new URL("../static/og.png", import.meta.url)));
       calls.push(String(url));
       if (clinics instanceof Error) throw clinics;
       return json(clinics, status);
@@ -85,11 +83,11 @@ test("有字型：回 200 image/png 1200×630、快取一天；字型子集含�
   const css = external.find((u) => u.startsWith(FONT_CSS_PREFIX));
   assert.equal(
     decodeURIComponent(css.slice(FONT_CSS_PREFIX.length)),
-    "喬鋭德鶴高雄市・線上預約掛號線上預約掛號診所 Cross cross.twinhao.com",
+    "喬鋭德鶴高雄市・線上預約掛號線上預約掛號診所 … Cross cross.twinhao.com",
   );
 });
 
-test("字型載入失敗、後端掛掉：仍回 200 PNG（退回 Latin 版面），名稱用預設", async (t) => {
+test("字型載入失敗、後端掛掉：仍回 200 PNG（退回 靜態品牌圖），名稱用預設", async (t) => {
   const external = mockExternal(t, { fonts: "fail" });
   const res = await GET(event(new TypeError("fetch failed")));
   assert.equal(res.status, 200);
@@ -108,7 +106,7 @@ test("退化快取標頭照舊版：public, max-age=0, must-revalidate（不含 
 // 暫時性失敗：卡片內容不是這間診所「應有」的樣子 → 不可讓 CDN 快取一天
 const PNG_LOGO = "https://images.example.com/logo.png";
 const degradedCases = [
-  { name: "字型載入失敗（後端正常）→ Latin 卡", external: { fonts: "fail" }, clinics: [RAW] },
+  { name: "字型載入失敗（後端正常）→ 靜態品牌圖", external: { fonts: "fail" }, clinics: [RAW] },
   { name: "Google Fonts 回的 CSS 沒有 truetype 來源", external: { fonts: "no-ttf" }, clinics: [RAW] },
   { name: "後端連不上（fetch 丟錯）→ 預設名稱", external: {}, clinics: new TypeError("fetch failed") },
   { name: "後端回 502", external: {}, clinics: { detail: "bad gateway" }, status: 502 },
@@ -124,7 +122,7 @@ const degradedCases = [
     clinics: [{ ...RAW, logo: PNG_LOGO }],
   },
   {
-    name: "渲染失敗 → 漸層品牌卡",
+    name: "渲染失敗 → 靜態品牌圖",
     external: { logo: { url: PNG_LOGO, body: Buffer.from("not a png"), type: "image/png" } },
     clinics: [{ ...RAW, logo: PNG_LOGO }],
   },
@@ -171,7 +169,7 @@ for (const c of stableCases) {
   });
 }
 
-test("logo 是 PNG 才嵌入；AVIF 等 Satori 不支援的格式退回十字記號", async (t) => {
+test("logo 是 PNG 才嵌入；AVIF 等 渲染器不支援的格式退回十字記號", async (t) => {
   const logo = { url: "https://images.example.com/logo.png", body: PNG_1PX, type: "image/png" };
   const external = mockExternal(t, { logo });
   const res = await GET(event([{ ...RAW, logo: logo.url }]));
@@ -186,7 +184,7 @@ test("logo 是 PNG 才嵌入；AVIF 等 Satori 不支援的格式退回十字記
   assert.deepEqual(Buffer.from(withAvif.png), Buffer.from(without.png), "AVIF logo 應與沒有 logo 的圖相同");
 });
 
-test("渲染失敗（logo 標成 PNG 但內容壞掉）：退回漸層品牌卡，不丟錯", async (t) => {
+test("渲染失敗（logo 標成 PNG 但內容壞掉）：退回靜態品牌圖，不丟錯", async (t) => {
   const logo = { url: "https://images.example.com/broken.png", body: Buffer.from("not a png"), type: "image/png" };
   mockExternal(t, { logo });
   const res = await GET(event([{ ...RAW, logo: logo.url }]));
@@ -198,38 +196,12 @@ test("渲染失敗（logo 標成 PNG 但內容壞掉）：退回漸層品牌卡�
   assert.notDeepEqual(bytes, Buffer.from(normal.png));
 });
 
-test("版面：有字型顯示診所名與副標（名稱超過 12 字縮小），沒字型顯示 Latin；有 logo 用 img", () => {
-  const text = (node) =>
-    typeof node === "string" ? node : [node?.props?.children].flat().filter(Boolean).map(text).join("");
-  const find = (node, pred) => {
-    if (!node || typeof node !== "object") return null;
-    if (pred(node)) return node;
-    for (const child of [node.props?.children].flat()) {
-      const hit = find(child, pred);
-      if (hit) return hit;
-    }
-    return null;
-  };
-
-  const tc = clinicCardElement({ name: "喬鋭德鶴", subtitle: "高雄市・線上預約掛號", logo: null, hasFont: true });
-  assert.ok(text(tc).includes("喬鋭德鶴高雄市・線上預約掛號"));
-  assert.equal(find(tc, (n) => n.props?.children === "喬鋭德鶴").props.style.fontSize, 76);
-  assert.equal(tc.props.style.fontFamily, "Noto Sans TC, sans-serif");
-  assert.equal(find(tc, (n) => n.type === "img"), null);
-
-  // 12 字以內 76px，超過才縮成 60px
-  const twelve = clinicCardElement({ name: "一二三四五六七八九十一二", subtitle: "x", logo: null, hasFont: true });
-  assert.equal(find(twelve, (n) => n.props?.children === "一二三四五六七八九十一二").props.style.fontSize, 76);
-  const long = clinicCardElement({ name: "一二三四五六七八九十一二三", subtitle: "x", logo: null, hasFont: true });
-  assert.equal(find(long, (n) => n.props?.children === "一二三四五六七八九十一二三").props.style.fontSize, 60);
-
-  const latin = clinicCardElement({ name: "喬鋭德鶴", subtitle: "高雄市・線上預約掛號", logo: "data:image/png;base64,AA==", hasFont: false });
-  assert.ok(!text(latin).includes("喬鋭德鶴"));
-  assert.ok(text(latin).includes("CrossOnline Clinic Booking"));
-  assert.equal(latin.props.style.fontFamily, "sans-serif");
-  const img = find(latin, (n) => n.type === "img");
-  assert.equal(img.props.src, "data:image/png;base64,AA==");
-  assert.equal(img.props.width, 260);
+test("分享圖保留院所名稱、城市與合法圖片，並把文字當文字呈現", () => {
+  const svg = clinicCardSvg("喬鋭德鶴 <門診>", "高雄市・線上預約掛號", "data:image/png;base64,AA==");
+  assert.match(svg, /喬鋭德鶴 &lt;門診&gt;/u);
+  assert.match(svg, /高雄市・線上預約掛號/u);
+  assert.match(svg, /xlink:href="data:image\/png;base64,AA=="/);
+  assert.doesNotMatch(clinicCardSvg("Cross", "預約", "https://example.invalid/remote.svg"), /<image /);
 });
 
 for (const path of [`/clinic/${ID}/opengraph-image`, `/clinic/${ID}/opengraph-image?5b580dbe5cf4dfa3`]) {

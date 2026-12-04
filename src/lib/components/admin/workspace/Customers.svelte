@@ -131,7 +131,7 @@
           for="customer-search"
           class="text-xs text-muted-foreground"
         >
-          姓名、電話或身分證
+          姓名、電話、完整證號或末四碼
         </Field.Label>
         <div class="relative">
           <Search

@@ -4,7 +4,7 @@ import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 
-const require = createRequire(import.meta.resolve("cf-workers-og"));
+const require = createRequire(import.meta.url);
 const { Resvg, initWasm } = require("@resvg/resvg-wasm");
 const rendererDir = dirname(require.resolve("@resvg/resvg-wasm"));
 await initWasm(await readFile(join(rendererDir, "index_bg.wasm")));

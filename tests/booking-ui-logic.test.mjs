@@ -86,7 +86,7 @@ test("預約成功卡的日期與時間：zh-TW 長日期含星期、24 小時�
     }),
   });
   const { date, time } = formatAppointmentDateTime("2026-10-21T14:30:00");
-  assert.equal(date, "2026年10月21日星期三");
+  assert.match(date, /^2026年10月21日\s*星期三$/u);
   assert.equal(time, "14:30");
 });
 
