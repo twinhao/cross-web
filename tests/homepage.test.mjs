@@ -123,7 +123,18 @@ test("首頁：手機／平板／桌機及深色模式無溢出，搜尋可見�
         const input = page.getByRole("searchbox");
         await input.focus();
         assert.equal(await input.evaluate((el) => el.matches(":focus-visible")), true);
+        const focusFrame = page.getByRole("search").locator("div").first();
+        assert.equal(await focusFrame.evaluate((el) => getComputedStyle(el).outlineWidth), "2px");
+        assert.deepEqual(await input.evaluate((el) => {
+          const style = getComputedStyle(el);
+          return [style.outlineStyle, style.boxShadow];
+        }), ["none", "none"]);
         if (evidence) await page.screenshot({ path: resolve(evidence, `home-${width}-${colorScheme}.png`), fullPage: true });
+        await page.keyboard.press("Tab");
+        assert.equal(await page.getByRole("button", { name: "搜尋院所", exact: true }).evaluate((el) => el.matches(":focus-visible")), true);
+        assert.equal(await focusFrame.evaluate((el) => getComputedStyle(el).outlineStyle), "none");
+        await input.click();
+        assert.equal(await focusFrame.evaluate((el) => getComputedStyle(el).outlineWidth), "2px");
         assert.deepEqual(errors, []);
       } finally { await page.close(); }
     }

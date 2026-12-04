@@ -92,7 +92,7 @@
           {t("想找哪間院所或哪種服務？")}
         </label>
         <div
-          class="flex flex-col gap-2 rounded-3xl border border-border bg-card p-2 shadow-sm transition focus-within:border-primary/60 focus-within:ring-3 focus-within:ring-primary/10 sm:flex-row sm:items-center"
+          class="flex flex-col gap-2 rounded-3xl border border-border bg-card p-2 shadow-sm has-[input:focus]:outline-2 has-[input:focus]:outline-offset-2 has-[input:focus]:outline-primary sm:flex-row sm:items-center"
         >
           <div class="flex min-w-0 flex-1 items-center gap-2 px-3">
             <Search
@@ -105,7 +105,7 @@
               type="search"
               enterkeyhint="search"
               placeholder={t("輸入院所、地區或服務")}
-              class="h-12 min-w-0 w-full rounded-lg bg-transparent px-1 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              class="h-12 min-w-0 w-full rounded-lg bg-transparent px-1 text-base outline-none"
             />
           </div>
           <Button type="submit" size="lg" class="h-12 shrink-0 px-6">
