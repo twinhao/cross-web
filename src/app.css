@@ -68,6 +68,11 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
+  /* 首頁行事曆的四種服務色，院所卡片沿用同一套對照 */
+  --color-event-mint: var(--event-mint);
+  --color-event-rose: var(--event-rose);
+  --color-event-sun: var(--event-sun);
+  --color-event-sky: var(--event-sky);
   /* Cross 圓角比例 */
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
@@ -80,6 +85,10 @@
 
 :root {
   --radius: 0.625rem;
+  --event-mint: #bdeed3;
+  --event-rose: #ffc9cd;
+  --event-sun: #ffe27a;
+  --event-sky: #bfdcff;
   /* Cross 品牌語意色。 */
   --background: #f8fafc;           /* n-main */
   --foreground: #0f172a;           /* n-heading */
@@ -120,6 +129,10 @@
    會讓 text-primary 的強調字、搜尋按鈕、作用中 tab 全部變成白底白字）。
    亮藍當底時前景要用深色，故 --primary-foreground 同步改深。 */
 .dark {
+  --event-mint: #17503a;
+  --event-rose: #6e2c3b;
+  --event-sun: #5a4710;
+  --event-sky: #1f4775;
   --background: #0f172a;           /* slate-900，對應亮色 n-main */
   --foreground: #f1f5f9;           /* slate-100 */
   --card: #1e293b;                 /* slate-800，比背景亮一階（與亮色同邏輯） */

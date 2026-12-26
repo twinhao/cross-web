@@ -53,7 +53,7 @@ test("首頁：伺服器提供單一主標題、搜尋表單及可直接使用�
   assert.equal(res.status, 200);
   const html = await res.text();
   assert.equal([...html.matchAll(/<h1\b/g)].length, 1);
-  assert.match(html, /預約好時間，/);
+  assert.match(html, /先約好時間，/);
   assert.match(html, /<form[^>]*action="\/search"[^>]*method="GET"/);
   assert.match(html, /name="q" type="search"/);
   assert.match(html, /href="\/member"/);
@@ -105,14 +105,17 @@ test("首頁：回訪客戶前往登入並保留目的地；院所導入與方�
   } finally { await page.close(); }
 });
 
-test("首頁：手機／平板／桌機及深色模式無溢出，搜尋可見、主圖正常、點擊區足夠", { skip }, async () => {
+test("首頁：手機／平板／桌機及深色模式無溢出，搜尋可見、點擊區足夠", { skip }, async () => {
   for (const colorScheme of ["light", "dark"]) {
     for (const width of [360, 390, 768, 1440]) {
       const { page, errors } = await newPage({ viewport: { width, height: width < 768 ? 844 : 900 }, colorScheme });
       try {
         await page.goto(origin, { waitUntil: "networkidle" });
-        await page.locator('img[fetchpriority="high"]').evaluate((img) => img.decode());
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, `${width} ${colorScheme}`);
+        if (width < 1024) {
+          const hero = await page.locator("#home-title").locator("..").boundingBox();
+          assert.ok(hero.width > width * 0.7, `${width} 首屏主區塊應佔滿行事曆寬度，實際 ${hero.width}`);
+        }
         const search = await page.getByRole("button", { name: "搜尋院所", exact: true }).boundingBox();
         assert.ok(search.y + search.height < (width < 768 ? 844 : 900), "第一屏可搜尋");
         for (const target of await page.locator('main form button, main nav a, main a[data-slot="button"], header a[href="/search"], header a[href="/member"]').all()) {
@@ -139,4 +142,27 @@ test("首頁：手機／平板／桌機及深色模式無溢出，搜尋可見�
       } finally { await page.close(); }
     }
   }
+});
+
+test("首頁：試約換到號碼牌、叫號前進到本人，同一筆出現在院所工作台，且不送出任何寫入", { skip }, async () => {
+  const { page, errors, writes } = await newPage({ viewport: { width: 390, height: 844 } });
+  try {
+    await page.goto(origin);
+    const trial = page.locator("#try-booking"), desk = page.locator("#for-clinics");
+    assert.equal(await trial.getByRole("button", { name: "11:30 已額滿" }).isDisabled(), true);
+    await trial.getByText("療程諮詢", { exact: true }).click();
+    await trial.getByRole("button", { name: "14:00", exact: true }).click();
+    await trial.getByText("前面還有 3 位，先忙你的事。").waitFor();
+    assert.match(await desk.getByRole("listitem").filter({ hasText: "剛剛的試約" }).innerText(), /14:00[\s\S]*療程諮詢/);
+    await trial.getByText("輪到你了，直接進去就好。").waitFor();
+    await trial.getByRole("button", { name: "重選時段" }).click();
+    await trial.getByRole("button", { name: "14:00", exact: true }).waitFor();
+    assert.equal(await desk.getByText("剛剛的試約").count(), 0);
+    // 首屏行事曆的空格：點一下直接約好 14:00，並從頭叫號
+    await page.getByRole("link", { name: "這格還空著，試約一次" }).click();
+    await trial.getByText("前面還有 3 位，先忙你的事。").waitFor();
+    await page.getByRole("link", { name: /14:00 初次諮詢/ }).waitFor();
+    assert.match(await desk.getByRole("listitem").filter({ hasText: "剛剛的試約" }).innerText(), /14:00[\s\S]*初次諮詢/);
+    assert.deepEqual(errors, []); assert.deepEqual(writes, []);
+  } finally { await page.close(); }
 });
