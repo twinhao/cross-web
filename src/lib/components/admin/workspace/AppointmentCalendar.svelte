@@ -11,7 +11,7 @@
     minutes,
     addDateDays,
   } from "#lib/admin/scheduling.ts";
-  import StatusPill from "./StatusPill.svelte";
+  import { statusTone } from "./status-tone.ts";
   let {
     appointments,
     staff,
@@ -96,7 +96,7 @@
           </h3>
           <div class="space-y-2">
             {#each group.rows as a (a.id)}<button
-                class="block w-full space-y-1 rounded-xl border p-3 text-left hover:border-primary focus-visible:outline-2 focus-visible:outline-primary"
+                class="block w-full space-y-1 rounded-xl p-3 text-left transition-[filter] hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring {statusTone(a.status, a.queue_deferred)}"
                 onclick={() => onSelect(a)}
               >
                 <p class="font-semibold tabular-nums">
@@ -106,10 +106,10 @@
                   )}
                 </p>
                 <p class="truncate">{a.patient_name}</p>
-                <p class="truncate text-xs text-muted-foreground">
+                <p class="truncate text-xs">
                   {a.service_name ?? "一般預約"} · {a.staff_name ?? "未指定"}
                 </p>
-                <StatusPill status={a.status} />
+                <p class="text-xs font-medium">{APPOINTMENT_STATUS_LABELS[a.status]}</p>
               </button>{:else}<p class="py-4 text-sm text-muted-foreground">
                 無預約
               </p>{/each}
@@ -152,9 +152,9 @@
             {@const compact = event.height < 44}
             <button
               type="button"
-              class="calendar-event absolute flex min-w-0 flex-col overflow-hidden rounded-lg border border-primary/20 border-l-[3px] border-l-primary px-2 text-left shadow-xs transition-colors focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary"
+              class="calendar-event absolute flex min-w-0 flex-col overflow-hidden rounded-xl px-2.5 text-left transition-[filter] hover:brightness-95 focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring {statusTone(a.status, a.queue_deferred)}"
               class:justify-center={compact}
-              class:py-1={!compact}
+              class:py-1.5={!compact}
               data-status={a.status}
               aria-label={eventLabel(a)}
               title={eventLabel(a)}
@@ -169,7 +169,7 @@
                 <span class="shrink-0 font-medium tabular-nums">{a.appointment_time.slice(0, 5)}{#if !compact && event.lanes === 1}–{appointmentEnd(a, fallbackDuration)}{/if}</span>
                 <span class="min-w-0 truncate font-semibold">{a.patient_name}</span>
               </span>
-              {#if !compact}<span class="mt-0.5 flex w-full min-w-0 items-center gap-2 text-[11px] leading-4 text-muted-foreground">
+              {#if !compact}<span class="mt-0.5 flex w-full min-w-0 items-center gap-2 text-[11px] leading-4">
                 <span class="min-w-0 flex-1 truncate">{a.service_name ?? "一般預約"}</span>
                 <span class="shrink-0">{APPOINTMENT_STATUS_LABELS[a.status]}</span>
               </span>{/if}
@@ -182,25 +182,3 @@
   手機以{view === "week" ? "七日" : "當日"}時間清單顯示，方便逐筆操作。
 </p>
 
-<style>
-  .calendar-event {
-    background: color-mix(in oklab, var(--primary) 5%, var(--card));
-  }
-  .calendar-event:hover {
-    background: color-mix(in oklab, var(--primary) 12%, var(--card));
-  }
-  .calendar-event[data-status="checked_in"] {
-    border-left-color: var(--chart-2);
-  }
-  .calendar-event[data-status="in_progress"] {
-    border-left-color: var(--chart-3);
-  }
-  .calendar-event[data-status="completed"] {
-    border-left-color: var(--muted-foreground);
-    background: var(--muted);
-  }
-  .calendar-event[data-status="no_show"] {
-    border-left-color: var(--destructive);
-    background: color-mix(in oklab, var(--destructive) 6%, var(--card));
-  }
-</style>

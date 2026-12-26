@@ -140,7 +140,7 @@
 
 {#snippet navigation(compact: boolean, surface: "desktop" | "mobile")}
   <div
-    class="flex h-full min-h-0 w-full flex-col text-sidebar-foreground {compact ? 'bg-muted/30 px-2 py-3' : 'bg-sidebar px-3 py-4'}"
+    class="flex h-full min-h-0 w-full flex-col text-sidebar-foreground {compact ? 'bg-sidebar px-2 py-3' : 'bg-sidebar px-3 py-4'}"
     data-sidebar-compact={compact}
   >
     <header class={compact ? "shrink-0 pb-3" : "shrink-0 space-y-3 pb-4"}>
@@ -154,9 +154,9 @@
           : "flex min-h-11 items-center gap-3 rounded-xl px-2 pr-10 focus-visible:outline-2 focus-visible:outline-sidebar-ring md:pr-2"}
       >
         <span
-          class={compact ? "grid size-10 shrink-0 place-items-center" : "grid size-10 shrink-0 place-items-center rounded-xl border border-sidebar-border bg-background"}
+          class={compact ? "grid size-10 shrink-0 place-items-center" : "grid size-10 shrink-0 place-items-center"}
         >
-          <img src={BRAND_ICON} width={compact ? 32 : 28} height={compact ? 32 : 28} alt="" />
+          <img src={BRAND_ICON} width={compact ? 32 : 36} height={compact ? 32 : 36} alt="" />
         </span>
         <span class={compact ? "sr-only" : "min-w-0"}>
           <strong class="text-lg tracking-tight text-foreground">Cross</strong>
@@ -170,15 +170,15 @@
           title={facilityName}
           class={compact
             ? "mx-auto grid size-10 place-items-center rounded-xl bg-sidebar-accent text-sidebar-accent-foreground"
-            : "flex items-center gap-2.5 rounded-xl border border-sidebar-border bg-background/60 px-3 py-3"}
+            : "flex items-center gap-2.5 rounded-2xl bg-event-sky px-3.5 py-3 text-foreground"}
         >
           <Building2
-            class="size-[18px] shrink-0 text-sidebar-accent-foreground"
+            class="size-[18px] shrink-0"
             aria-hidden="true"
           />
           <div class={compact ? "sr-only" : "min-w-0"}>
-            <p class="text-[10px] text-muted-foreground">目前院所</p>
-            <p class="mt-1 truncate text-xs font-semibold text-foreground">
+            <p class="text-[11px]">目前院所</p>
+            <p class="truncate text-sm font-semibold">
               {facilityName}
             </p>
           </div>
@@ -308,7 +308,7 @@
   </aside>
   <div class="flex min-w-0 flex-1 flex-col">
     <header
-      class="sticky top-0 z-30 flex h-[4.75rem] shrink-0 items-center justify-between gap-3 border-b border-border bg-card/95 px-4 backdrop-blur md:px-8"
+      class="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-border bg-card/95 px-4 backdrop-blur md:px-8"
     >
       <div class="flex min-w-0 items-center gap-3">
         <Button
@@ -339,10 +339,7 @@
             />{:else}<PanelLeftClose class="size-5" aria-hidden="true" />{/if}
         </Button>
         <div class="min-w-0">
-          <p class="hidden text-[11px] text-muted-foreground md:block">
-            {clinicWorkspace ? "院所工作區" : "平台管理"}
-          </p>
-          <p class="truncate text-sm font-semibold md:mt-1">{heading}</p>
+          <p class="truncate text-sm font-semibold md:hidden">{heading}</p>
         </div>
       </div>
       <div class="flex shrink-0 items-center gap-2">
@@ -396,16 +393,16 @@
         <a
           href={item.href}
           aria-current={activeKey === item.key ? "page" : undefined}
-          class="flex flex-col items-center gap-1.5 rounded-xl py-3 text-[11px] font-medium {activeKey ===
+          class="flex flex-col items-center gap-1 rounded-xl my-1.5 py-2 text-[11px] font-medium {activeKey ===
           item.key
-            ? 'bg-sidebar-accent text-sidebar-accent-foreground'
+            ? 'bg-primary text-primary-foreground'
             : 'text-muted-foreground'}"
         >
           <Icon class="size-5" />{item.label}
         </a>{/each}
       <button
-        class="flex flex-col items-center gap-1.5 rounded-xl py-3 text-[11px] font-medium {otherMobilePage
-          ? 'bg-sidebar-accent text-sidebar-accent-foreground'
+        class="flex flex-col items-center gap-1 rounded-xl my-1.5 py-2 text-[11px] font-medium {otherMobilePage
+          ? 'bg-primary text-primary-foreground'
           : 'text-muted-foreground'}"
         aria-expanded={menuOpen}
         onclick={() => (menuOpen = true)}

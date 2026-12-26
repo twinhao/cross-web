@@ -1,0 +1,18 @@
+import type { AppointmentStatus } from "../../../types/clinic.ts";
+
+/** 後台共用的預約狀態色：標籤、時間軸、日曆與清單一致，看顏色就知道進度。 */
+const TONES: Record<AppointmentStatus, string> = {
+  confirmed: "bg-event-sky text-foreground",
+  checked_in: "bg-event-sun text-foreground",
+  in_progress: "bg-primary text-primary-foreground",
+  completed: "bg-event-mint text-foreground",
+  no_show: "bg-event-rose text-foreground",
+  cancelled: "bg-muted text-foreground/75",
+};
+
+/** 過號暫停仍是已報到，以虛線框區分，不另用一種顏色。 */
+export function statusTone(status: AppointmentStatus, deferred = false): string {
+  return status === "checked_in" && deferred
+    ? "border border-dashed border-foreground/50 bg-card text-foreground"
+    : TONES[status];
+}

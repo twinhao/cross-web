@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { l, t } from "#lib/i18n.ts";
-	import Check from "@lucide/svelte/icons/check";
 	import type { Snippet } from "svelte";
 	import { BRAND_ICON } from "#lib/brand.ts";
 
@@ -12,20 +11,12 @@
 	 */
 	let { variant, children }: { variant: "consumer" | "console"; children: Snippet } = $props();
 
-	const COPY = {
-		consumer: {
-			headline: t("預約看診，從此簡單"),
-			subtitle: t("健保、自費、醫美，一站搞定。"),
-			bullets: [t("一站搜尋全台合作店家"), t("24 小時線上預約掛號"), t("預約紀錄一目了然")],
-		},
-		console: {
-			headline: t("院所管理 Console"),
-			subtitle: t("線上接收預約，管理排程與人員。"),
-			bullets: [t("24 小時線上接收預約"), t("排程班表與人員管理"), t("App 推播提醒，降低爽約")],
-		},
-	} as const;
-
-	const copy = $derived(COPY[variant]);
+	const DAY = [
+		{ hour: "10:00", slots: [{ service: "看診", tone: "bg-[#bfdcff]" }, null] },
+		{ hour: "11:00", slots: [null, { service: "已報到", tone: "bg-[#ffe27a]" }] },
+		{ hour: "13:00", slots: [{ service: "醫美", tone: "bg-[#ffc9cd]" }, null] },
+		{ hour: "14:00", slots: [null, { service: "已完成", tone: "bg-[#bdeed3]" }] },
+	];
 	const year = new Date().getFullYear();
 </script>
 
@@ -73,52 +64,25 @@
 	</div>
 {:else}
 	<div class="grid min-h-screen lg:grid-cols-2">
-		<!-- 左：品牌側欄 -->
-		<aside
-			class="relative hidden overflow-hidden bg-primary p-12 text-primary-foreground lg:flex lg:flex-col lg:justify-between"
-		>
-			<!-- 光暈 -->
-			<div class="pointer-events-none absolute -right-24 -top-24 size-[420px] rounded-full bg-white/10 blur-3xl"></div>
-			<div class="pointer-events-none absolute -bottom-32 -left-16 size-[360px] rounded-full bg-white/10 blur-3xl"></div>
-			<!-- 點陣紋理 -->
-			<div
-				class="pointer-events-none absolute inset-0 opacity-[0.15]"
-				style="background-image:radial-gradient(circle, white 1px, transparent 1px);background-size:24px 24px;mask-image:radial-gradient(ellipse at 30% 20%, black, transparent 75%);-webkit-mask-image:radial-gradient(ellipse at 30% 20%, black, transparent 75%)"
-			></div>
-
-			<!-- logo -->
-			<a href={l("/")} class="relative inline-flex items-center gap-2.5" aria-label={t("返回首頁")}>
-				<span class="flex size-9 items-center justify-center rounded-xl bg-white/95 p-1">
-					<img
-					src={BRAND_ICON}
-						alt="Cross"
-						width="28"
-						height="28"
-						fetchpriority="high"
-						decoding="async"
-						class="size-7 rounded-md"
-					/>
-				</span>
-				<span class="text-lg font-semibold tracking-tight">Cross</span>
+		<!-- 左：以一天的行事曆呈現後台用途（固定示意，非真實預約） -->
+		<aside class="hidden flex-col justify-between bg-[#1d4ed8] p-12 text-white lg:flex">
+			<a href={l("/")} class="inline-flex w-fit items-center gap-3 text-xl font-semibold" aria-label={t("返回首頁")}>
+				<img src={BRAND_ICON} alt="" width="36" height="36" fetchpriority="high" decoding="async" />Cross
 			</a>
-
-			<!-- 標語 + 賣點 -->
-			<div class="relative max-w-sm">
-				<h2 class="text-3xl font-bold leading-tight tracking-tight">{copy.headline}</h2>
-				<p class="mt-3 text-base text-primary-foreground/80">{t(copy.subtitle)}</p>
-				<ul class="mt-8 space-y-3.5">
-					{#each copy.bullets as b (b)}
-						<li class="flex items-center gap-3">
-							<span class="flex size-6 shrink-0 items-center justify-center rounded-full bg-white/15">
-								<Check class="size-3.5" strokeWidth={3} />
+			<div class="max-w-xl">
+				<h2 class="text-4xl leading-tight font-bold tracking-tight xl:text-5xl">今天的預約，<br />一眼看完。</h2>
+				<div aria-hidden="true" class="mt-10 grid grid-cols-[3.5rem_1fr_1fr] gap-x-2 border-t border-white/25 text-sm">
+					{#each DAY as row (row.hour)}
+						<span class="border-b border-white/25 py-3 text-white/80 tabular-nums">{row.hour}</span>
+						{#each row.slots as slot, i (i)}
+							<span class="h-16 border-b border-white/25 py-1">
+								{#if slot}<span class="flex h-full items-center rounded-xl px-4 font-semibold text-[#12263f] {slot.tone}">{slot.service}</span>{/if}
 							</span>
-							<span class="text-sm text-primary-foreground/90">{b}</span>
-						</li>
+						{/each}
 					{/each}
-				</ul>
+				</div>
 			</div>
-
-			<p class="relative text-xs text-primary-foreground/60">&copy; {year} Cross Healthcare by Twinhao</p>
+			<p class="text-xs text-white/80">&copy; {year} Cross Healthcare by Twinhao</p>
 		</aside>
 
 		<!-- 右：表單 -->

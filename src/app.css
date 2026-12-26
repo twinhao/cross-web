@@ -318,8 +318,12 @@
 
 /* 後台使用 shadcn-svelte 元件與品牌語意色。 */
 .cross-admin .admin-canvas { background: none; }
-.cross-admin h1 { font-size: clamp(1.5rem, 2vw, 1.875rem); line-height: 1.3; letter-spacing: -.035em; font-weight: 650; }
-.cross-admin [data-slot="card"] { transition: box-shadow .2s ease, border-color .2s ease; }
+.cross-admin h1 { font-size: clamp(1.625rem, 2.4vw, 2.25rem); line-height: 1.25; letter-spacing: -.025em; font-weight: 700; }
+/* 行事曆風格：卡片只留一條細框，不疊陰影；輕重交給狀態色 */
+.cross-admin [data-slot="card"] { border: 1px solid var(--border); border-radius: 1rem; box-shadow: none; --tw-ring-shadow: 0 0 #0000; }
+:is(.cross-admin, .admin-dialog) :is([data-slot="input"], [data-slot="native-select"], [data-slot="textarea"]) { border-radius: .75rem; border-color: color-mix(in oklab, var(--foreground) 45%, var(--card)); background-color: var(--card); }
+:is(.cross-admin, .admin-dialog) :is([data-slot="input"], [data-slot="native-select"]):not([type="file"]) { height: 2.75rem; }
+:is(.cross-admin, .admin-dialog) [aria-invalid="true"] { border-color: var(--destructive); }
 .cross-admin [data-slot="table-head"] { height: 3rem; font-size: .75rem; font-weight: 500; color: var(--muted-foreground); }
 .cross-admin [data-slot="table-cell"] { padding-block: 1.125rem; }
 .admin-dialog-footer { position: sticky; bottom: -1.5rem; z-index: 10; margin-inline: -1.5rem; margin-top: 1.5rem; padding: 1rem 1.5rem; border-top: 1px solid var(--border); background: var(--popover); }

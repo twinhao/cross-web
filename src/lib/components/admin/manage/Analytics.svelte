@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { statusTone } from "../workspace/status-tone.ts";
   import AdminSkeleton from "../layout/AdminSkeleton.svelte";
   import { inDemoContext } from "#lib/demo/context.ts";
   import * as Card from "#lib/components/ui/card/index.ts";
@@ -85,6 +86,7 @@
     walk_in: "現場",
     online: "線上",
   };
+  const STAT_TONES: Record<string, string> = { 已預約: statusTone("confirmed"), 已完成: statusTone("completed"), 已取消: statusTone("cancelled"), 未到: statusTone("no_show") };
 </script>
 
 <div class="space-y-5">
@@ -108,12 +110,12 @@
     />{:else}{#if visitor}<div class="grid gap-3 sm:grid-cols-2">
         <Card.Root class="gap-0 shadow-sm p-5">
           <h2 class="text-sm text-muted-foreground">公開頁不重複造訪人數</h2>
-          <p class="mt-2 text-3xl font-semibold">
+          <p class="mt-2 text-4xl font-bold tabular-nums">
             {visitor.page_view_count ?? 0}
           </p>
         </Card.Root><Card.Root class="gap-0 shadow-sm p-5">
           <h2 class="text-sm text-muted-foreground">有預約的不重複客戶</h2>
-          <p class="mt-2 text-3xl font-semibold">
+          <p class="mt-2 text-4xl font-bold tabular-nums">
             {visitor.visitor_count}
           </p>
         </Card.Root>
@@ -156,10 +158,10 @@
       </p>
       <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {#each [{ label: "總預約", value: data.total }, { label: "已預約", value: data.confirmed }, { label: "已完成", value: data.completed }, { label: "已取消", value: data.cancelled }, { label: "未到", value: data.no_show }, { label: "未到率", value: (data.no_show_rate * 100).toFixed(1) + "%" }, { label: "客戶數", value: data.unique_patients }, { label: "回訪率", value: (data.repeat_patient_rate * 100).toFixed(1) + "%" }] as v (v.label)}<Card.Root
-            class="gap-0 shadow-sm p-4"
+            class={"gap-0 p-4 " + (STAT_TONES[v.label] ? "border-0! " + STAT_TONES[v.label] : "")}
           >
-            <h2 class="text-sm text-muted-foreground">{v.label}</h2>
-            <p class="mt-2 text-2xl font-semibold">{v.value}</p>
+            <h2 class="text-sm">{v.label}</h2>
+            <p class="mt-2 text-3xl font-bold tabular-nums">{v.value}</p>
           </Card.Root>{/each}
       </div>
       <div class="grid gap-4 lg:grid-cols-2">

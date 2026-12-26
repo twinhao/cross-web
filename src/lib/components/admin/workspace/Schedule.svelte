@@ -310,27 +310,27 @@
             {day}
           </p>{/each}{#each Array.from({ length: new Date(first + "T12:00:00Z").getUTCDay() }, (_, i) => i) as blank (blank)}<div
           ></div>{/each}{#each days as day (day)}<button
-            class="min-h-28 min-w-0 space-y-1 rounded-xl border p-2 text-left hover:border-primary focus-visible:outline-2 focus-visible:outline-primary {day ===
+            class="flex min-h-28 min-w-0 flex-col gap-1 rounded-xl border p-2 text-left hover:border-primary focus-visible:outline-2 focus-visible:outline-primary {day ===
             taipeiToday()
               ? 'border-primary bg-primary/5'
               : ''}"
             aria-label={"管理 " + day + " 排班與休假"}
             onclick={() => openDay(day)}
           >
-            <p class="text-right text-sm font-medium">
+            <p class="mb-1 grid h-7 min-w-7 place-items-center self-start rounded-full px-1.5 text-sm font-semibold tabular-nums {day === taipeiToday() ? 'bg-primary text-primary-foreground' : ''}">
               {Number(day.slice(-2))}
             </p>
             {#each visibleShifts
               .filter((s) => s.date === day)
               .slice(0, 2) as s (s.id)}<p
-                class="truncate rounded bg-primary/10 px-1 text-xs text-primary"
+                class="truncate rounded-lg bg-event-sky px-2 py-1 text-xs"
               >
                 {s.staff_name}
                 {s.start_time.slice(0, 5)}
               </p>{/each}{#each visibleLeaves
               .filter((l) => l.date === day)
               .slice(0, 1) as l (l.id)}<p
-                class="truncate text-xs text-destructive"
+                class="truncate rounded-lg bg-event-rose px-2 py-1 text-xs"
               >
                 休 {staff.find((s) => s.id === l.staff_id)?.name}
               </p>{/each}{#if visibleShifts.filter((s) => s.date === day).length > 2}<p

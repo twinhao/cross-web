@@ -1,22 +1,11 @@
 <script lang="ts">
-  import { Badge, type BadgeVariant } from "#lib/components/ui/badge/index.ts";
+  import { Badge } from "#lib/components/ui/badge/index.ts";
   import type { AppointmentStatus } from "#lib/types/clinic.ts";
   import { APPOINTMENT_STATUS_LABELS } from "#lib/constants/appointment.ts";
+  import { statusTone } from "./status-tone.ts";
   let { status, deferred = false }: { status: AppointmentStatus; deferred?: boolean } = $props();
-  const variants: Record<AppointmentStatus, BadgeVariant> = {
-    confirmed: "outline",
-    checked_in: "secondary",
-    in_progress: "default",
-    completed: "secondary",
-    cancelled: "outline",
-    no_show: "destructive",
-  };
 </script>
 
-<Badge variant={variants[status]} class="h-6 gap-1.5 px-2.5 font-medium">
-  <span
-    aria-hidden="true"
-    class="size-1.5 rounded-full bg-current opacity-65"
-  ></span>
+<Badge variant="outline" class="h-7 border-transparent px-3 font-medium {statusTone(status, deferred)}">
   {status === "checked_in" && deferred ? "過號暫停" : APPOINTMENT_STATUS_LABELS[status]}
 </Badge>

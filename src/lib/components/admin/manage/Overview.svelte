@@ -76,14 +76,13 @@
       }).length,
     },
   ]);
+  // 與首頁行事曆相同的服務類型色
+  const TYPE_TONES: Record<string, string> = { healthcare: "bg-event-mint", aesthetic: "bg-event-rose", beauty: "bg-event-sun", other: "bg-event-sky" };
 </script>
 
 <div class="space-y-7">
   <div class="flex flex-wrap items-end justify-between gap-4">
     <div>
-      <p class="mb-2 text-xs font-medium text-muted-foreground">
-        一起讓更多院所的預約更簡單
-      </p>
       <h1 class="text-2xl font-semibold tracking-tight">總覽</h1>
       <p class="mt-2 text-sm leading-6 text-muted-foreground">
         掌握合作院所、訂閱狀態與平台的成長。
@@ -108,27 +107,27 @@
           CircleCheck,
           CreditCard,
           CalendarClock,
-        ][i]}<Card.Root class="gap-0 py-0 shadow-sm">
+        ][i]}<Card.Root class={"gap-0 border-0! py-0 " + ["bg-event-sky", "bg-event-mint", "bg-event-sun", "bg-event-rose"][i]}>
           <Card.Content class="p-4 sm:p-5">
             <div class="mb-4 flex items-center justify-between gap-2">
-              <h2 class="text-xs font-medium text-muted-foreground">
+              <h2 class="text-sm font-medium">
                 {stat.label}
               </h2>
               <span
-                class="grid size-9 place-items-center rounded-2xl bg-primary/7 text-primary"
+                class="grid size-9 place-items-center"
               >
                 <Icon class="size-[18px]" strokeWidth={1.7} />
               </span>
             </div>
             <p
-              class="text-[2rem] font-semibold leading-none tracking-tight tabular-nums sm:text-4xl"
+              class="text-[2rem] font-bold leading-none tracking-tight tabular-nums sm:text-4xl"
             >
               {stat.value}
-              <span class="ml-2 text-xs font-normal text-muted-foreground">
+              <span class="ml-2 text-xs font-normal">
                 間
               </span>
             </p>
-            <p class="mt-4 text-[11px] text-muted-foreground">
+            <p class="mt-4 text-xs">
               {[
                 "平台合作院所總數",
                 "已公開提供院所資訊",
@@ -187,14 +186,14 @@
           </Card.Description>
         </Card.Header><Card.Content class="grid grid-cols-2 gap-3">
           {#each Object.entries(FACILITY_TYPE_LABELS) as [key, label] (key)}<div
-              class="rounded-2xl bg-muted/45 p-4"
+              class="rounded-2xl p-4 {TYPE_TONES[key] ?? 'bg-muted'}"
             >
-              <p class="text-xs text-muted-foreground">{label}</p>
-              <p class="mt-2 text-2xl font-semibold tabular-nums">
+              <p class="text-xs font-medium">{label}</p>
+              <p class="mt-2 text-2xl font-bold tabular-nums">
                 {rows.filter((f) => f.facility_type === (key as FacilityType))
                   .length}
                 <span
-                  class="ml-1 text-[11px] font-normal text-muted-foreground"
+                  class="ml-1 text-[11px] font-normal"
                 >
                   間
                 </span>

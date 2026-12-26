@@ -122,3 +122,21 @@ test('平板長文字在日曆內捲動、暗色卡片可讀，手機保留完�
     }finally{await page.close();}
   }
 });
+
+test('今日工作台以時間軸呈現當天預約：依時間排列、點色塊開啟同一筆詳情，頁面不溢出',async()=>{
+  const page=await browser.newPage({viewport:{width:1024,height:900}});
+  await page.route('**/api/**',route=>route.fulfill({status:401,contentType:'application/json',body:'{}'}));
+  try{
+    await page.goto(preview.origin+'/demo?mode=admin&tab=today',{waitUntil:'networkidle'});
+    const events=page.getByRole('region',{name:'今天的時間軸'}).getByRole('button');
+    await events.first().waitFor();
+    const placed=await events.evaluateAll(all=>all.map(e=>({time:e.getAttribute('aria-label').slice(4,9),x:e.getBoundingClientRect().x})));
+    assert(placed.length>1);
+    const byTime=[...placed].sort((a,b)=>a.time.localeCompare(b.time));
+    assert.deepEqual([...placed].sort((a,b)=>a.x-b.x||a.time.localeCompare(b.time)).map(e=>e.time),byTime.map(e=>e.time));
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    await events.first().click();
+    await page.getByRole('dialog').waitFor();
+    assert(new URL(page.url()).searchParams.get('appointment'));
+  }finally{await page.close();}
+});

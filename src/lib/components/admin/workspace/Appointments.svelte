@@ -10,7 +10,6 @@
     ArrowLeft,
     ArrowRight,
   } from "@lucide/svelte";
-  import * as Avatar from "#lib/components/ui/avatar/index.ts";
   import * as Empty from "#lib/components/ui/empty/index.ts";
   import * as Tabs from "#lib/components/ui/tabs/index.ts";
 
@@ -44,7 +43,9 @@
   import AppointmentDialog from "./AppointmentDialog.svelte";
   import AppointmentCalendar from "./AppointmentCalendar.svelte";
   import BookingDialog from "./BookingDialog.svelte";
+  import DayBoard from "./DayBoard.svelte";
   import StatusPill from "./StatusPill.svelte";
+  import { statusTone } from "./status-tone.ts";
   let {
     facility,
     workbench = false,
@@ -220,6 +221,10 @@
     message = text;
     revision++;
   }
+  const dayLabel = (date: string) =>
+    new Date(date + "T12:00:00+08:00").toLocaleDateString("zh-TW", { timeZone: "Asia/Taipei", month: "long", day: "numeric", weekday: "long" });
+  // 今日數字與下方色塊同色，兼作顏色圖例
+  const STAT_TONES = ["border bg-card text-foreground", statusTone("confirmed"), statusTone("checked_in"), statusTone("in_progress")];
   function select(a: ApiAppointment) {
     void params({ appointment: a.id });
   }
@@ -234,20 +239,11 @@
 <Tabs.Root value={view} onValueChange={changeView} class={workbench ? "gap-4" : "gap-7"}>
   <div class="flex flex-wrap items-end justify-between gap-4">
     <div>
-      <p
-        class="mb-2 flex items-center gap-2 text-xs font-medium text-muted-foreground"
-      >
-        <CalendarDays class="size-3.5" />{startDate.replaceAll("-", " / ")}
-        <span class="mx-1 text-border">/</span>
-        預約與現場營運
-      </p>
       <h1 class="text-2xl font-semibold tracking-tight">
         {workbench ? "今日工作台" : "預約管理"}
       </h1>
-      <p class={workbench ? "mt-2 hidden text-sm leading-6 text-muted-foreground sm:block" : "mt-2 text-sm leading-6 text-muted-foreground"}>
-        {workbench
-          ? "每一天的安排，從這裡開始。掌握預約、報到與服務進度。"
-          : "把諮詢與療程安排妥當，讓客戶的每次到訪更從容。"}
+      <p class="mt-1 text-sm leading-6 text-muted-foreground">
+        {dayLabel(startDate)}{endDate !== startDate ? ` 至 ${dayLabel(endDate)}` : ""}
       </p>
     </div>
     <div class="flex flex-wrap gap-2">
@@ -266,13 +262,14 @@
   {#if workbench}<div class="grid grid-cols-4 gap-2" aria-label="今日預約狀態">
     {#each stats as stat, i (stat.label)}
       {@const value = ["all", "confirmed", "checked_in", "in_progress"][i]}
-      <button type="button" class="rounded-xl border bg-card px-2 py-3 text-left hover:bg-muted focus-visible:outline-2 focus-visible:outline-primary sm:px-4" aria-pressed={status === value} onclick={() => params({status: value === "all" ? null : value})}>
-        <span class="block text-xs text-muted-foreground">{stat.label}</span>
-        <span class="mt-1 block text-2xl font-semibold tabular-nums">{updated ? stat.value : "—"}</span>
+      <button type="button" class="rounded-2xl px-3 py-3 text-left transition-[filter] hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-pressed:ring-2 aria-pressed:ring-foreground aria-pressed:ring-offset-2 aria-pressed:ring-offset-background sm:px-5 {STAT_TONES[i]}" aria-pressed={status === value} onclick={() => params({status: value === "all" ? null : value})}>
+        <span class="block text-xs font-medium sm:text-sm">{stat.label}</span>
+        <span class="mt-1 block text-3xl leading-tight font-bold tabular-nums sm:text-4xl">{updated ? stat.value : "—"}</span>
       </button>
     {/each}
-  </div>{/if}
-  <Card.Root class="gap-0 space-y-4 p-4 shadow-sm sm:p-5">
+  </div>
+  {#if updated && rows.some((a) => a.status !== "cancelled")}<DayBoard appointments={rows} staff={people.filter(([id]) => id && id !== "none").map(([id, name]) => ({ id, name }))} fallbackDuration={facility.slot_duration} onSelect={select} />{/if}{/if}
+  <Card.Root class={workbench ? "gap-0 space-y-3 rounded-none! border-0! bg-transparent p-1" : "gap-0 space-y-4 p-4 sm:p-5"}>
     {#if !workbench}<div class="flex flex-wrap gap-2">
       <Button
         size="sm"
@@ -343,10 +340,10 @@
     <div
       class={workbench
         ? "grid grid-cols-[minmax(0,1fr)_auto] gap-3"
-        : "grid grid-cols-[minmax(0,1fr)_auto] gap-3 sm:grid-cols-2 xl:grid-cols-3"}
+        : "grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3 sm:grid-cols-2 xl:grid-cols-3"}
     >
       <div class="space-y-1">
-        <Field.Label for="appointments-search" class={workbench ? "text-sm" : "sr-only text-sm sm:not-sr-only"}>
+        <Field.Label for="appointments-search" class={workbench ? "sr-only" : "sr-only text-sm sm:not-sr-only"}>
           搜尋客戶
         </Field.Label><Input
           id="appointments-search"
@@ -498,8 +495,11 @@
       class="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground"
     >
       <p>
-        {startDate} ～ {endDate}{#if updated}
-          · 更新於 {updated}{/if}
+        {[
+          workbench && updated ? `共 ${filtered.length} 筆` : "",
+          startDate !== endDate ? `${startDate} ～ ${endDate}` : "",
+          updated ? `更新於 ${updated}` : "",
+        ].filter(Boolean).join(" · ")}
       </p>
       <Button
         variant="ghost"
@@ -548,7 +548,7 @@
       />
     {:else if !error || updated}
       <div aria-busy={loading} class="space-y-3">
-        <p class="text-sm text-muted-foreground">
+        <p class={workbench ? "sr-only" : "text-sm text-muted-foreground"}>
           共 {filtered.length} 筆{search || staff || service || status !== "all"
             ? "符合篩選條件"
             : ""}
@@ -589,12 +589,12 @@
         {:else}
           <div
             class={view === "list"
-              ? "hidden overflow-hidden rounded-3xl bg-card shadow-sm ring-1 ring-foreground/5 md:block"
+              ? "hidden overflow-hidden rounded-2xl border bg-card md:block"
               : "hidden"}
           >
             <Table.Root class="w-full text-left text-sm">
               <Table.Header
-                class="border-b border-border/60 bg-muted/40 text-muted-foreground"
+                class="border-b text-muted-foreground"
               >
                 <Table.Row>
                   <Table.Head class="p-3">日期／時間</Table.Head><Table.Head
@@ -614,25 +614,13 @@
                     class="hover:bg-muted/30"
                   >
                     <Table.Cell class="p-3 tabular-nums">
-                      <p>{a.appointment_date}</p>
-                      <p class="font-medium">
-                        {a.appointment_time.slice(0, 5)}–{appointmentEnd(
-                          a,
-                          facility.slot_duration,
-                        )}
-                      </p>
+                      {#if startDate !== endDate}<p class="mb-1.5 text-xs text-muted-foreground">{a.appointment_date}</p>{/if}
+                      <span class="inline-flex min-w-24 flex-col rounded-xl px-3 py-2 leading-5 {statusTone(a.status, a.queue_deferred)}">
+                        <span class="font-semibold">{a.appointment_time.slice(0, 5)}–{appointmentEnd(a, facility.slot_duration)}</span>
+                      </span>
                     </Table.Cell><Table.Cell class="p-3">
-                      <div class="flex items-center gap-3">
-                        <Avatar.Root class="size-10 rounded-2xl">
-                          <Avatar.Fallback
-                            class="rounded-2xl bg-primary/7 text-sm font-medium text-primary"
-                          >
-                            {a.patient_name.slice(0, 1)}
-                          </Avatar.Fallback>
-                        </Avatar.Root>
-                        <div>
                           <button
-                            class="font-semibold text-foreground underline-offset-4 hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-primary"
+                            class="text-base font-semibold text-foreground underline-offset-4 hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-primary"
                             onclick={() => select(a)}
                           >
                             {a.patient_name}
@@ -640,8 +628,6 @@
                           <p class="mt-1 text-xs text-muted-foreground">
                             {a.patient_phone}
                           </p>
-                        </div>
-                      </div>
                     </Table.Cell><Table.Cell class="p-3">
                       <p>
                         {a.service_name ?? "一般預約"} · {a.duration_minutes ??
@@ -680,7 +666,7 @@
                 class="gap-0 shadow-sm space-y-2 p-4"
               >
                 <div class="flex flex-wrap items-center justify-between gap-2">
-                  <p class="font-semibold tabular-nums">
+                  <p class="rounded-xl px-3 py-1.5 font-semibold tabular-nums {statusTone(a.status, a.queue_deferred)}">
                     {a.appointment_time.slice(0, 5)}–{appointmentEnd(
                       a,
                       facility.slot_duration,
@@ -689,7 +675,7 @@
                   <StatusPill status={a.status} deferred={a.queue_deferred} />
                 </div>
                 <button
-                  class="text-left font-semibold text-primary underline-offset-4 hover:underline"
+                  class="text-left text-lg font-semibold underline-offset-4 hover:underline"
                   onclick={() => select(a)}
                 >
                   {a.patient_name}

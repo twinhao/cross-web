@@ -34,10 +34,10 @@
 </script>
 
 <AuthSplitLayout variant="console">
-  <Card.Root class="gap-0 shadow-sm w-full max-w-sm space-y-6 p-6 sm:p-8">
+  <Card.Root class="cross-admin gap-0 w-full max-w-sm space-y-6 p-6 sm:p-8">
     <div>
       <a href="/" class="text-sm text-primary">← 返回首頁</a>
-      <h1 class="text-2xl font-semibold tracking-tight">後台登入</h1>
+      <h1 class="mt-4 text-2xl font-semibold tracking-tight">後台登入</h1>
       <p class="mt-2 text-sm text-muted-foreground">
         登入院所工作區或平台管理後台。
       </p>
