@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { t } from "#lib/i18n.ts";
+	import { l, t } from "#lib/i18n.ts";
 	import History from "@lucide/svelte/icons/history";
 	import MapPin from "@lucide/svelte/icons/map-pin";
 	import { untrack } from "svelte";
@@ -41,7 +41,7 @@
 <!-- 載入完成且無資料：不顯示整塊 -->
 {#if isLoading || clinics.length > 0}
 	<div>
-		<h2 class="mb-3 flex items-center gap-1.5 text-base font-semibold text-foreground">
+		<h2 class="mb-4 flex items-center gap-2 text-xl font-bold text-foreground">
 			<History class="size-4 text-muted-foreground" />
 			{t("最近瀏覽")}
 		</h2>
@@ -50,7 +50,7 @@
 		>
 			{#if isLoading}
 				{#each [0, 1, 2] as i (i)}
-					<Card class="w-44 shrink-0 p-3" aria-hidden="true">
+					<Card class="w-44 shrink-0 p-4 shadow-none ring-0" aria-hidden="true">
 						<Skeleton class="size-11 rounded-2xl" />
 						<Skeleton class="mt-2 h-4 w-3/4" />
 						<Skeleton class="mt-2 h-3 w-1/2" />
@@ -58,8 +58,8 @@
 				{/each}
 			{:else}
 				{#each clinics as clinic, i (`${clinic.id}-${i}`)}
-					<a href="/clinic/{clinic.id}" class="shrink-0">
-						<Card class="flex w-44 flex-col gap-2 p-3 transition-shadow hover:shadow-md">
+					<a href={l(`/clinic/${clinic.id}`)} class="shrink-0 rounded-3xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+						<Card class="flex h-full w-44 flex-col gap-2 p-4 shadow-none ring-0 transition-colors hover:border-foreground/30!">
 							<!-- Logo / 首字頭像 -->
 							{#if clinic.logo}
 								<div class="size-11 overflow-hidden rounded-2xl bg-white ring-1 ring-foreground/10">
@@ -77,7 +77,7 @@
 								</div>
 							{:else}
 								<span
-									class="grid size-11 place-items-center rounded-2xl bg-gradient-to-br from-primary to-sky-500 text-base font-bold text-primary-foreground"
+									class="grid size-11 place-items-center rounded-2xl bg-accent text-base font-bold text-accent-foreground"
 								>
 									{clinic.clinic_name.charAt(0)}
 								</span>

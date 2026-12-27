@@ -2,7 +2,6 @@
 	import { l, t } from "#lib/i18n.ts";
   import ContentSkeleton from "#lib/components/loading/ContentSkeleton.svelte";
   import DateInput from "#lib/components/ui/date-input/DateInput.svelte";
-	import UserPlus from "@lucide/svelte/icons/user-plus";
 	import { untrack } from "svelte";
 	import { goto } from "$app/navigation";
 	import { page } from "$app/state";
@@ -21,9 +20,7 @@
 		IDENTIFIER_PLACEHOLDERS,
 		IDENTIFIER_TYPE_LABELS,
 	} from "#lib/constants/patient-constants.ts";
-	import { lumaIconBadge } from "#lib/styles/luma.ts";
 	import type { IdentifierType } from "#lib/types/member-patient.ts";
-	import { cn } from "#lib/utils.ts";
 	import { validateIdentifier } from "#lib/validation/tw-identifier.ts";
 
 	// 移植自舊版 app/auth/complete-profile（layout 為 PublicFrame）：首次登入建立本人就診資料。
@@ -119,14 +116,11 @@
 	{#if auth.isLoading || isCheckingProfile}
 		<div class="flex min-h-[70vh] items-center justify-center bg-background p-4"><div class="w-full max-w-lg rounded-2xl border bg-card p-6"><ContentSkeleton variant="form" label={t("正在載入個人資料…")} /></div></div>
 	{:else}
-		<div class="flex min-h-[70vh] items-center justify-center bg-background p-4">
-			<Card class="w-full max-w-lg">
-				<CardHeader class="items-center text-center">
-					<div class={cn(lumaIconBadge, "size-14")}>
-						<UserPlus class="size-6" />
-					</div>
-					<CardTitle class="mt-3 text-xl"><h1>{t("建立個人資料")}</h1></CardTitle>
-					<CardDescription>
+		<div class="flex min-h-[70vh] items-center justify-center bg-background px-4 py-10">
+			<Card class="w-full max-w-lg shadow-none ring-0 [&_[data-slot=input]]:h-11 [&_[data-slot=input]]:rounded-xl [&_[data-slot=input]]:bg-card [&_[data-slot=select-trigger]]:h-11! [&_[data-slot=select-trigger]]:w-full [&_[data-slot=select-trigger]]:rounded-xl [&_[data-slot=select-trigger]]:bg-card">
+				<CardHeader>
+					<CardTitle><h1 class="text-3xl leading-tight font-bold tracking-tight">{t("建立個人資料")}</h1></CardTitle>
+					<CardDescription class="mt-2 leading-6">
 						{auth.user?.email
 							? t("{0}，請填寫以下資料完成註冊", [auth.user.email])
 							: t("首次登入需填寫基本資料以開始使用預約服務")}
@@ -212,7 +206,7 @@
 
 						<Button
 							type="submit"
-							class="w-full"
+							class="min-h-12 w-full"
 							disabled={isSubmitting ||
 								!name.trim() ||
 								!identifierValue.trim() ||

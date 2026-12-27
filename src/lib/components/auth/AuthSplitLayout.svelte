@@ -11,55 +11,48 @@
 	 */
 	let { variant, children }: { variant: "consumer" | "console"; children: Snippet } = $props();
 
-	const DAY = [
+	const DAY: { hour: string; slots: ({ service: string; tone: string } | null)[] }[] = [
 		{ hour: "10:00", slots: [{ service: "看診", tone: "event-sky" }, null] },
 		{ hour: "11:00", slots: [null, { service: "已報到", tone: "event-sun" }] },
 		{ hour: "13:00", slots: [{ service: "醫美", tone: "event-rose" }, null] },
 		{ hour: "14:00", slots: [null, { service: "已完成", tone: "event-mint" }] },
+	];
+	// 民眾看到的是自己約好的那天
+	const MY_DAY = [
+		{ hour: "13:20", text: t("還差 3 位，先忙你的事"), tone: "event-sky" },
+		{ hour: "13:50", text: t("快到號了，出門"), tone: "event-sun" },
+		{ hour: "14:00", text: t("輪到您了！請前往診間"), tone: "bg-primary text-primary-foreground" },
 	];
 	const year = new Date().getFullYear();
 </script>
 
 {#if variant === "consumer"}
 	<div class="public-page grid min-h-screen bg-background lg:grid-cols-[1.05fr_1fr]">
-		<aside
-			class="relative hidden min-h-screen flex-col justify-between overflow-hidden bg-[#102647] p-12 text-white lg:flex"
-		>
-			<!-- 舊版 next/image fill + priority 的輸出 -->
-			<img
-				src="/images/cross-care-hero.webp"
-				alt=""
-				fetchpriority="high"
-				decoding="async"
-				class="object-cover"
-				style="position:absolute;height:100%;width:100%;left:0;top:0;right:0;bottom:0;color:transparent"
-			/>
-			<div class="absolute inset-0 bg-gradient-to-t from-[#102647] via-[#102647]/15 to-[#102647]/35"></div>
-			<a href={l("/")} class="relative flex w-fit items-center gap-3 text-xl font-semibold"
-				><img
-					src={BRAND_ICON}
-					alt=""
-					width="36"
-					height="36"
-					loading="lazy"
-					decoding="async"
-					class="rounded-xl"
-				/>Cross</a
-			>
-			<div class="relative max-w-md pb-3">
-				<p class="text-xs font-medium tracking-[0.16em] text-blue-100">YOUR EVERYDAY CARE</p>
-				<h2 class="mt-4 text-4xl font-semibold leading-snug tracking-tight">{t("留點時間，")}<br />{t("好好照顧自己。")}</h2>
-				<p class="mt-5 text-base leading-8 text-blue-100">{t("從找到服務到管理預約，")}<br />{t("每一次安排，都更從容。")}</p>
+		<aside class="hidden min-h-screen flex-col justify-between border-r border-border bg-card p-12 lg:flex">
+			<a href={l("/")} class="inline-flex w-fit items-center gap-3 text-xl font-semibold" aria-label={t("Cross 首頁")}>
+				<img src={BRAND_ICON} alt="" width="36" height="36" decoding="async" class="rounded-xl" />Cross
+			</a>
+			<div class="max-w-xl">
+				<h2 class="text-4xl leading-tight font-bold tracking-tight xl:text-5xl xl:leading-tight">{t("先約好時間，")}<br />{t("快到號再出門。")}</h2>
+				<ol class="mt-10 border-t border-border">
+					{#each MY_DAY as item (item.hour)}
+						<li class="grid grid-cols-[4rem_minmax(0,1fr)] items-center border-b border-border py-1.5">
+							<span class="text-sm text-muted-foreground tabular-nums">{item.hour}</span>
+							<span class={["rounded-xl py-4 pr-4 pl-5 font-semibold", item.tone]}>{item.text}</span>
+						</li>
+					{/each}
+				</ol>
+				<p class="mt-4 text-sm leading-6 text-muted-foreground">{t("在「我的預約」看你的號碼和目前叫號，適用已開通叫號的院所。")}</p>
 			</div>
+			<p class="text-xs text-muted-foreground">&copy; {year} Cross Healthcare by Twinhao</p>
 		</aside>
 		<main class="relative flex min-h-screen flex-col items-center justify-center px-5 py-20 sm:px-10">
 			<a
 				href={l("/")}
-				class="absolute top-7 left-6 inline-flex min-h-10 items-center gap-2 text-sm text-muted-foreground hover:text-primary"
+				class="absolute top-7 left-6 inline-flex min-h-10 items-center gap-2 text-sm text-muted-foreground hover:text-primary lg:hidden"
 				>{t("← 返回 Cross 首頁")}</a
 			>
 			{@render children()}
-			<p class="mt-7 text-xs text-muted-foreground">{t("Cross · 你的健康日常")}</p>
 		</main>
 	</div>
 {:else}

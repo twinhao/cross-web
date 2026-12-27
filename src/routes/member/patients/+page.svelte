@@ -83,24 +83,17 @@
 	<MemberLoading title={t("預約對象")} variant="list" />
 {:else}
 	<div class="min-h-[60vh] bg-background">
-		<!-- Header -->
-		<div class="border-b border-border/60 bg-background/80 px-4 py-4 backdrop-blur sm:px-6">
-			<div class="mx-auto flex max-w-4xl items-center justify-between">
-				<div class="flex items-center gap-3">
-
-					<h1 class="text-lg font-bold text-foreground">{t("預約對象")}</h1>
-				</div>
+		<div class="mx-auto w-full max-w-5xl px-4 sm:px-6 space-y-3 py-8 sm:py-12">
+			<div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+				<h1 class="text-3xl leading-tight font-bold tracking-tight sm:text-4xl">{t("預約對象")}</h1>
 				<!-- 已達上限時隱藏新增入口 -->
 				{#if !isLoading && canAddPatient}
-					<Button size="sm" onclick={() => (createOpen = true)}>
-						<PlusIcon class="mr-1.5 size-3.5" />
+					<Button class="min-h-11" onclick={() => (createOpen = true)}>
+						<PlusIcon class="size-4" />
 						{t("新增")}
 					</Button>
 				{/if}
 			</div>
-		</div>
-
-		<div class="mx-auto max-w-4xl space-y-3 px-4 py-6 sm:px-6">
 			<!-- 看診人達上限提示 -->
 			{#if !isLoading && !canAddPatient}
 				<p class="rounded-2xl bg-muted/60 px-4 py-3 text-center text-xs text-muted-foreground">
@@ -110,33 +103,33 @@
 			{#if isLoading}
 				<ContentSkeleton variant="list" label={t("正在載入預約對象…")} />
 			{:else if patients.length === 0}
-				<Card class="flex flex-col items-center gap-3 p-8 text-center">
+				<Card class="flex flex-col items-center gap-3 p-12 text-center shadow-none ring-0">
 					<UserCheck class="size-10 text-muted-foreground" />
 					<p class="text-sm text-muted-foreground">{t("尚無看診對象，請先新增")}</p>
-					<Button size="sm" onclick={() => (createOpen = true)}>
+					<Button class="min-h-11" onclick={() => (createOpen = true)}>
 						<PlusIcon class="mr-1.5 size-3.5" />
 						{t("新增看診對象")}
 					</Button>
 				</Card>
 			{:else}
 				{#each patients as patient, i (`${patient.id}-${i}`)}
-					<Card class="p-5 ring-1 ring-foreground/5 transition hover:ring-primary/15">
+					<Card class="p-5 shadow-none ring-0">
 						<div class="flex items-start gap-3">
 							<span
-								class="grid size-11 shrink-0 place-items-center rounded-2xl bg-primary/10 text-base font-semibold text-primary"
+								class="grid size-11 shrink-0 place-items-center rounded-2xl bg-accent text-base font-semibold text-accent-foreground"
 							>
 								{patient.name.charAt(0)}
 							</span>
 							<div class="min-w-0 flex-1">
-								<div class="flex items-center gap-2">
+								<div class="flex flex-wrap items-center gap-x-2 gap-y-1">
 									<span class="font-semibold text-foreground">{patient.name}</span>
-									<span class="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary">
-										{RELATION_LABELS[patient.relation] || patient.relation}
+									<span class="shrink-0 rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium">
+										{t(RELATION_LABELS[patient.relation] || patient.relation)}
 									</span>
 								</div>
 								<div class="mt-1 text-xs tabular-nums text-muted-foreground">
 									{t(IDENTIFIER_TYPE_LABELS[patient.identifier_type])}
-									****{patient.identifier_last4} · {patient.birth_date} · {patient.gender === "M" ? t("男") : t("女")}
+									****{patient.identifier_last4} · <span class="whitespace-nowrap">{patient.birth_date}</span> · {patient.gender === "M" ? t("男") : t("女")}
 								</div>
 								{#if patient.phone}
 									<div class="mt-0.5 text-xs tabular-nums text-muted-foreground">{patient.phone}</div>
@@ -145,19 +138,19 @@
 							<div class="flex shrink-0 items-center gap-0.5">
 								<Button
 									variant="ghost"
-									size="icon-sm"
+									size="icon"
 									onclick={() => (editTarget = patient)}
 									title={t("編輯")}
-									class="text-muted-foreground hover:text-primary"
+									class="size-11 text-muted-foreground hover:text-primary"
 								>
 									<PencilIcon class="size-4" />
 								</Button>
 								<Button
 									variant="ghost"
-									size="icon-sm"
+									size="icon"
 									onclick={() => (deleteTarget = patient)}
 									title={t("刪除")}
-									class="text-muted-foreground hover:text-destructive"
+									class="size-11 text-muted-foreground hover:text-destructive"
 								>
 									<Trash2Icon class="size-4" />
 								</Button>

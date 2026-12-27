@@ -10,7 +10,7 @@
 	const isMyTurn = $derived(!status.queue_deferred && status.status === "in_progress");
 </script>
 
-<Card class={cn("space-y-4 p-5", isMyTurn && "ring-2 ring-primary/40")}>
+<Card class={cn("gap-0 space-y-4 p-5 sm:p-7", isMyTurn ? "ring-2 ring-primary" : "shadow-none ring-0")}>
 	<div class="flex items-center justify-between">
 		<div class="flex items-center gap-2 text-sm font-semibold text-foreground">
 			<BellRing class={cn("size-4 text-primary", isMyTurn && "animate-pulse")} />
@@ -30,17 +30,17 @@
 	<div class="grid grid-cols-3 divide-x divide-border/60 text-center">
 		<div class="space-y-1 px-2">
 			<p class="text-xs text-muted-foreground">{t("目前叫號")}</p>
-			<p class="text-2xl font-bold text-primary tabular-nums">{status.current_number ?? "—"}</p>
+			<p class="text-3xl font-bold tabular-nums sm:text-4xl">{status.current_number ?? "—"}</p>
 		</div>
 		<div class="space-y-1 px-2">
 			<p class="text-xs text-muted-foreground">{t("您的號碼")}</p>
-			<p class={cn("text-2xl font-bold tabular-nums", isMyTurn ? "text-primary" : "text-foreground")}>
+			<p class="text-3xl font-bold text-primary tabular-nums sm:text-4xl">
 				{status.queue_number ?? "—"}
 			</p>
 		</div>
 		<div class="space-y-1 px-2">
 			<p class="text-xs text-muted-foreground">{t("還差")}</p>
-			<p class="text-2xl font-bold text-foreground tabular-nums">
+			<p class="text-3xl font-bold text-foreground tabular-nums sm:text-4xl">
 				{isMyTurn ? 0 : (status.ahead_count ?? "—")}<span
 					class="ml-0.5 text-sm font-medium text-muted-foreground">{t("位")}</span
 				>

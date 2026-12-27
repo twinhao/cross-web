@@ -33,8 +33,8 @@
 	};
 
 </script>
-{#if guard.ready}<div class="mx-auto max-w-4xl space-y-6 px-4 py-8 sm:px-6"><div><h1 class="text-2xl font-semibold tracking-tight">{t("帳戶設定")}</h1><p class="mt-2 text-sm text-muted-foreground">{t("管理個人資料與帳號偏好。")}</p></div><Card class="gap-0 rounded-2xl py-0 shadow-none">
- <div class="flex flex-wrap items-center justify-between gap-3 border-b p-5"><h2 class="font-semibold">{t("個人資料")}</h2><Button variant="outline" class="min-h-11 rounded-xl" onclick={()=>editProfileOpen=true}><Pencil/>{t("編輯個人資料")}</Button></div>
+{#if guard.ready}<div class="mx-auto w-full max-w-5xl px-4 sm:px-6 space-y-5 py-8 sm:py-12"><div><h1 class="text-3xl leading-tight font-bold tracking-tight sm:text-4xl">{t("帳戶設定")}</h1><p class="mt-2 text-base text-muted-foreground">{t("管理個人資料與帳號偏好。")}</p></div><Card class="gap-0 py-0 shadow-none ring-0">
+ <div class="flex flex-wrap items-center justify-between gap-3 border-b p-5"><h2 class="font-semibold">{t("個人資料")}</h2><Button variant="outline" class="min-h-11" onclick={()=>editProfileOpen=true}><Pencil/>{t("編輯個人資料")}</Button></div>
  <dl class="grid gap-6 p-5 sm:grid-cols-2">
   <div><dt class="mb-1 text-xs text-muted-foreground">{t("姓名")}</dt><dd class="font-medium break-words">{displayName}</dd></div>
   <div><dt class="mb-1 text-xs text-muted-foreground">{t("電子郵件")}</dt><dd class="break-all text-sm">{auth.user?.email || t("未提供")}</dd></div>
@@ -42,18 +42,17 @@
   {#if auth.user?.created_at}<div><dt class="mb-1 text-xs text-muted-foreground">{t("加入時間")}</dt><dd class="text-sm">{formatMemberSince(auth.user.created_at)}</dd></div>{/if}
  </dl>
 </Card>
-<Card class="flex-row items-center justify-between gap-3 rounded-2xl p-5 shadow-none"><div><h2 class="text-sm font-medium">{t("外觀主題")}</h2><p class="mt-1 text-xs text-muted-foreground">{t("選擇亮色、暗色或跟隨系統")}</p></div><ThemeToggle/></Card>
-<Button variant="outline" class="min-h-11 rounded-xl" onclick={()=>auth.logout(l("/"))}><LogOut/>{t("登出帳號")}</Button>
+<Card class="flex-row items-center justify-between gap-3 p-5 shadow-none ring-0"><div><h2 class="text-sm font-medium">{t("外觀主題")}</h2><p class="mt-1 text-xs text-muted-foreground">{t("選擇亮色、暗色或跟隨系統")}</p></div><ThemeToggle class="size-11"/></Card>
+<Button variant="outline" class="min-h-11" onclick={()=>auth.logout(l("/"))}><LogOut/>{t("登出帳號")}</Button>
 			<!-- 帳號（危險操作） -->
-			<Card class="flex flex-row items-center justify-between gap-3 p-4">
+			<Card class="flex flex-row items-center justify-between gap-3 p-5 shadow-none ring-0">
 				<div class="min-w-0">
 					<div class="font-medium text-foreground">{t("刪除帳號")}</div>
 					<div class="text-xs text-muted-foreground">{t("永久刪除會員資料、看診人與預約紀錄")}</div>
 				</div>
 				<Button
 					variant="destructive"
-					size="sm"
-					class="shrink-0"
+					class="min-h-11 shrink-0"
 					onclick={() => {
 						deleteAccountError = "";
 						deleteDialogOpen = true;

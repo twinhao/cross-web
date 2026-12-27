@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { l, t } from "#lib/i18n.ts";
   import ContentSkeleton from "#lib/components/loading/ContentSkeleton.svelte";
-	import Building2 from "@lucide/svelte/icons/building-2";
 	import { goto } from "$app/navigation";
 	import { page } from "$app/state";
 	import { getAuth } from "#lib/auth/auth.svelte.ts";
@@ -10,8 +9,6 @@
 	import AuthSplitLayout from "#lib/components/auth/AuthSplitLayout.svelte";
 	import GoogleSignInButton from "#lib/components/auth/GoogleSignInButton.svelte";
 	import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "#lib/components/ui/card/index.js";
-	import { lumaIconBadge } from "#lib/styles/luma.ts";
-	import { cn } from "#lib/utils.ts";
 
 	// 移植自舊版 app/auth/page.tsx：民眾端登入（Google / Apple）。
 	// 登入狀態確認期間保留登入版面骨架；?next= 在瀏覽器端才讀。
@@ -58,13 +55,10 @@
 	<AuthSplitLayout variant="consumer"><div class="w-full max-w-md p-6"><ContentSkeleton variant="form" label={t("正在載入登入資訊…")} /></div></AuthSplitLayout>
 {:else}
 	<AuthSplitLayout variant="consumer">
-		<Card class="w-full max-w-md border-none bg-transparent shadow-none">
-			<CardHeader class="items-center text-center">
-				<div class={cn(lumaIconBadge, "size-14")}>
-					<Building2 class="size-6" />
-				</div>
-				<CardTitle class="mt-3 text-2xl"><h1>{t("登入 Cross")}</h1></CardTitle>
-				<CardDescription>
+		<Card class="w-full max-w-md border-none! bg-transparent shadow-none ring-0">
+			<CardHeader>
+				<CardTitle><h1 class="text-3xl leading-tight font-bold tracking-tight sm:text-4xl">{t("登入 Cross")}</h1></CardTitle>
+				<CardDescription class="mt-2 text-base leading-7">
 					{isBooking
 						? t("登入後回到所選時段，確認看診對象後即可完成預約。")
 						: t("登入後即可預約看診、管理看診對象與查看預約紀錄")}
@@ -73,7 +67,7 @@
 			<CardContent class="space-y-3">
 				{#if isBooking}<a
 						href={l(nextUrl)}
-						class="mb-3 block text-center text-sm text-primary underline underline-offset-4">{t("返回選擇時段")}</a
+						class="mb-3 inline-flex min-h-11 items-center text-sm text-primary underline underline-offset-4">{t("返回選擇時段")}</a
 					>{/if}
 				{#if error}
 					<div class="rounded-xl bg-destructive/10 p-3 text-sm text-destructive ring-1 ring-destructive/20">
@@ -100,8 +94,8 @@
 					</div>
 				{/if}
 
-				<p class="border-t border-border pt-4 text-center text-sm text-muted-foreground">{t("院所人員？")}<a href={l("/admin/login")} class="ml-1 text-primary underline underline-offset-4">{t("前往院所登入")}</a></p>
-				<p class="pt-2 text-center text-xs text-muted-foreground">
+				<p class="border-t border-border pt-2 text-sm text-muted-foreground">{t("院所人員？")}<a href={l("/admin/login")} class="ml-1 inline-flex min-h-11 items-center text-primary underline underline-offset-4">{t("前往院所登入")}</a></p>
+				<p class="pt-2 text-xs leading-5 text-muted-foreground">
 					{t("登入即表示同意")} <a href={l("/terms")} class="underline underline-offset-2 hover:text-foreground">{t("服務條款")}</a>
 					{t("與")}
 					<a href={l("/privacy")} class="underline underline-offset-2 hover:text-foreground">{t("隱私政策")}</a>

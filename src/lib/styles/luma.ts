@@ -25,9 +25,6 @@ export const lumaSectionTitle =
 
 export const lumaSectionDesc = "text-sm text-muted-foreground";
 
-export const lumaIconBadge =
-  "inline-flex size-11 items-center justify-center rounded-full bg-primary/10 text-primary";
-
 export const lumaTabsList = "bg-muted/50 rounded-full p-1";
 
 export const lumaTabsTrigger =

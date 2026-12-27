@@ -3,21 +3,17 @@
   import MemberLoading from "#lib/components/member/MemberLoading.svelte";
 	import CalendarDays from "@lucide/svelte/icons/calendar-days";
 	import ChevronRight from "@lucide/svelte/icons/chevron-right";
-	import Clock from "@lucide/svelte/icons/clock";
-	import MapPin from "@lucide/svelte/icons/map-pin";
-	import Stethoscope from "@lucide/svelte/icons/stethoscope";
 	import { untrack } from "svelte";
 	import { memberAppointmentApi, type MemberAppointment } from "#lib/api/member-appointment.ts";
 	import { requireMember } from "#lib/auth/auth.svelte.ts";
 
-	import { Badge } from "#lib/components/ui/badge/index.js";
+	import { statusEvent } from "#lib/components/admin/workspace/status-tone.ts";
 	import { Button } from "#lib/components/ui/button/index.js";
 	import { Card } from "#lib/components/ui/card/index.js";
 	import { Skeleton } from "#lib/components/ui/skeleton/index.js";
 	import { Tabs, TabsContent, TabsList, TabsTrigger } from "#lib/components/ui/tabs/index.js";
-	import { APPOINTMENT_STATUS_LABELS, QUEUE_ACTIVE_STATUSES } from "#lib/constants/appointment.ts";
+	import { APPOINTMENT_STATUS_LABELS, QUEUE_ACTIVE_STATUSES, taipeiToday } from "#lib/constants/appointment.ts";
 	import {
-		STATUS_VARIANT,
 		formatMonthDay,
 		formatTime,
 		formatWeekday,
@@ -59,6 +55,12 @@
 	});
 
 	const groups = $derived(groupMemberAppointments(appointments));
+	// 下一筆：今天以後最早的一筆，放大顯示（過去未更新狀態的紀錄不算）
+	const nextId = $derived.by(() => {
+		const when = (a: MemberAppointment) => a.appointment_date + a.appointment_time;
+		const upcoming = groups.confirmed.filter((a) => a.appointment_date >= taipeiToday());
+		return upcoming.sort((a, b) => when(a).localeCompare(when(b)))[0]?.id;
+	});
 
 </script>
 
@@ -70,51 +72,38 @@
 	</Card>
 {/snippet}
 
-{#snippet appointmentCard(appt: MemberAppointment, highlight: boolean)}
-	<a href="/member/appointments/{appt.id}" class="block">
-		<Card class="group overflow-hidden p-0 transition-shadow hover:shadow-md">
-			<div class="flex items-stretch">
-				<!-- 日期區塊 -->
-				<div
-					class={highlight
-						? "flex w-20 shrink-0 flex-col items-center justify-center bg-primary py-4 text-primary-foreground"
-						: "flex w-20 shrink-0 flex-col items-center justify-center bg-muted py-4 text-muted-foreground"}
-				>
-					<div class="text-lg leading-none font-bold">{formatMonthDay(appt.appointment_date)}</div>
-					<div class="mt-1 text-[11px] opacity-80">{formatWeekday(appt.appointment_date)}</div>
-					<div class="mt-1.5 flex items-center gap-0.5 text-xs font-medium">
-						<Clock class="size-3" />
-						{formatTime(appt.appointment_time)}
-					</div>
+<!-- 一筆預約＝行事曆上的一格：左邊日期，右邊時段（顏色即狀態） -->
+{#snippet appointmentCard(appt: MemberAppointment, next: boolean)}
+	{@const active = QUEUE_ACTIVE_STATUSES.includes(appt.status)}
+	<li class="grid grid-cols-[3.75rem_minmax(0,1fr)] gap-x-3 border-t border-border py-2 sm:grid-cols-[6rem_minmax(0,1fr)]">
+		<div class={["pt-4 tabular-nums", !active && "text-muted-foreground"]}>
+			<p class="text-xl leading-7 font-bold sm:text-2xl">{formatMonthDay(appt.appointment_date)}</p>
+			<p class="text-xs sm:text-sm">{formatWeekday(appt.appointment_date)}</p>
+		</div>
+		<a
+			href={l(`/member/appointments/${appt.id}`)}
+			class={[
+				"group flex min-w-0 items-center gap-3 rounded-2xl py-4 pr-3 pl-5 transition-[filter] hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:pr-5 sm:pl-6",
+				next && "sm:py-7",
+				// 結束的紀錄退成白底，顏色留給還要去的
+				active ? statusEvent(appt.status) : "bg-card ring-1 ring-border",
+			]}
+		>
+			<div class="min-w-0 flex-1">
+				<div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+					<span class={["font-bold tabular-nums", next ? "text-3xl leading-10" : "text-lg"]}>{formatTime(appt.appointment_time)}</span>
+					<span class="text-sm font-semibold">{t(APPOINTMENT_STATUS_LABELS[appt.status])}</span>
 				</div>
-
-				<!-- 內容 -->
-				<div class="flex min-w-0 flex-1 flex-col justify-center gap-1 p-4">
-					<div class="flex items-start justify-between gap-2">
-						<div class="flex min-w-0 items-center gap-1.5 font-medium text-foreground">
-							<MapPin class="size-3.5 shrink-0 text-muted-foreground" />
-							<span class="truncate">{appt.facility_name}</span>
-						</div>
-						<Badge variant={STATUS_VARIANT[appt.status]} class="shrink-0">
-							{t(APPOINTMENT_STATUS_LABELS[appt.status])}
-						</Badge>
-					</div>
-					{#if appt.staff_name}
-						<div class="flex items-center gap-1.5 text-xs text-muted-foreground">
-							<Stethoscope class="size-3.5 shrink-0" />
-							{appt.staff_name}
-						</div>
-					{/if}
-					<div class="flex items-center justify-between gap-2">
-						<div class="text-xs text-muted-foreground">{t("預約編號 {0}", [appt.booking_number])}</div>
-						<ChevronRight
-							class="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5"
-						/>
-					</div>
-				</div>
+				<p class={["mt-0.5 font-semibold break-words", next && "text-lg"]}>{appt.facility_name}</p>
+				{#if appt.staff_name}<p class="mt-0.5 text-sm">{appt.staff_name}</p>{/if}
+				<p class="mt-1 text-xs opacity-80">{t("預約編號 {0}", [appt.booking_number])}</p>
 			</div>
-		</Card>
-	</a>
+			{#if next && appt.queue_number != null}
+				<div class="shrink-0 text-center"><p class="text-xs">{t("您的號碼")}</p><p class="text-4xl leading-tight font-bold tabular-nums">{appt.queue_number}</p></div>
+			{/if}
+			<ChevronRight class="size-5 shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+		</a>
+	</li>
 {/snippet}
 
 <!-- 依分頁渲染一組預約卡片，空時顯示空狀態 -->
@@ -122,39 +111,33 @@
 	{#if items.length === 0}
 		{@render emptyState(emptyText, showEmptyCta)}
 	{:else}
-		<div class="space-y-3">
+		<ul class="border-b border-border">
 			{#each items as appt, i (`${appt.id}-${i}`)}
-				{@render appointmentCard(appt, highlight && QUEUE_ACTIVE_STATUSES.includes(appt.status))}
+				{@render appointmentCard(appt, highlight && appt.id === nextId)}
 			{/each}
-		</div>
+		</ul>
 	{/if}
 {/snippet}
 
 {#snippet appointmentSkeleton()}
-	<Card class="overflow-hidden p-0">
-		<div class="flex items-stretch">
-			<Skeleton class="h-[88px] w-20 rounded-none" />
-			<div class="flex flex-1 flex-col justify-center gap-2 p-4">
-				<Skeleton class="h-4 w-2/3" />
-				<Skeleton class="h-3 w-1/3" />
-				<Skeleton class="h-3 w-1/2" />
-			</div>
-		</div>
-	</Card>
+	<div class="grid grid-cols-[3.75rem_minmax(0,1fr)] gap-x-3 border-t border-border py-2 sm:grid-cols-[6rem_minmax(0,1fr)]">
+		<Skeleton class="mt-4 h-10 w-12" />
+		<Skeleton class="h-28 rounded-2xl" />
+	</div>
 {/snippet}
 
 {#snippet tabCount(count: number)}
-	{#if count > 0}<span class="ml-1 text-xs opacity-70">({count})</span>{/if}
+	{#if count > 0}<span class="ml-1 hidden text-xs opacity-70 sm:inline">({count})</span>{/if}
 {/snippet}
 
 {#if !guard.ready}
 	<MemberLoading title={t("我的預約")} variant="list" />
 {:else}
 	<div class="min-h-[60vh] bg-background pb-12">
-		<div class="mx-auto max-w-4xl space-y-5 px-4 py-6 sm:px-6">
+		<div class="mx-auto w-full max-w-5xl px-4 sm:px-6 space-y-5 py-8 sm:py-12">
 			<!-- 預約紀錄 -->
 			<div>
-				<div class="mb-3 flex flex-wrap items-center justify-between gap-3"><div><h1 class="text-xl font-semibold text-foreground">{t("我的預約")}</h1><p class="mt-2 text-sm text-muted-foreground">{t("查看預約時間、狀態與到訪資訊。")}</p></div><Button href={l("/search")} size="sm" class="min-h-11">{t("預約服務")}</Button></div>
+				<div class="mb-6 flex flex-wrap items-end justify-between gap-3"><div><h1 class="text-3xl leading-tight font-bold tracking-tight sm:text-4xl">{t("我的預約")}</h1><p class="mt-2 text-base text-muted-foreground">{t("查看預約時間、狀態與到訪資訊。")}</p></div><Button href={l("/search")} size="lg" class="min-h-11">{t("預約服務")}</Button></div>
                 {#if appointmentsError}<div role="alert" class="mb-4 space-y-2 rounded-2xl border border-destructive/30 bg-destructive/5 p-4"><p>{appointmentsError}</p>{#if appointmentsLoaded}<p class="text-sm text-muted-foreground">{t("以下保留上次資料，最後更新 {0}（臺北時間）。", [updatedAt])}</p>{/if}<Button variant="outline" disabled={isLoading} onclick={fetchData}>{t("重新載入預約")}</Button></div>{/if}
 
 				{#if isLoading}
@@ -164,7 +147,7 @@
 					</div>
 				{:else if appointmentsLoaded}
 					<Tabs value="confirmed">
-						<TabsList class="w-full">
+						<TabsList class="grid h-auto! w-full grid-cols-4 *:min-h-11 *:px-0.5 max-sm:*:text-[13px] max-[359px]:*:text-xs">
 							<TabsTrigger value="all">{t("全部")}{@render tabCount(groups.all.length)}</TabsTrigger>
 							<TabsTrigger value="confirmed">{t("已預約")}{@render tabCount(groups.confirmed.length)}</TabsTrigger>
 							<TabsTrigger value="completed">{t("已完成")}{@render tabCount(groups.completed.length)}</TabsTrigger>

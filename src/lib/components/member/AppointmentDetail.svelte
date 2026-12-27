@@ -29,20 +29,19 @@
 		AlertDialogHeader,
 		AlertDialogTitle,
 	} from "#lib/components/ui/alert-dialog/index.js";
-	import { Badge } from "#lib/components/ui/badge/index.js";
+	import { statusEvent } from "#lib/components/admin/workspace/status-tone.ts";
 	import { Button } from "#lib/components/ui/button/index.js";
 	import { Card } from "#lib/components/ui/card/index.js";
 	import { APPOINTMENT_STATUS_LABELS, QUEUE_ACTIVE_STATUSES } from "#lib/constants/appointment.ts";
 	import { pollOnVisible } from "#lib/hooks/poll-on-visible.svelte.ts";
 	import {
-		STATUS_HERO,
-		STATUS_VARIANT,
 		applyQueueStatus,
 		formatFullDate,
+		formatMonthDay,
 		formatTime,
+		formatWeekday,
 		queueFlags,
 	} from "#lib/member/appointments.ts";
-	import { cn } from "#lib/utils.ts";
 
 	// 移植自舊版 app/member/appointments/[id]/page.tsx（路由頁以 {#key id} 掛載，換 id 時整頁重建，同 Next）
 	let { id }: { id: string } = $props();
@@ -133,53 +132,33 @@
 	<MemberLoading title={t("預約詳情")} variant="appointment" />
 {:else}
 	<div class="min-h-[60vh] bg-background pb-12">
-		<!-- Header -->
-		<div class="border-b border-border/60 bg-background/80 px-4 py-4 backdrop-blur sm:px-6">
-			<div class="mx-auto flex max-w-4xl items-center gap-3">
-				<a href={l("/member")} class="inline-flex items-center text-sm text-muted-foreground hover:text-foreground">
-					<ArrowLeft class="mr-1 size-4" />
-					{t("返回")}
+		<div class="mx-auto w-full max-w-3xl space-y-5 px-4 py-6 sm:px-6 sm:py-10">
+			<div>
+				<a href={l("/member")} class="inline-flex min-h-11 items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+					<ArrowLeft class="size-4" aria-hidden="true" />{t("返回我的預約")}
 				</a>
-				<h1 class="text-lg font-bold text-foreground">{t("預約詳情")}</h1>
+				<h1 class="text-3xl leading-tight font-bold tracking-tight sm:text-4xl">{t("預約詳情")}</h1>
 			</div>
-		</div>
-
-		<div class="mx-auto max-w-4xl space-y-5 px-4 py-6 sm:px-6">
 			{#if isLoading}
 				<ContentSkeleton variant="appointment" label={t("正在載入預約詳情…")} />
 			{:else if notFound || !appt}
-				<Card class="flex flex-col items-center gap-3 p-12 text-center">
+				<Card class="flex flex-col items-center gap-3 p-12 text-center shadow-none ring-0">
 					<XCircle class="size-10 text-muted-foreground" />
 					<p class="text-sm text-muted-foreground">{t("找不到這筆預約")}</p>
-					<Button href={l("/member")} size="sm">{t("返回我的預約")}</Button>
+					<Button href={l("/member")} class="min-h-11">{t("返回我的預約")}</Button>
 				</Card>
 			{:else}
-				<!-- 狀態 hero -->
-				<div
-					class={cn(
-						"relative overflow-hidden rounded-3xl bg-gradient-to-br p-6 text-white",
-						STATUS_HERO[appt.status],
-					)}
-				>
-					<div class="pointer-events-none absolute -top-16 -right-10 size-56 rounded-full bg-white/10 blur-2xl"></div>
-					<div class="relative">
-						<Badge variant={STATUS_VARIANT[appt.status]} class="bg-white/20 text-white">
-							{t(APPOINTMENT_STATUS_LABELS[appt.status])}
-						</Badge>
-						<h2 class="mt-3 flex items-center gap-2 text-2xl font-bold">
-							<MapPin class="size-5 shrink-0" />
-							<span class="truncate">{appt.facility_name}</span>
-						</h2>
-						<div class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-white/85">
-							<span class="flex items-center gap-1.5">
-								<CalendarDays class="size-4" />
-								{formatFullDate(appt.appointment_date)}
-							</span>
-							<span class="flex items-center gap-1.5">
-								<Clock class="size-4" />
-								{formatTime(appt.appointment_time)}
-							</span>
-						</div>
+				<!-- 這筆預約在行事曆上的那一格，顏色即狀態 -->
+				<div class={["flex gap-4 rounded-3xl py-6 pr-5 pl-6 sm:gap-8 sm:py-8 sm:pr-8 sm:pl-9", statusEvent(appt.status)]}>
+					<div class="shrink-0 tabular-nums">
+						<p class="text-3xl leading-tight font-bold sm:text-5xl sm:leading-tight">{formatMonthDay(appt.appointment_date)}</p>
+						<p class="text-sm font-medium">{formatWeekday(appt.appointment_date)}</p>
+					</div>
+					<div class="min-w-0">
+						<p class="flex flex-wrap items-center gap-x-3 text-3xl leading-tight font-bold tabular-nums sm:text-5xl sm:leading-tight">
+							{formatTime(appt.appointment_time)}<span class="text-base font-semibold">{t(APPOINTMENT_STATUS_LABELS[appt.status])}</span>
+						</p>
+						<h2 class="mt-1 text-lg font-semibold break-words sm:text-xl">{appt.facility_name}</h2>
 					</div>
 				</div>
 
@@ -189,7 +168,7 @@
 				{/if}
 
 				<!-- 詳細資訊 -->
-				<Card class="divide-y divide-border/60 p-0">
+				<Card class="gap-0 divide-y divide-border p-0 shadow-none ring-0">
 					{@render infoRow(Hash, t("預約編號"), appt.booking_number)}
 					{#if (appt.queue_number ?? queueStatus?.queue_number) != null}
 						{@render infoRow(Ticket, t("您的看診號"), t("{0} 號", [appt.queue_number ?? queueStatus?.queue_number]))}
@@ -198,16 +177,16 @@
 					{@render infoRow(CalendarDays, t("預約日期"), formatFullDate(appt.appointment_date))}
 					{@render infoRow(Clock, t("預約時間"), formatTime(appt.appointment_time))}
 					{@render infoRow(Stethoscope, t("醫師"), appt.staff_name ?? t("未指定"))}
-					{@render infoRow(CheckCircle2, t("狀態"), APPOINTMENT_STATUS_LABELS[appt.status])}
+					{@render infoRow(CheckCircle2, t("狀態"), t(APPOINTMENT_STATUS_LABELS[appt.status]))}
 				</Card>
 
 				<!-- 取消預約（僅 confirmed） -->
 				{#if appt.status === "confirmed"}
-					<Card class="space-y-3 p-5">
+					<div class="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
 						<p class="text-sm text-muted-foreground">{t("如需更改時間，請先取消此預約再重新預約。")}</p>
 						<Button
 							variant="destructive"
-							class="w-full"
+							class="min-h-11"
 							onclick={() => {
 								cancelError = null;
 								cancelOpen = true;
@@ -216,7 +195,7 @@
 							<XCircle class="mr-1.5 size-4" />
 							{t("取消預約")}
 						</Button>
-					</Card>
+					</div>
 				{/if}
 			{/if}
 		</div>

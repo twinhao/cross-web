@@ -1,8 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  STATUS_HERO,
-  STATUS_VARIANT,
   applyQueueStatus,
   formatFullDate,
   formatMemberSince,
@@ -71,25 +69,6 @@ test("會員顯示名稱：display_name → email 帳號 → 「會員」", () =
   assert.equal(memberDisplayName({ display_name: null, email: "wang@example.com" }), "wang");
   assert.equal(memberDisplayName({ display_name: "", email: "" }), "會員");
   assert.equal(memberDisplayName(null), "會員");
-});
-
-test("狀態徽章與詳情頁 hero 底色對照", () => {
-  assert.deepEqual(STATUS_VARIANT, {
-    confirmed: "default",
-    checked_in: "default",
-    in_progress: "default",
-    completed: "secondary",
-    cancelled: "destructive",
-    no_show: "outline",
-  });
-  assert.deepEqual(STATUS_HERO, {
-    confirmed: "from-primary to-blue-700",
-    checked_in: "from-teal-500 to-cyan-700",
-    in_progress: "from-indigo-500 to-blue-700",
-    completed: "from-emerald-500 to-teal-600",
-    cancelled: "from-slate-500 to-slate-700",
-    no_show: "from-amber-500 to-orange-600",
-  });
 });
 
 test("叫號進度：今日且進行中才輪詢（首次失敗也繼續重試，院所未開通才停）；有開通才顯示進度卡", () => {

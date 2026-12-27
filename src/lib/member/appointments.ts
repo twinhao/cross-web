@@ -1,32 +1,9 @@
 import type { MemberAppointment, MemberQueueStatus } from "../api/member-appointment.ts";
 import { QUEUE_ACTIVE_STATUSES, isTaipeiToday } from "../constants/appointment.ts";
-import type { AppointmentStatus } from "../types/clinic.ts";
 import { currentLocale, tc } from "../i18n/core.ts";
 
 // 會員頁與預約詳情的純邏輯，移植自舊版 app/member/page.tsx 與 app/member/appointments/[id]/page.tsx。
 // 相對路徑 import：node --test 可直接載入本檔。
-
-export type BadgeVariant = "default" | "secondary" | "destructive" | "outline";
-
-/** 預約狀態徽章樣式（會員頁卡片與詳情頁 hero 共用） */
-export const STATUS_VARIANT: Record<AppointmentStatus, BadgeVariant> = {
-  confirmed: "default",
-  checked_in: "default",
-  in_progress: "default",
-  completed: "secondary",
-  cancelled: "destructive",
-  no_show: "outline",
-};
-
-/** 詳情頁狀態 hero 的漸層底色 */
-export const STATUS_HERO: Record<AppointmentStatus, string> = {
-  confirmed: "from-primary to-blue-700",
-  checked_in: "from-teal-500 to-cyan-700",
-  in_progress: "from-indigo-500 to-blue-700",
-  completed: "from-emerald-500 to-teal-600",
-  cancelled: "from-slate-500 to-slate-700",
-  no_show: "from-amber-500 to-orange-600",
-};
 
 const WEEKDAYS = ["日", "一", "二", "三", "四", "五", "六"];
 

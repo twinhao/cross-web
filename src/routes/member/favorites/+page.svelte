@@ -54,31 +54,24 @@
 	<MemberLoading title={t("收藏店家")} variant="clinics" />
 {:else}
 	<div class="min-h-[60vh] bg-background">
-		<!-- Header -->
-		<div class="border-b border-border/60 bg-background/80 px-4 py-4 backdrop-blur sm:px-6">
-			<div class="mx-auto flex max-w-5xl items-center gap-3">
-
-				<h1 class="text-lg font-bold text-foreground">{t("收藏店家")}</h1>
+		<div class="mx-auto w-full max-w-5xl px-4 sm:px-6 space-y-8 py-8 sm:py-12">
+			<div class="flex items-center gap-3">
+				<h1 class="text-3xl leading-tight font-bold tracking-tight sm:text-4xl">{t("收藏店家")}</h1>
 				{#if !isLoading && visibleClinics.length > 0}
-					<span class="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary">
-						{visibleClinics.length}
-					</span>
+					<span class="rounded-full bg-muted px-3 py-1 text-sm font-medium tabular-nums">{visibleClinics.length}</span>
 				{/if}
 			</div>
-		</div>
-
-		<div class="mx-auto max-w-5xl space-y-8 px-4 py-6 sm:px-6">
 			{#if isLoading}
 				<ClinicListSkeleton count={6} />
 			{:else if visibleClinics.length === 0}
-				<Card class="flex flex-col items-center gap-3 p-12 text-center">
+				<Card class="flex flex-col items-center gap-3 p-12 text-center shadow-none ring-0">
 					<span
-						class="flex size-14 items-center justify-center rounded-2xl bg-rose-50 text-rose-400 dark:bg-rose-900/20"
+						class="flex size-14 items-center justify-center rounded-2xl bg-event-rose"
 					>
 						<Heart class="size-7" />
 					</span>
 					<p class="text-sm text-muted-foreground">{t("還沒有收藏任何診所")}</p>
-					<Button onclick={() => goto(l("/search"))}>
+					<Button class="min-h-11" onclick={() => goto(l("/search"))}>
 						<Compass class="mr-1.5 size-4" />
 						{t("去逛逛診所")}
 					</Button>
