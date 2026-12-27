@@ -49,7 +49,7 @@
           </p>
           <form action="/search" method="GET" role="search" aria-label={t("搜尋預約院所")} class="mt-5">
             <label for="home-clinic-search" class="mb-2 block text-sm font-medium">{t("想找哪間院所或哪種服務？")}</label>
-            <div class="flex flex-col gap-2 rounded-2xl bg-background p-2 text-card-foreground ring-1 ring-foreground/15 has-[input:focus]:ring-2 has-[input:focus]:ring-primary sm:flex-row sm:items-center">
+            <div class="flex flex-col gap-2 rounded-2xl bg-background p-2 text-card-foreground ring-1 ring-foreground/15 has-[input:focus]:outline-2 has-[input:focus]:outline-offset-2 has-[input:focus]:outline-primary sm:flex-row sm:items-center">
               <div class="flex min-w-0 flex-1 items-center gap-2 px-2 sm:px-3">
                 <Search class="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
                 <input
