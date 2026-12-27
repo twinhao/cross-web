@@ -32,7 +32,7 @@
 	} from "#lib/components/ui/card/index.js";
 	import { categoryLabel } from "#lib/api/service-categories.ts";
 	import {
-		FACILITY_TYPE_COLORS,
+		FACILITY_EVENT_COLORS,
 		FACILITY_TYPE_LABELS,
 		HOSPITAL_LEVELS,
 		PAYMENT_TYPES,
@@ -41,7 +41,7 @@
 	import { useServiceTaxonomy } from "#lib/hooks/service-taxonomy.svelte.ts";
 	import type { Clinic } from "#lib/types/clinic.ts";
 	import { cn } from "#lib/utils.ts";
-	import { formatBusinessHours, taipeiWeekday } from "#lib/business-hours.ts";
+	import { formatBusinessHours, openingPeriods, taipeiWeekday } from "#lib/business-hours.ts";
 	import FavoriteButton from "./FavoriteButton.svelte";
 	import ClinicLogo from "./ClinicLogo.svelte";
 
@@ -80,16 +80,19 @@
 				: t("今日休息")
 			: undefined;
 	});
+	const weekToday = taipeiWeekday();
+	const WEEK = ["週一", "週二", "週三", "週四", "週五", "週六", "週日"];
+	const openOn = (day: string) => !!clinic.business_hours?.some((h) => h.day === day && openingPeriods(h).length);
 </script>
 
 <Card
 	class={cn(
-		"relative h-full rounded-3xl border border-border/80 shadow-none ring-0 transition-colors",
-		"hover:border-primary/35",
+		"relative h-full gap-0 overflow-hidden rounded-3xl border border-border/80 py-0 shadow-none ring-0 transition-colors",
+		"hover:border-foreground/30",
 		className,
 	)}
 >
-	<CardHeader>
+	<CardHeader class={cn("p-5", clinic.facility_type ? FACILITY_EVENT_COLORS[clinic.facility_type] : "bg-muted")}>
 		<ClinicLogo logo={clinic.logo} name={clinic.clinic_name} class="mb-3" />
 		<div class="flex items-start justify-between gap-3">
 			<div class="min-w-0 flex-1 space-y-2">
@@ -102,26 +105,26 @@
 						>
 					{/if}
 					{#if clinic.facility_type && TypeIcon}
-						<Badge class={cn("gap-1 border-0", FACILITY_TYPE_COLORS[clinic.facility_type])}
+						<Badge class="gap-1 border-0 bg-card text-foreground"
 							><TypeIcon />{t(FACILITY_TYPE_LABELS[clinic.facility_type])}</Badge
 						>
 					{/if}
 					<!-- 付款方式（健保 / 自費 / 健保+自費），取代舊 self_pay 大類語意 -->
 					{#if clinic.payment_type}
-						<Badge variant="outline" class="text-muted-foreground">
+						<Badge variant="outline" class="border-foreground/30">
 							{t(PAYMENT_TYPES[clinic.payment_type])}
 						</Badge>
 					{/if}
 					{#if showHospitalLevel}
-						<Badge variant="secondary" class="bg-accent text-accent-foreground">
+						<Badge variant="secondary" class="bg-card">
 							{t(HOSPITAL_LEVELS[clinic.hospital_level])}
 						</Badge>
 					{/if}
 				</div>
 
 				<!-- 診所名稱 -->
-				<CardTitle class="text-lg leading-tight">
-					{#if onClick}<a href={l(`/clinic/${clinic.id}`)} class="text-left leading-6 hover:text-primary"
+				<CardTitle class="text-xl leading-tight font-bold">
+					{#if onClick}<a href={l(`/clinic/${clinic.id}`)} class="text-left leading-6 hover:underline"
 							>{clinic.clinic_name}</a
 						>{:else}{clinic.clinic_name}{/if}
 				</CardTitle>
@@ -148,7 +151,7 @@
 		</div>
 	</CardHeader>
 
-	<CardContent class="flex flex-1 flex-col gap-4">
+	<CardContent class="flex flex-1 flex-col gap-4 p-5">
 		<!-- 服務子類別標籤（看診 / 醫美 / 美容 / 其他皆顯示，label 取自 taxonomy） -->
 		{#if displayDepartments.length > 0}
 			<div class="flex flex-wrap gap-1.5">
@@ -180,9 +183,13 @@
 					<Clock class="h-4 w-4 shrink-0" />
 					<span>{todayHours}</span>
 				</div>
+				<!-- 一週哪幾天有開；文字版本在上一行與院所頁 -->
+				<div aria-hidden="true" class="grid grid-cols-7 gap-1 pt-1 text-center text-xs">
+					{#each WEEK as day (day)}<span class={cn("rounded-lg py-1.5", openOn(day) ? "bg-event-sky font-medium text-foreground" : "bg-muted/60 text-muted-foreground", day === weekToday && "ring-2 ring-foreground")}>{t(day).replace("週", "").slice(0, 3)}</span>{/each}
+				</div>
 			{/if}
 		</div>
-		<Badge variant="secondary" class="w-fit whitespace-normal text-xs font-medium">{clinic.online_booking_enabled === true ? t("可線上預約") : clinic.online_booking_enabled === false ? (clinic.phone_booking_enabled ? t("電話／現場預約") : t("現場預約")) : t("查看預約方式")}</Badge>
+		<p class="text-sm font-semibold">{clinic.online_booking_enabled === true ? t("可線上預約") : clinic.online_booking_enabled === false ? (clinic.phone_booking_enabled ? t("電話／現場預約") : t("現場預約")) : t("查看預約方式")}</p>
 		<div class="mt-auto flex flex-wrap items-center gap-2 border-t border-border/70 pt-4">
 			{#if onClick}
 				<Button href={l(`/clinic/${clinic.id}`)} variant="outline" class="min-h-11 min-w-0 flex-1 basis-32 justify-between gap-2 rounded-xl px-3 text-primary hover:text-primary">{t("查看院所資訊")} <ArrowUpRight class="size-4" /></Button>

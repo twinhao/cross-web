@@ -37,6 +37,7 @@
 	import { categoriesFor, categoryLabel, facilityTypeLabel } from "#lib/api/service-categories.ts";
 	import {
 		CITY_OPTIONS,
+		FACILITY_EVENT_COLORS,
 		HOSPITAL_LEVEL_OPTIONS,
 		HOSPITAL_LEVELS,
 		PAYMENT_TYPES,
@@ -155,8 +156,8 @@
 	</div>
 {/snippet}
 
-<div class={cn("space-y-4 rounded-3xl border border-border/80 bg-card p-3 sm:p-5", className)}>
-	<div role="group" aria-label={t("服務類型")} class="flex gap-0.5 overflow-x-auto border-b border-border/70 pb-4 sm:gap-1">
+<div class={cn("space-y-4", className)}>
+	<div role="group" aria-label={t("服務類型")} class="-mx-1 flex gap-2 overflow-x-auto p-1 sm:gap-3">
 		{#each TABS as tab (tab.value)}
 			<!-- 圖示與文字間不留空白，與舊版 JSX 輸出相同 -->
 			<button
@@ -170,10 +171,11 @@
 						paymentType: tab.value === "healthcare" ? filters.paymentType : "all",
 					})}
 				class={cn(
-					"inline-flex min-h-11 shrink-0 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-2 text-sm font-medium sm:px-3 transition-colors focus-visible:outline-2 focus-visible:outline-primary",
+					"inline-flex min-h-14 shrink-0 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-2xl px-3 text-base font-semibold transition-[filter] hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:min-h-16 sm:justify-start sm:px-5",
 					filters.facilityType === tab.value
-						? "bg-primary text-primary-foreground"
-						: "text-muted-foreground hover:text-foreground",
+						? "ring-2 ring-foreground"
+						: "",
+					tab.value === "all" ? "bg-[#1d4ed8] text-white" : FACILITY_EVENT_COLORS[tab.value],
 				)}
 				><tab.icon class="hidden size-4 shrink-0 sm:block" />{tab.value === "all"
 					? t("全部")
@@ -189,7 +191,7 @@
 				placeholder={t("院所、療程、專業人員或地址")}
 				value={filters.search}
 				oninput={(event) => update({ search: event.currentTarget.value })}
-				class="h-12 rounded-xl bg-secondary/50 pl-11 text-base"
+				class="h-12 rounded-xl bg-card pl-11 text-base"
 			/>
 		</div>
 		<div class="flex gap-2">
@@ -237,9 +239,9 @@
 				</SheetContent>
 			</Sheet>
 		</div>
+		<Button variant={filters.onlineOnly ? "default" : "outline"} class="h-12 rounded-xl" aria-pressed={!!filters.onlineOnly} onclick={() => update({ onlineOnly: !filters.onlineOnly })}>{t("只看可線上預約")}</Button>
 	</div>
-	<Button variant={filters.onlineOnly ? "default" : "outline"} class="min-h-11" aria-pressed={!!filters.onlineOnly} onclick={() => update({ onlineOnly: !filters.onlineOnly })}>{t("只看可線上預約")}</Button>
-	<details class="hidden rounded-xl border-t pt-3 md:block">
+	<details class="hidden md:block">
 		<summary class="cursor-pointer text-sm font-medium text-muted-foreground"
 			>{t("更多篩選{0}", [advancedCount > 0 ? `（${advancedCount}）` : ""])}</summary
 		>

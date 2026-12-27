@@ -135,7 +135,7 @@ test("服務價格設定可儲存與重新開啟，失敗保留表單，預約�
       await page.goto(`${preview.origin}/booking/${facilityId}`);
       const card = page.getByRole("button", { name: /虛構冰氛除毛/ });
       await card.waitFor();
-      assert.match(await card.innerText(), /30 分鐘/);
+      assert.match(await card.innerText(), /30\s*分鐘/);
       assert.doesNotMatch(await card.innerText(), /NT\$|健保給付|免費/);
       await card.click();
       assert.equal(await card.getAttribute("aria-pressed"), "true");

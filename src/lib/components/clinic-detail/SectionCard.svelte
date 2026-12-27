@@ -21,10 +21,8 @@
 <section class={cn("rounded-3xl border border-border/80 bg-card p-5 sm:p-7", className)}>
 	<div class="mb-6 flex items-center justify-between gap-3">
 		<!-- 圖示與標題間不留空白（與舊版 JSX 輸出相同） -->
-		<h2 class="flex items-center gap-2.5 text-base font-semibold text-foreground">
-			<span class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"
-				><Icon class="size-[18px]" /></span
-			>{title}
+		<h2 class="flex items-center gap-2.5 text-xl font-bold tracking-tight text-foreground">
+			<Icon class="size-5 shrink-0 text-primary" />{title}
 		</h2>
 		{@render action?.()}
 	</div>

@@ -7,7 +7,7 @@
 	import { Badge } from "#lib/components/ui/badge/index.js";
 	import { Card } from "#lib/components/ui/card/index.js";
 	import { Skeleton } from "#lib/components/ui/skeleton/index.js";
-	import { FACILITY_TYPE_COLORS, FACILITY_TYPE_LABELS } from "#lib/constants/clinic-constants.ts";
+	import { FACILITY_EVENT_COLORS, FACILITY_TYPE_LABELS } from "#lib/constants/clinic-constants.ts";
 	import type { Clinic } from "#lib/types/clinic.ts";
 	import { cn } from "#lib/utils.ts";
 
@@ -86,7 +86,7 @@
 								{clinic.clinic_name}
 							</div>
 							{#if clinic.facility_type}
-								<Badge class={cn("w-fit border-0 text-[11px]", FACILITY_TYPE_COLORS[clinic.facility_type])}>
+								<Badge class={cn("w-fit border-0 text-[11px] text-foreground", FACILITY_EVENT_COLORS[clinic.facility_type])}>
 									{t(FACILITY_TYPE_LABELS[clinic.facility_type])}
 								</Badge>
 							{/if}

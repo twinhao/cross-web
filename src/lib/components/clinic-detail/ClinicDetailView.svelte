@@ -12,6 +12,7 @@
 	import ServicePreviewList from "#lib/components/clinic-detail/ServicePreviewList.svelte";
 	import StickyBookingButton from "#lib/components/clinic-detail/StickyBookingButton.svelte";
 	import TrackView from "#lib/components/clinic-detail/TrackView.svelte";
+	import ClinicWeek from "#lib/components/clinic-detail/ClinicWeek.svelte";
 	import WalkInCard from "#lib/components/clinic-detail/WalkInCard.svelte";
 	import Seo from "#lib/components/Seo.svelte";
 	import { inDemoContext } from "#lib/demo/context.ts";
@@ -50,6 +51,9 @@
 			</p>
 		</div>{/if}
 
+	<!-- 一週行事曆：可約時段，或什麼時候有開 -->
+	<ClinicWeek {clinic} />
+
 	<!-- 桌機雙欄：主內容 + 黏性側欄 -->
 	<div class="home-container pt-6 sm:pt-8">
 		<div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
@@ -80,7 +84,8 @@
 					<WalkInCard phone={clinic.phone} phoneBookingEnabled={clinic.phone_booking_enabled} />
 				{/if}
 				<div id="contact" class="scroll-mt-28"><ClinicContactInfo {clinic} /></div>
-				{#if clinic.business_hours && clinic.business_hours.length > 0}
+				<!-- 沒有可約時段時，營業時間已在上方行事曆 -->
+				{#if clinic.online_booking_enabled && clinic.services?.length && clinic.business_hours && clinic.business_hours.length > 0}
 					<BusinessHoursSection businessHours={clinic.business_hours} />
 				{/if}
 			</aside>

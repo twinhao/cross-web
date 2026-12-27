@@ -6,12 +6,10 @@
   import type { Clinic } from "#lib/types/clinic.ts";
   import { Button } from "#lib/components/ui/button/index.ts";
   import ClinicLogo from "#lib/components/clinics/ClinicLogo.svelte";
-  import { FACILITY_TYPE_LABELS } from "#lib/constants/clinic-constants.ts";
+  import { FACILITY_EVENT_COLORS, FACILITY_TYPE_LABELS } from "#lib/constants/clinic-constants.ts";
   let clinics = $state.raw<Clinic[]>([]),
     loading = $state(true),
     failed = $state(false);
-  // 與首屏行事曆相同的服務色
-  const COLORS: Record<string, string> = { healthcare: "bg-event-mint", aesthetic: "bg-event-rose", beauty: "bg-event-sun", other: "bg-event-sky" };
   let alive = true;
   async function load() {
     loading = true;
@@ -61,7 +59,7 @@
         {#each clinics.slice(0, 3) as clinic, i (i)}<li>
             <a
               href={l(`/clinic/${clinic.id}`)}
-              class="group flex h-full flex-col overflow-hidden rounded-3xl transition-[filter] hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring {COLORS[clinic.facility_type ?? ""] ?? "bg-muted"}"
+              class="group flex h-full flex-col overflow-hidden rounded-3xl transition-[filter] hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring {clinic.facility_type ? FACILITY_EVENT_COLORS[clinic.facility_type] : "bg-muted"}"
             >
               {#if clinic.images?.[0]}<img src={clinic.images[0]} alt={t("{0}院所環境", [clinic.clinic_name])} loading="lazy" class="aspect-[16/9] w-full object-cover" />{/if}
               <div class="flex flex-1 flex-col gap-3 p-6">

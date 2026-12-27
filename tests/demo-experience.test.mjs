@@ -205,8 +205,9 @@ test("完成示範預約後能在後台找到同一筆資料；重置需確認�
       await page.getByRole("button", { name: /林醫師（示範）/ }).locator("img").evaluate(image => image.decode());
       await page.screenshot({ path: `${dir}/booking-doctor-${width}.png`, animations: "disabled" });
       await page.getByRole("button", { name: /不指定人員|不指定/ }).first().click();
-      await page.locator(`[data-value="${demoDay(1)}"][role="button"]`).click();
-      await page.getByRole("button", { name: "09:00", exact: true }).click();
+      // 桌面直接點該日的空格；手機先選日期再選時段
+      if (width < 768) await page.locator(`button[data-date="${demoDay(1)}"]`).click();
+      await (width < 768 ? page : page.locator(`[role="group"][data-date="${demoDay(1)}"]`)).getByRole("button", { name: "09:00", exact: true }).click();
       await page.getByRole("button", { name: "確認預約資料", exact: true }).click();
       await page.getByText("陳小晴（示範）", { exact: true }).waitFor();
       await page.locator("#privacy").click();
@@ -257,9 +258,27 @@ test("院所後台各功能可載入，新增服務會反映到示範門面，�
     await page.getByText("新增示範服務", { exact: true }).waitFor();
     await page.getByRole("navigation", { name: "切換示範視角" }).getByRole("link", { name: "院所門面", exact: true }).click();
     await page.waitForURL(preview.origin + "/demo");
-    await page.getByText("新增示範服務", { exact: true }).waitFor();
+    await page.locator("#services").getByText("新增示範服務", { exact: true }).waitFor();
     await page.reload(); await page.getByRole("heading", { name: "澄光美學診所｜示範", exact: true }).waitFor();
     assert.equal(await page.getByText("新增示範服務", { exact: true }).count(), 0);
     await intact(page, errors, network);
   } finally { await page.close(); }
+});
+
+test("院所頁的一週行事曆點時段後，直接帶著日期與時間到確認步驟", async () => {
+  for (const width of [390, 1440]) {
+    const { page, errors, network } = await open(width);
+    try {
+      await page.goto(preview.origin + "/demo");
+      assert.equal(await page.locator("main").getByRole("link", { name: "查看可約時段", exact: true }).first().getAttribute("href"), "/demo?mode=booking");
+      const week = page.getByRole("region", { name: "挑一個你方便的時間", exact: true });
+      if (width < 768) await week.locator(`button[data-date="${demoDay(1)}"]`).click();
+      await (width < 768 ? week : week.locator(`[role="group"][data-date="${demoDay(1)}"]`)).getByRole("button", { name: "09:30", exact: true }).click();
+      await page.getByRole("heading", { name: "確認預約資料", exact: true }).waitFor();
+      await page.getByRole("button", { name: "返回", exact: true }).click();
+      const picked = width < 768 ? page : page.locator(`[role="group"][data-date="${demoDay(1)}"]`);
+      assert.equal(await picked.getByRole("button", { name: "09:30", exact: true }).getAttribute("aria-pressed"), "true");
+      await intact(page, errors, network);
+    } finally { await page.close(); }
+  }
 });

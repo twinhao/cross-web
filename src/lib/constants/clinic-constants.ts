@@ -292,11 +292,11 @@ export const FACILITY_TYPE_SHORT_LABELS: Record<FacilityType, string> = {
 };
 
 // 服務類型顏色（用於 badge）
-export const FACILITY_TYPE_COLORS: Record<FacilityType, string> = {
-  healthcare: "bg-sky-100 text-sky-700",
-  aesthetic: "bg-pink-100 text-pink-700",
-  beauty: "bg-rose-100 text-rose-700",
-  other: "bg-slate-100 text-slate-700",
+export const FACILITY_EVENT_COLORS: Record<FacilityType, string> = {
+  healthcare: "bg-event-mint",
+  aesthetic: "bg-event-rose",
+  beauty: "bg-event-sun",
+  other: "bg-event-sky",
 };
 
 // 服務類型選項（含「全部」，前台篩選用）

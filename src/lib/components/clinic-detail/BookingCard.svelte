@@ -10,7 +10,7 @@
 	let { clinicId, class: className }: { clinicId: string; class?: string } = $props();
 </script>
 
-<div class={cn("relative overflow-hidden rounded-3xl bg-[#163b85] p-6 text-white", className)}>
+<div class={cn("relative overflow-hidden rounded-3xl bg-[#1d4ed8] p-6 text-white", className)}>
 	<h3 class="relative text-lg font-bold">{t("線上預約")}</h3>
 	<p class="relative mt-1 text-sm leading-relaxed text-blue-100">{t("先選服務與時段，確認後再登入預約。")}</p>
 
@@ -18,8 +18,7 @@
 	<Button
 		href={l(`/booking/${clinicId}`)}
 		size="lg"
-		variant="secondary"
-		class="relative mt-5 w-full font-semibold"><CalendarCheck class="size-5" />{t("查看可約時段")}</Button
+		class="relative mt-5 w-full bg-[#ffe27a] font-semibold text-[#12263f] hover:bg-[#ffd84d]"><CalendarCheck class="size-5" />{t("查看可約時段")}</Button
 	>
 
 	<div class="relative mt-4 flex flex-col gap-2 text-xs text-blue-100">

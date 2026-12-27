@@ -53,10 +53,10 @@
 								class={cn(
 									"min-h-11 rounded-xl px-1 py-2.5 text-sm font-medium tabular-nums shadow-none",
 									isSelected && "border-transparent",
-									!isSelected && !isDisabled && "bg-card text-foreground hover:bg-muted",
+									!isSelected && !isDisabled && "border-transparent font-semibold text-foreground",
 									isDisabled && "cursor-not-allowed bg-muted/30 text-muted-foreground/50 line-through",
 								)}
-								style={isSelected ? `background-color:${primaryColor};color:${inkOn(primaryColor)}` : undefined}
+								style={isSelected ? `background-color:${primaryColor};color:${inkOn(primaryColor)}` : isDisabled ? undefined : "background-color:var(--event-sky)"}
 							>
 								{slot.time}
 							</Button>

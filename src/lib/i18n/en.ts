@@ -1130,6 +1130,23 @@ const EN: Record<string, string> = {
 	"大概會是這樣。": "it goes like this.",
 	"診間清潔": "Room cleaning",
 	"試約一次，會出現在這裡": "Try a booking and it lands here",
+	"一週什麼時候有開": "Open hours this week",
+	"下一週": "Next week",
+	"不指定時，會顯示所有人員的空檔。": "Without a preference, you'll see openings for everyone.",
+	"先選類型，再看哪天有開、怎麼預約。": "Pick a type, then see which days are open and how to book.",
+	"前一週": "Previous week",
+	"想預約的服務": "Service to book",
+	"挑一個你方便的時間": "Pick a time that suits you",
+	"無空位": "Full",
+	"用月曆找其他日期": "Find another date in the calendar",
+	"看全部時段，或指定服務人員": "See all times or choose a provider",
+	"至": "to",
+	"這週沒有空位，可以看下一週。": "No openings this week. Try the next one.",
+	"選擇日期": "Choose a date",
+	"點一個空格，日期和時間就選好了。": "Tap an open slot to set both the date and time.",
+	"點時段就能接著確認資料，送出前都可以修改。": "Tap a time to review your details. You can change anything before you submit.",
+	"，{0} 個可預約時段": ", {0} open times",
+	"，無空位": ", full",
 };
 
 export default EN;

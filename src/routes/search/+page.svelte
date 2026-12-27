@@ -3,7 +3,6 @@
 	import ClinicSearchView from "#lib/components/clinics/ClinicSearchView.svelte";
 	import SiteFooter from "#lib/components/layout/SiteFooter.svelte";
 	import SiteHeader from "#lib/components/layout/SiteHeader.svelte";
-	import PageIntro from "#lib/components/public/PageIntro.svelte";
 	import Seo from "#lib/components/Seo.svelte";
 
 	let { data } = $props();
@@ -15,14 +14,12 @@
 	<SiteHeader />
 
 	<main class="flex-1">
-		<PageIntro
-			compact
-			eyebrow={t("EXPLORE / 找到適合的服務")}
-			title={t("找院所與服務")}
-			description={t("依地區、服務或專業人員搜尋，先了解，再安心預約。")}
-		/>
+		<div class="home-container pt-8 sm:pt-12">
+			<h1 class="text-3xl leading-tight font-bold tracking-tight sm:text-5xl">{t("找院所與服務")}</h1>
+			<p class="mt-3 text-base leading-7 text-muted-foreground">{t("先選類型，再看哪天有開、怎麼預約。")}</p>
+		</div>
 
-		<div class="home-container py-3 pb-16 sm:py-6 sm:pb-24">
+		<div class="home-container py-5 pb-16 sm:py-7 sm:pb-24">
 			<ClinicSearchView />
 		</div>
 	</main>
