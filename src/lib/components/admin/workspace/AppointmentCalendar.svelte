@@ -11,7 +11,7 @@
     minutes,
     addDateDays,
   } from "#lib/admin/scheduling.ts";
-  import { statusTone } from "./status-tone.ts";
+  import { statusEvent } from "./status-tone.ts";
   let {
     appointments,
     staff,
@@ -96,7 +96,7 @@
           </h3>
           <div class="space-y-2">
             {#each group.rows as a (a.id)}<button
-                class="block w-full space-y-1 rounded-xl p-3 text-left transition-[filter] hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring {statusTone(a.status, a.queue_deferred)}"
+                class="block w-full space-y-1 rounded-xl p-3 pl-5 text-left transition-[filter] hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring {statusEvent(a.status, a.queue_deferred)}"
                 onclick={() => onSelect(a)}
               >
                 <p class="font-semibold tabular-nums">
@@ -152,7 +152,7 @@
             {@const compact = event.height < 44}
             <button
               type="button"
-              class="calendar-event absolute flex min-w-0 flex-col overflow-hidden rounded-xl px-2.5 text-left transition-[filter] hover:brightness-95 focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring {statusTone(a.status, a.queue_deferred)}"
+              class="calendar-event absolute flex min-w-0 flex-col overflow-hidden rounded-xl pr-2 pl-3.5 text-left transition-[filter] hover:brightness-95 focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring {statusEvent(a.status, a.queue_deferred)}"
               class:justify-center={compact}
               class:py-1.5={!compact}
               data-status={a.status}

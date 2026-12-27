@@ -97,7 +97,7 @@ test("首頁：回訪客戶前往登入並保留目的地；院所導入與方�
     await page.goto(origin);
     await page.getByRole("link", { name: "了解院所導入", exact: true }).click();
     await page.waitForURL(`${origin}/join`);
-    await page.getByRole("heading", { level: 1 }).filter({ hasText: "讓預約更有條理" }).waitFor();
+    await page.getByRole("heading", { level: 1 }).filter({ hasText: "今天誰會來" }).waitFor();
     await page.goto(origin);
     await page.locator("#for-clinics").getByRole("link", { name: "查看方案與費用", exact: true }).click();
     await page.waitForURL(`${origin}/pricing`);

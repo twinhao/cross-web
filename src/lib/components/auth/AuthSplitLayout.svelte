@@ -12,10 +12,10 @@
 	let { variant, children }: { variant: "consumer" | "console"; children: Snippet } = $props();
 
 	const DAY = [
-		{ hour: "10:00", slots: [{ service: "看診", tone: "bg-[#bfdcff]" }, null] },
-		{ hour: "11:00", slots: [null, { service: "已報到", tone: "bg-[#ffe27a]" }] },
-		{ hour: "13:00", slots: [{ service: "醫美", tone: "bg-[#ffc9cd]" }, null] },
-		{ hour: "14:00", slots: [null, { service: "已完成", tone: "bg-[#bdeed3]" }] },
+		{ hour: "10:00", slots: [{ service: "看診", tone: "event-sky" }, null] },
+		{ hour: "11:00", slots: [null, { service: "已報到", tone: "event-sun" }] },
+		{ hour: "13:00", slots: [{ service: "醫美", tone: "event-rose" }, null] },
+		{ hour: "14:00", slots: [null, { service: "已完成", tone: "event-mint" }] },
 	];
 	const year = new Date().getFullYear();
 </script>
@@ -65,24 +65,24 @@
 {:else}
 	<div class="grid min-h-screen lg:grid-cols-2">
 		<!-- 左：以一天的行事曆呈現後台用途（固定示意，非真實預約） -->
-		<aside class="hidden flex-col justify-between bg-[#1d4ed8] p-12 text-white lg:flex">
+		<aside class="hidden flex-col justify-between border-r border-border bg-card p-12 lg:flex">
 			<a href={l("/")} class="inline-flex w-fit items-center gap-3 text-xl font-semibold" aria-label={t("返回首頁")}>
 				<img src={BRAND_ICON} alt="" width="36" height="36" fetchpriority="high" decoding="async" />Cross
 			</a>
 			<div class="max-w-xl">
 				<h2 class="text-4xl leading-tight font-bold tracking-tight xl:text-5xl">今天的預約，<br />一眼看完。</h2>
-				<div aria-hidden="true" class="mt-10 grid grid-cols-[3.5rem_1fr_1fr] gap-x-2 border-t border-white/25 text-sm">
+				<div aria-hidden="true" class="mt-10 grid grid-cols-[3.5rem_1fr_1fr] gap-x-2 border-t border-border text-sm">
 					{#each DAY as row (row.hour)}
-						<span class="border-b border-white/25 py-3 text-white/80 tabular-nums">{row.hour}</span>
+						<span class="border-b border-border py-3 text-muted-foreground tabular-nums">{row.hour}</span>
 						{#each row.slots as slot, i (i)}
-							<span class="h-16 border-b border-white/25 py-1">
-								{#if slot}<span class="flex h-full items-center rounded-xl px-4 font-semibold text-[#12263f] {slot.tone}">{slot.service}</span>{/if}
+							<span class="h-16 border-b border-border py-1">
+								{#if slot}<span class="flex h-full items-center rounded-xl px-5 font-semibold {slot.tone}">{slot.service}</span>{/if}
 							</span>
 						{/each}
 					{/each}
 				</div>
 			</div>
-			<p class="text-xs text-white/80">&copy; {year} Cross Healthcare by Twinhao</p>
+			<p class="text-xs text-muted-foreground">&copy; {year} Cross Healthcare by Twinhao</p>
 		</aside>
 
 		<!-- 右：表單 -->

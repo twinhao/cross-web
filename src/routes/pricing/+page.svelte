@@ -1,14 +1,13 @@
 <script lang="ts">
 	import { l, t } from "#lib/i18n.ts";
-  import ArrowRight from "@lucide/svelte/icons/arrow-right";
   import ArrowUpRight from "@lucide/svelte/icons/arrow-up-right";
   import MessageCircle from "@lucide/svelte/icons/message-circle";
   import Check from "@lucide/svelte/icons/check";
+  import Minus from "@lucide/svelte/icons/minus";
   import Seo from "#lib/components/Seo.svelte";
   import SiteFooter from "#lib/components/layout/SiteFooter.svelte";
   import SiteHeader from "#lib/components/layout/SiteHeader.svelte";
   import { Button } from "#lib/components/ui/button/index.js";
-  import { Card, CardContent } from "#lib/components/ui/card/index.js";
   import { clinicLineContact } from "#lib/contact.ts";
   import { PRICING_PLANS, TRIAL_DAYS } from "#lib/constants/pricing-constants.ts";
   import { PLAN_LABELS } from "#lib/feature-access.ts";
@@ -16,13 +15,14 @@
   import * as Accordion from "#lib/components/ui/accordion/index.ts";
 
   let { data } = $props();
+  // from：從第幾個方案開始提供（0 免費、1 標準、2 專業）
   const comparison = [
-    { label: t("院所門面、服務與團隊介紹"), values: [t("提供"), t("提供"), t("提供")] },
-    { label: t("現場與電話代訂"), values: [t("提供"), t("提供"), t("提供")] },
-    { label: t("客人自行線上選時段"), values: [t("未提供"), t("提供"), t("提供")] },
-    { label: t("App 預約提醒、叫號與報到"), values: [t("未提供"), t("提供"), t("提供")] },
-    { label: t("客戶分析與未到統計"), values: [t("未提供"), t("未提供"), t("提供")] },
-    { label: t("進階叫號與公開看板"), values: [t("未提供"), t("未提供"), t("提供")] },
+    { label: t("院所門面、服務與團隊介紹"), from: 0 },
+    { label: t("現場與電話代訂"), from: 0 },
+    { label: t("客人自行線上選時段"), from: 1 },
+    { label: t("App 預約提醒、叫號與報到"), from: 1 },
+    { label: t("客戶分析與未到統計"), from: 2 },
+    { label: t("進階叫號與公開看板"), from: 2 },
   ];
   const questions = [
     { question: t("還沒準備開放線上預約，可以先使用嗎？"), answer: t("可以。免費版可先建立院所門面、介紹服務，並管理現場與電話代訂。準備好服務時長與人員班表後，再確認線上預約的開通安排。") },
@@ -38,83 +38,65 @@
 <div class="flex min-h-screen flex-col bg-background">
   <SiteHeader />
   <main class="flex-1">
-    <section class="home-container py-14 sm:py-20">
-      <p class="home-eyebrow">{t("CROSS / 院所預約方案")}</p>
-      <h1 class="mt-5 text-4xl font-semibold tracking-tight sm:text-5xl">
-        {t("先建立門面，再選適合的預約管理。")}
+    <div class="home-container py-10 sm:py-16">
+      <h1 class="max-w-4xl text-[clamp(2rem,5vw,4rem)] leading-[1.22] font-bold tracking-tight text-balance">
+        {t("先免費用 {0} 天，再決定要哪一種。", [TRIAL_DAYS])}
       </h1>
-      <p class="mt-5 max-w-2xl text-base leading-8 text-muted-foreground">
-        {t("以電話與現場為主、準備開放線上預約，或需要更進一步管理？依團隊現在的工作方式選擇。新加入的院所可先免費試用完整功能 {0} 天，到期自動轉為免費版。", [TRIAL_DAYS])}
-      </p>
-      <Button href={l("/join#product-preview")} variant="link" class="mt-4 min-h-11 px-0">{t("先看院所門面與工作台示意")} <ArrowRight aria-hidden="true" /></Button>
-      <div class="mt-10 grid gap-6 lg:grid-cols-3">
+
+      <!-- 試用期以日曆格表示；數字只是示意，意思在下方文字 -->
+      <div class="mt-8 sm:mt-10">
+        <div aria-hidden="true" class="grid grid-cols-10 gap-1 lg:grid-cols-[repeat(30,minmax(0,1fr))]">
+          {#each Array.from({ length: TRIAL_DAYS }, (_, i) => i + 1) as day (day)}
+            <span class={["flex h-10 items-center justify-center rounded-lg text-xs tabular-nums sm:h-12", day === 1 ? "bg-primary font-semibold text-primary-foreground" : "bg-event-sky"]}>{day}</span>
+          {/each}
+        </div>
+        <dl class="mt-4 grid gap-x-10 gap-y-3 text-sm leading-7 sm:grid-cols-3 sm:text-base">
+          <div><dt class="font-semibold">{t("開通當天")}</dt><dd class="text-muted-foreground">{t("不需綁定付款方式，馬上可以用完整功能。")}</dd></div>
+          <div><dt class="font-semibold">{t("試用這 {0} 天", [TRIAL_DAYS])}</dt><dd class="text-muted-foreground">{t("專業版的功能都能試，包含線上預約和叫號。")}</dd></div>
+          <div><dt class="font-semibold">{t("到期之後")}</dt><dd class="text-muted-foreground">{t("自動轉為免費版，院所資料都會保留。")}</dd></div>
+        </dl>
+      </div>
+
+      <div class="mt-12 grid gap-4 lg:grid-cols-3">
         {#each PRICING_PLANS as plan (plan.id)}
-          <Card
-            class={plan.id === "standard"
-              ? "relative gap-0 border-primary bg-accent/10 py-0 shadow-sm ring-1 ring-primary/20"
-              : "gap-0 py-0"}
-          >
-            <CardContent class="flex h-full flex-col p-6 sm:p-8">
-              <div class="flex min-h-7 items-center justify-between gap-3">
-                <h2 class="text-xl font-semibold">{t("{0}版", [PLAN_LABELS[plan.id]])}</h2>
-                {#if plan.id === "standard"}<span
-                    class="rounded-full bg-primary px-3 py-1 text-xs font-medium text-primary-foreground"
-                  >
-                    {t("線上預約首選")}
-                  </span>{/if}
-              </div>
-              <p class="mt-3 min-h-12 text-sm leading-6 text-muted-foreground">
-                {t(plan.description)}
-              </p>
-              <p class="mt-4 min-h-18 rounded-2xl bg-muted/70 p-4 text-sm leading-6 text-muted-foreground">{t(plan.audience)}</p>
-              <p class="mt-6 text-4xl font-semibold tracking-tight">
-                {#if plan.monthlyPrice === 0}{t("免費")}{:else}NT${plan.monthlyPrice.toLocaleString(
-                    "zh-TW",
-                  )}
-                  <span class="ml-2 text-sm font-normal text-muted-foreground">
-                    {t("／月")}
-                  </span>{/if}
-              </p>
-              <p class="mt-3 text-sm leading-6 font-medium">{t(plan.focus)}</p>
-              <ul class="mt-7 flex-1 space-y-4">
-                {#each plan.features as feature (feature)}
-                  <li class="flex items-start gap-2 text-sm leading-6">
-                    <Check
-                      class="mt-1 size-4 shrink-0 text-primary"
-                      aria-hidden="true"
-                    />{t(feature)}
-                  </li>
-                {/each}
-              </ul>
-              <Button
-                href={l(`/join/apply?plan=${plan.id}`)}
-                variant={plan.id === "standard" ? "default" : "outline"}
-                class="mt-8 min-h-11 w-full"
-              >
-                {t("申請院所導入")} <ArrowRight aria-hidden="true" />
-                <span class="sr-only">{t("（{0}版）", [PLAN_LABELS[plan.id]])}</span>
-              </Button>
-            </CardContent>
-          </Card>
+          {@const featured = plan.id === "standard"}
+          <article class={["flex flex-col rounded-3xl bg-card p-6 sm:p-8", featured ? "ring-2 ring-primary" : "ring-1 ring-border"]}>
+            <div class="flex min-h-8 flex-wrap items-center justify-between gap-2">
+              <h2 class="text-2xl font-bold">{t("{0}版", [PLAN_LABELS[plan.id]])}</h2>
+              {#if featured}<span class="rounded-full bg-accent px-3 py-1 text-xs font-semibold text-accent-foreground">{t("線上預約首選")}</span>{/if}
+            </div>
+            <p class="mt-5 text-4xl font-bold tracking-tight tabular-nums sm:text-5xl">
+              {#if plan.monthlyPrice === 0}{t("免費")}{:else}NT${plan.monthlyPrice.toLocaleString("zh-TW")}<span class="ml-1 text-base font-normal tracking-normal">{t("／月")}</span>{/if}
+            </p>
+            <p class="mt-4 text-sm leading-7 text-muted-foreground lg:min-h-21">{t(plan.audience)}</p>
+            <ul class="mt-5 mb-8 flex-1 space-y-3">
+              {#each plan.features as feature (feature)}
+                <li class="flex items-start gap-2 text-sm leading-6"><Check class="mt-1 size-4 shrink-0 text-primary" aria-hidden="true" />{t(feature)}</li>
+              {/each}
+            </ul>
+            <Button href={l(`/join/apply?plan=${plan.id}`)} size="lg" variant={featured ? "default" : "outline"} class="h-12 w-full">
+              {t("申請院所導入")}
+              <span class="sr-only">{t("（{0}版）", [PLAN_LABELS[plan.id]])}</span>
+            </Button>
+          </article>
         {/each}
       </div>
-      <p class="mt-5 text-sm leading-7 text-muted-foreground">
-        {t("免費版可建立公開門面，管理現場與電話代訂；民眾自行選時段的線上預約，由標準版起提供。付費方案採月費計價，開通前確認方案、功能與上線安排。")}
-      </p>
-      <section aria-labelledby="plan-comparison-title" class="mt-14">
-        <p class="home-eyebrow">{t("依工作方式選擇")}</p>
-        <h2 id="plan-comparison-title" class="home-heading mt-3">{t("差別在哪裡，一起看清楚。")}</h2>
-        <div class="mt-6 overflow-hidden rounded-2xl border bg-card">
+      <p class="mt-5 text-sm leading-7 text-muted-foreground">{t("客人自行選時段的線上預約，由標準版起提供。付費方案按月計費，開通前會先確認方案與上線安排。")}</p>
+
+      <section aria-labelledby="plan-comparison-title" class="mt-16 sm:mt-20">
+        <h2 id="plan-comparison-title" class="text-3xl leading-snug font-bold tracking-tight sm:text-4xl">{t("三個方案差在哪裡")}</h2>
+        <div class="mt-6 overflow-hidden rounded-3xl border bg-card">
           <Table.Root>
             <Table.Caption class="px-4 pb-4 text-left">{t("各項功能仍依院所開通設定提供；本表為三個方案的主要差異。")}</Table.Caption>
-            <Table.Header><Table.Row><Table.Head class="w-[43%] whitespace-normal">{t("需要處理的工作")}</Table.Head>{#each PRICING_PLANS as plan (plan.id)}<Table.Head class="text-center">{t("{0}版", [PLAN_LABELS[plan.id]])}</Table.Head>{/each}</Table.Row></Table.Header>
-            <Table.Body>{#each comparison as row (row.label)}<Table.Row><Table.Head scope="row" class="h-auto py-4 whitespace-normal text-foreground">{t(row.label)}</Table.Head>{#each row.values as value, i (i)}<Table.Cell class="text-center text-xs sm:text-sm">{value}</Table.Cell>{/each}</Table.Row>{/each}</Table.Body>
+            <Table.Header><Table.Row><Table.Head class="w-[43%] px-4 whitespace-normal sm:px-6">{t("需要處理的工作")}</Table.Head>{#each PRICING_PLANS as plan (plan.id)}<Table.Head class="h-14 text-center font-semibold text-foreground">{t("{0}版", [PLAN_LABELS[plan.id]])}</Table.Head>{/each}</Table.Row></Table.Header>
+            <Table.Body>{#each comparison as row (row.label)}<Table.Row><Table.Head scope="row" class="h-auto px-4 py-4 whitespace-normal text-foreground sm:px-6">{row.label}</Table.Head>{#each PRICING_PLANS as plan, i (plan.id)}<Table.Cell class="text-center">{#if i >= row.from}<span class="inline-flex size-8 items-center justify-center text-primary"><Check class="size-5" aria-hidden="true" /><span class="sr-only">{t("提供")}</span></span>{:else}<Minus class="mx-auto size-4 text-muted-foreground" aria-hidden="true" /><span class="sr-only">{t("未提供")}</span>{/if}</Table.Cell>{/each}</Table.Row>{/each}</Table.Body>
           </Table.Root>
         </div>
       </section>
-      <section aria-labelledby="pricing-questions-title" class="mt-14 max-w-3xl">
-        <h2 id="pricing-questions-title" class="home-heading">{t("導入前，你可能想知道。")}</h2>
-        <Accordion.Root type="single" class="mt-5">{#each questions as item (item.question)}<Accordion.Item value={t(item.question)}><Accordion.Trigger class="min-h-14 text-left leading-7">{t(item.question)}</Accordion.Trigger><Accordion.Content class="text-sm leading-7 text-muted-foreground">{t(item.answer)}</Accordion.Content></Accordion.Item>{/each}</Accordion.Root>
+
+      <section aria-labelledby="pricing-questions-title" class="mt-16 grid gap-x-16 gap-y-5 sm:mt-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+        <h2 id="pricing-questions-title" class="text-3xl leading-snug font-bold tracking-tight break-keep sm:text-4xl sm:leading-snug">{t("導入前，你可能想知道。")}</h2>
+        <Accordion.Root type="single">{#each questions as item (item.question)}<Accordion.Item value={t(item.question)}><Accordion.Trigger class="min-h-14 text-left leading-7">{t(item.question)}</Accordion.Trigger><Accordion.Content class="text-sm leading-7 text-muted-foreground">{t(item.answer)}</Accordion.Content></Accordion.Item>{/each}</Accordion.Root>
       </section>
       <div class="mt-10 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border pt-5 text-sm">
         <p class="text-muted-foreground">{t("不確定哪個方案適合院所？")}</p>
@@ -130,7 +112,7 @@
         </a>
         {t("。")}
       </p>
-    </section>
+    </div>
   </main>
   <SiteFooter />
 </div>

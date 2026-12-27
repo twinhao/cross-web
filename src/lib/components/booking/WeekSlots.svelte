@@ -149,7 +149,8 @@
 
 <style>
 	.slot {
-		background: var(--event-sky);
+		/* 跟著院所品牌色的淡底，與選取後的實色同一家族 */
+		background: color-mix(in srgb, var(--slot) var(--slot-mix), var(--card));
 		transition: filter 0.15s;
 	}
 	.slot:hover {

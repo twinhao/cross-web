@@ -92,7 +92,7 @@
 		className,
 	)}
 >
-	<CardHeader class={cn("p-5", clinic.facility_type ? FACILITY_EVENT_COLORS[clinic.facility_type] : "bg-muted")}>
+	<CardHeader class="p-5 pb-0">
 		<ClinicLogo logo={clinic.logo} name={clinic.clinic_name} class="mb-3" />
 		<div class="flex items-start justify-between gap-3">
 			<div class="min-w-0 flex-1 space-y-2">
@@ -105,7 +105,7 @@
 						>
 					{/if}
 					{#if clinic.facility_type && TypeIcon}
-						<Badge class="gap-1 border-0 bg-card text-foreground"
+						<Badge class={cn("gap-1 border-0 text-foreground", FACILITY_EVENT_COLORS[clinic.facility_type])}
 							><TypeIcon />{t(FACILITY_TYPE_LABELS[clinic.facility_type])}</Badge
 						>
 					{/if}

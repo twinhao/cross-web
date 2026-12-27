@@ -56,7 +56,7 @@
 									!isSelected && !isDisabled && "border-transparent font-semibold text-foreground",
 									isDisabled && "cursor-not-allowed bg-muted/30 text-muted-foreground/50 line-through",
 								)}
-								style={isSelected ? `background-color:${primaryColor};color:${inkOn(primaryColor)}` : isDisabled ? undefined : "background-color:var(--event-sky)"}
+								style={isSelected ? `background-color:${primaryColor};color:${inkOn(primaryColor)}` : isDisabled ? undefined : `background-color:color-mix(in srgb, ${primaryColor} var(--slot-mix), var(--card))`}
 							>
 								{slot.time}
 							</Button>

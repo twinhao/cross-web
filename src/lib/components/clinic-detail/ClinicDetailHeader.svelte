@@ -40,7 +40,7 @@
 			</div>
 		</div>
 		<div class="grid gap-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,0.85fr)] lg:gap-6">
-		<div class={cn("flex flex-col rounded-3xl p-6 sm:p-9", FACILITY_EVENT_COLORS[clinic.facility_type ?? "healthcare"])}>
+		<div class="flex flex-col rounded-3xl border bg-card p-6 sm:p-9">
 		<div class="flex flex-col gap-5 sm:flex-row sm:gap-7">
 			{#if clinic.logo}
 				<img
@@ -56,13 +56,13 @@
 			{:else}
 				<span
 					aria-hidden="true"
-					class="flex size-20 shrink-0 items-center justify-center rounded-3xl bg-card text-3xl font-medium text-primary sm:size-24 sm:text-4xl"
+					class="flex size-20 shrink-0 items-center justify-center rounded-3xl bg-accent text-3xl font-medium text-primary sm:size-24 sm:text-4xl"
 					>{clinic.clinic_name.slice(0, 1)}</span
 				>
 			{/if}
 			<div class="min-w-0 flex-1">
 				<div class="mb-3 flex flex-wrap gap-2">
-					{#if clinic.facility_type}<Badge variant="secondary" class="bg-card">{t(FACILITY_TYPE_LABELS[clinic.facility_type])}</Badge>{/if}
+					{#if clinic.facility_type}<Badge variant="secondary" class={FACILITY_EVENT_COLORS[clinic.facility_type]}>{t(FACILITY_TYPE_LABELS[clinic.facility_type])}</Badge>{/if}
 					{#if clinic.payment_type}<Badge variant="outline" class="border-foreground/30">{t(PAYMENT_TYPES[clinic.payment_type])}</Badge>{/if}
 					{#if !clinic.facility_type || clinic.facility_type === "healthcare"}<Badge variant="outline" class="border-foreground/30"
 							>{t(HOSPITAL_LEVELS[clinic.hospital_level])}</Badge

@@ -12,7 +12,7 @@
   const priceBadge = $derived(getServicePriceBadge(service.price, paymentType, service.show_price));
 </script>
 <Button type="button" variant="outline" aria-pressed={isSelected} onclick={() => onSelect(service)} class="h-auto min-h-24 w-full items-start justify-start gap-4 rounded-2xl bg-card p-4 text-left sm:gap-5 sm:p-5 whitespace-normal shadow-none transition-colors hover:bg-muted/40" style={isSelected ? `border-color:${primaryColor};background-color:color-mix(in srgb, ${primaryColor} 14%, var(--card))` : undefined}>
-  <span class="flex w-16 shrink-0 flex-col items-center rounded-xl bg-event-sky py-2.5 text-xs font-normal"><strong class="text-2xl leading-7 font-bold tabular-nums">{service.duration_minutes}</strong>{t("分鐘")}</span>
+  <span class="flex w-16 shrink-0 flex-col items-center rounded-xl py-2.5 text-xs font-normal" style:background-color={`color-mix(in srgb, ${primaryColor} var(--slot-mix), var(--card))`}><strong class="text-2xl leading-7 font-bold tabular-nums">{service.duration_minutes}</strong>{t("分鐘")}</span>
   <div class="min-w-0 flex-1">
     <h3 class="text-lg font-semibold leading-6 break-words">{service.name}</h3>
     {#if service.description}<p class="mt-1.5 text-sm leading-6 font-normal text-muted-foreground">{t(service.description)}</p>{/if}

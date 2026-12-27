@@ -323,14 +323,14 @@
             {#each visibleShifts
               .filter((s) => s.date === day)
               .slice(0, 2) as s (s.id)}<p
-                class="truncate rounded-lg bg-event-sky px-2 py-1 text-xs"
+                class="truncate rounded-lg event-sky py-1 pr-1 pl-3.5 text-xs"
               >
                 {s.staff_name}
                 {s.start_time.slice(0, 5)}
               </p>{/each}{#each visibleLeaves
               .filter((l) => l.date === day)
               .slice(0, 1) as l (l.id)}<p
-                class="truncate rounded-lg bg-event-rose px-2 py-1 text-xs"
+                class="truncate rounded-lg event-rose py-1 pr-1 pl-3.5 text-xs"
               >
                 休 {staff.find((s) => s.id === l.staff_id)?.name}
               </p>{/each}{#if visibleShifts.filter((s) => s.date === day).length > 2}<p

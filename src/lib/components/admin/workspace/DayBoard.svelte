@@ -4,7 +4,7 @@
   import { appointmentEnd, minutes } from "#lib/admin/scheduling.ts";
   import { APPOINTMENT_STATUS_LABELS } from "#lib/constants/appointment.ts";
   import type { ApiAppointment } from "#lib/types/clinic.ts";
-  import { statusTone } from "./status-tone.ts";
+  import { statusEvent } from "./status-tone.ts";
 
   /** 今日工作台的橫向時間軸：一列一位人員，色塊即預約狀態。寬螢幕才顯示，手機使用下方清單。 */
   let { appointments, staff, fallbackDuration, onSelect }: {
@@ -62,7 +62,7 @@
             {@const a = event.appointment}
             <button
               type="button"
-              class="absolute flex min-w-0 flex-col justify-center overflow-hidden rounded-lg px-1.5 text-left text-xs leading-[1.125rem] transition-[filter] hover:brightness-95 focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring {statusTone(a.status, a.queue_deferred)}"
+              class="absolute flex min-w-0 flex-col justify-center overflow-hidden rounded-lg pr-0.5 pl-2.5 text-left text-xs leading-[1.125rem] transition-[filter] hover:brightness-95 focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring {statusEvent(a.status, a.queue_deferred)}"
               aria-label={`時間軸 ${a.appointment_time.slice(0, 5)}–${appointmentEnd(a, fallbackDuration)} ${a.patient_name}，${a.service_name ?? "一般預約"}，${APPOINTMENT_STATUS_LABELS[a.status]}`}
               title={`${a.appointment_time.slice(0, 5)}–${appointmentEnd(a, fallbackDuration)} ${a.patient_name}，${a.service_name ?? "一般預約"}`}
               style:left={`calc(${left(event.start)}% + 2px)`}

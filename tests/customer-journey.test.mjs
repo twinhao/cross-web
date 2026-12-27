@@ -162,10 +162,10 @@ test("手機及桌面兩端入口、登入轉向與院所示意可操作，亮�
           .waitFor();
         await page.goto(preview.origin + "/join#product-preview");
         await page
-          .getByRole("tab", { name: "團隊使用的工作台", exact: true })
+          .getByRole("button", { name: /客戶 D，.*已預約/ })
           .click();
         await page
-          .getByText("今日工作台 · 示意資料", { exact: true })
+          .getByRole("button", { name: /客戶 D，.*已報到/ })
           .waitFor();
         await fits(page);
         if (width !== 551)
@@ -416,14 +416,14 @@ test("慢速載入互動程式時先停用操作，就緒後首次操作可完�
     await page.route("**/_app/immutable/**/*.js", async (route) => { await gate; await route.continue(); });
     try {
       await page.goto(preview.origin + path, { waitUntil: "commit" });
-      const control = path === "/" ? page.getByRole("button", { name: /^(院所專區|更多選單)$/, exact: true }) : path === "/search" ? page.getByRole("textbox", { name: "搜尋院所、療程、專業人員或地址" }) : path === "/join" ? page.getByRole("tab", { name: "團隊使用的工作台", exact: true }) : page.getByRole("button", { name: "下一步", exact: true });
+      const control = path === "/" ? page.getByRole("button", { name: /^(院所專區|更多選單)$/, exact: true }) : path === "/search" ? page.getByRole("textbox", { name: "搜尋院所、療程、專業人員或地址" }) : path === "/join" ? page.getByRole("button", { name: /客戶 D，/ }) : page.getByRole("button", { name: "下一步", exact: true });
       await control.waitFor({ state: "visible" });
       assert.equal(await control.isDisabled(), true, path);
       release();
       if (path === "/search") { await control.fill("elysion"); await page.waitForURL((url) => url.searchParams.get("q") === "elysion"); }
       else { await control.click();
         if (path === "/") await page.getByRole("navigation", { name: "院所專區導覽" }).waitFor();
-        if (path === "/join") await page.getByText("今日工作台 · 示意資料", { exact: true }).waitFor();
+        if (path === "/join") await page.getByRole("button", { name: /客戶 D，.*已報到/ }).waitFor();
         if (path === "/join/apply") await page.getByRole("heading", { name: "基本資料", exact: true }).waitFor();
       }
       assert.deepEqual(errors, []);

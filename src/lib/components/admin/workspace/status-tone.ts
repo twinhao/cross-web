@@ -10,9 +10,21 @@ const TONES: Record<AppointmentStatus, string> = {
   cancelled: "bg-muted text-foreground/75",
 };
 
+/** 行事曆上的時段：同一組狀態色，再加左側色條（標籤與數字不加）。 */
+const EVENTS: Partial<Record<AppointmentStatus, string>> = {
+  confirmed: "event-sky text-foreground",
+  checked_in: "event-sun text-foreground",
+  completed: "event-mint text-foreground",
+  no_show: "event-rose text-foreground",
+};
+
 /** 過號暫停仍是已報到，以虛線框區分，不另用一種顏色。 */
 export function statusTone(status: AppointmentStatus, deferred = false): string {
   return status === "checked_in" && deferred
     ? "border border-dashed border-foreground/50 bg-card text-foreground"
     : TONES[status];
+}
+
+export function statusEvent(status: AppointmentStatus, deferred = false): string {
+  return (!(status === "checked_in" && deferred) && EVENTS[status]) || statusTone(status, deferred);
 }

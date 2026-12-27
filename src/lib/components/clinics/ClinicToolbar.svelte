@@ -171,13 +171,12 @@
 						paymentType: tab.value === "healthcare" ? filters.paymentType : "all",
 					})}
 				class={cn(
-					"inline-flex min-h-14 shrink-0 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-2xl px-3 text-base font-semibold transition-[filter] hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:min-h-16 sm:justify-start sm:px-5",
+					"inline-flex min-h-14 shrink-0 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-2xl px-3 text-base font-semibold transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:min-h-16 sm:justify-start sm:px-5",
 					filters.facilityType === tab.value
-						? "ring-2 ring-foreground"
-						: "",
-					tab.value === "all" ? "bg-[#1d4ed8] text-white" : FACILITY_EVENT_COLORS[tab.value],
+						? "bg-accent text-accent-foreground ring-2 ring-primary"
+						: "bg-card ring-1 ring-border",
 				)}
-				><tab.icon class="hidden size-4 shrink-0 sm:block" />{tab.value === "all"
+				><span class={cn("hidden size-8 shrink-0 items-center justify-center rounded-lg text-foreground sm:flex", tab.value === "all" ? "bg-muted" : FACILITY_EVENT_COLORS[tab.value])}><tab.icon class="size-4" /></span>{tab.value === "all"
 					? t("全部")
 					: facilityTypeLabel(taxonomy.current, tab.value)}</button
 			>

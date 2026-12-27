@@ -59,13 +59,13 @@
         {#each clinics.slice(0, 3) as clinic, i (i)}<li>
             <a
               href={l(`/clinic/${clinic.id}`)}
-              class="group flex h-full flex-col overflow-hidden rounded-3xl transition-[filter] hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring {clinic.facility_type ? FACILITY_EVENT_COLORS[clinic.facility_type] : "bg-muted"}"
+              class="group flex h-full flex-col overflow-hidden rounded-3xl bg-card ring-1 ring-border transition-shadow hover:ring-foreground/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
               {#if clinic.images?.[0]}<img src={clinic.images[0]} alt={t("{0}院所環境", [clinic.clinic_name])} loading="lazy" class="aspect-[16/9] w-full object-cover" />{/if}
               <div class="flex flex-1 flex-col gap-3 p-6">
               <div class="flex items-center justify-between gap-3">
               <ClinicLogo logo={clinic.logo} name={clinic.clinic_name} />
-              {#if clinic.facility_type}<span class="rounded-full bg-card px-3 py-1 text-xs">{t(FACILITY_TYPE_LABELS[clinic.facility_type])}</span>{/if}
+              {#if clinic.facility_type}<span class="rounded-full px-3 py-1 text-xs {FACILITY_EVENT_COLORS[clinic.facility_type]}">{t(FACILITY_TYPE_LABELS[clinic.facility_type])}</span>{/if}
               </div>
               <h3 class="text-xl font-semibold">{clinic.clinic_name}</h3>
               <p class="text-sm">

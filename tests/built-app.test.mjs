@@ -259,7 +259,7 @@ for (const [path, cache, title, checks] of [
   ["/member/favorites", STATIC_PAGE_CACHE, SITE_TITLE, [memberNav("/member/favorites"), MEMBER_LOADING]],
   ["/member/patients", STATIC_PAGE_CACHE, SITE_TITLE, [memberNav("/member/patients"), MEMBER_LOADING]],
   ["/member/appointments/x", DYNAMIC_PAGE_CACHE, SITE_TITLE, [MEMBER_LOADING]],
-  ["/join", STATIC_PAGE_CACHE, "院所導入 | Cross", [/讓預約更有條理，/, /申請院所導入/]],
+  ["/join", STATIC_PAGE_CACHE, "院所導入 | Cross", [/今天誰會來，/, /免費開通院所後台/]],
   ["/join/apply", STATIC_PAGE_CACHE, "申請加入 Cross | Cross", [/成為 Cross 合作夥伴/, /第 1 \/ 3 步 · 你經營的是哪一種？/]],
 ]) {
   test(`${path}：伺服器 HTML 保留對應外框與快取標頭`, async () => {

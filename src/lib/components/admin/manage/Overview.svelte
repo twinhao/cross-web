@@ -107,14 +107,14 @@
           CircleCheck,
           CreditCard,
           CalendarClock,
-        ][i]}<Card.Root class={"gap-0 border-0! py-0 " + ["bg-event-sky", "bg-event-mint", "bg-event-sun", "bg-event-rose"][i]}>
+        ][i]}<Card.Root class="gap-0 py-0">
           <Card.Content class="p-4 sm:p-5">
             <div class="mb-4 flex items-center justify-between gap-2">
               <h2 class="text-sm font-medium">
                 {stat.label}
               </h2>
               <span
-                class="grid size-9 place-items-center"
+                class="grid size-9 place-items-center rounded-xl bg-accent text-accent-foreground"
               >
                 <Icon class="size-[18px]" strokeWidth={1.7} />
               </span>

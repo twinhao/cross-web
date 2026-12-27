@@ -11,6 +11,7 @@
 	import { page } from "$app/state";
 	import { goto } from "$app/navigation";
 	import { PRICING_PLANS, TRIAL_DAYS } from "#lib/constants/pricing-constants.ts";
+	import { FACILITY_EVENT_COLORS } from "#lib/constants/clinic-constants.ts";
 	import { PLAN_LABELS } from "#lib/feature-access.ts";
 	import { onMount, untrack } from "svelte";
 	import { categoriesFor } from "#lib/api/service-categories.ts";
@@ -22,7 +23,6 @@
 	import { PAYMENT_TYPE_OPTIONS, TAIWAN_CITIES } from "#lib/constants/clinic-constants.ts";
 	import {
 		JOIN_CATEGORIES,
-		JOIN_CATEGORY_ACCENT,
 		SERVICE_PLACEHOLDERS,
 		TEAM_SIZE_OPTIONS,
 		type JoinCategoryOption,
@@ -257,7 +257,6 @@
 
 {#snippet categoryCard(option: JoinCategoryOption, selected: boolean, onSelect: () => void)}
 	{@const Icon = CATEGORY_ICONS[option.icon]}
-	{@const accent = JOIN_CATEGORY_ACCENT[option.value]}
 	<button
 		type="button"
 		onclick={onSelect}
@@ -266,15 +265,17 @@
 			"group relative flex flex-col items-start gap-2.5 rounded-2xl p-4 text-left transition-all duration-200",
 			// 焦點用 outline 而非本專案慣用的 focus-visible:ring-3：ring 是 box-shadow，
 			// 已經被卡片自己的邊框佔用，再疊上去會蓋掉選中態的 ring-2。往外 offset 才分得出來。
-			"ring-1 focus-visible:outline-2 focus-visible:outline-offset-2",
-			selected ? cn("shadow-sm ring-2", accent.card) : "bg-card ring-foreground/50 hover:bg-muted/50",
+			"hover:bg-muted/60 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring",
+			// 顏色與搜尋頁的服務類型相同；選中以外框與勾號表示
+			"bg-card",
+			selected ? "ring-2 ring-primary" : "ring-1 ring-border",
 		)}
 	>
 		<!-- 勾號：選中不能只靠顏色傳達（WCAG 1.4.1），色盲使用者靠這個看 -->
 		<span
 			class={cn(
 				"absolute right-3 top-3 flex size-5 items-center justify-center rounded-full transition-all duration-200",
-				accent.solid,
+				"bg-primary text-primary-foreground",
 				selected ? "scale-100 opacity-100" : "scale-50 opacity-0",
 			)}
 		>
@@ -284,13 +285,14 @@
 		<span
 			class={cn(
 				"inline-flex size-10 items-center justify-center rounded-xl transition-colors duration-200",
-				selected ? accent.solid : "bg-foreground/[0.07] text-muted-foreground group-hover:text-foreground",
+				FACILITY_EVENT_COLORS[option.facilityType],
+				"text-foreground",
 			)}
 		>
 			<Icon class="size-5" />
 		</span>
-		<span class="text-sm font-semibold text-foreground">{t(option.label)}</span>
-		<span class="text-xs leading-snug text-muted-foreground">{t(option.description)}</span>
+		<span class="text-lg font-semibold text-foreground">{t(option.label)}</span>
+		<span class="text-xs leading-5 text-muted-foreground">{t(option.description)}</span>
 	</button>
 {/snippet}
 
@@ -316,10 +318,10 @@
 	{#if opened}
 		<!-- 帳號已開通：說明試用期限；信箱本來就有 Cross 帳號時另外講清楚密碼沿用哪一組 -->
 		<div
-			class="flex flex-col items-center gap-4 overflow-hidden rounded-[2rem] bg-card p-10 text-center shadow-xl ring-1 ring-foreground/5"
+			class="flex flex-col items-center gap-4 overflow-hidden rounded-3xl border bg-card p-10 text-center"
 			style="animation: fadeInUp 0.5s ease-out both"
 		>
-			<span class="flex size-16 items-center justify-center rounded-full bg-primary/10 text-primary">
+			<span class="flex size-16 items-center justify-center rounded-full bg-event-mint text-foreground">
 				<CheckCircle2 class="size-9" />
 			</span>
 			<h2
@@ -330,19 +332,19 @@
 				{t("後台已開通")}
 			</h2>
 			{#if existingAccount}
-				<p class="max-w-md text-sm leading-relaxed text-muted-foreground">
+				<p class="max-w-md text-sm leading-relaxed text-foreground">
 					{t("這個信箱本來就有 Cross 帳號，登入密碼")}<strong class="font-medium text-foreground">{t("沿用原本那組")}</strong
 					>{t("——剛剛填的新密碼沒有被使用。")}
 				</p>
 			{/if}
-			<p class="max-w-md text-sm leading-relaxed text-muted-foreground">
+			<p class="max-w-md text-sm leading-relaxed text-foreground">
 				{t("已為你開啟")} <strong class="font-medium text-foreground">{t("{0} 天完整功能試用", [TRIAL_DAYS])}</strong>{t("，可使用到 {0}；到期後自動轉為免費版，院所資料都會保留。", [trialEnds])}
 			</p>
-			<p class="max-w-md text-sm leading-relaxed text-muted-foreground">
+			<p class="max-w-md text-sm leading-relaxed text-foreground">
 				{t("現在就能進後台整理院所資料，準備好後可自行公開上架。")}
 			</p>
 			{#if existingAccount}
-				<p class="max-w-md text-xs leading-relaxed text-muted-foreground">
+				<p class="max-w-md text-xs leading-relaxed text-foreground">
 					{t("不記得原本的密碼？下次登入前請來信")} <strong class="font-medium text-foreground">office@twinhao.com</strong>
 					{t("協助重設。")}
 				</p>
@@ -355,7 +357,7 @@
 	{:else}
 		<form
 			onsubmit={handleVerify}
-			class="overflow-hidden rounded-[2rem] bg-card shadow-xl ring-1 ring-foreground/5"
+			class="overflow-hidden rounded-3xl border bg-card"
 			style="animation: fadeInUp 0.5s ease-out both"
 		>
 			<div class="space-y-6 p-6 sm:p-8">
@@ -479,7 +481,7 @@
 {:else}
 	<form
 		onsubmit={handleSubmit}
-		class="overflow-hidden rounded-[2rem] bg-card shadow-xl ring-1 ring-foreground/5"
+		class="overflow-hidden rounded-3xl border bg-card"
 		style="animation: fadeInUp 0.5s ease-out both"
 	>
 		<!-- 蜜罐欄位：對使用者隱藏。刻意放在 space-y-7 容器「之外」——Tailwind 4 的
@@ -496,9 +498,8 @@
 				<ol aria-label={t("申請進度")} class="flex gap-2">
 					{#each JOIN_STEPS as s, i (s.title)}
 						<li aria-current={i === step ? "step" : undefined} class={cn("min-w-0 flex-1", i === step && "max-sm:flex-[2.5]")}>
-							<span aria-hidden="true" class={cn("block h-1 rounded-full transition-colors", i <= step ? "bg-primary" : "bg-foreground/20")}></span>
-							<span class={cn("mt-2 flex items-center gap-1.5 text-xs", i === step ? "font-semibold text-foreground" : "text-muted-foreground")}>
-								<span aria-hidden="true" class={cn("inline-flex size-5 shrink-0 items-center justify-center rounded-full text-[11px] tabular-nums", i < step ? "bg-primary text-primary-foreground" : i === step ? "border border-primary text-primary" : "border border-foreground/20")}>{#if i < step}<Check class="size-3" />{:else}{i + 1}{/if}</span>
+							<span class={cn("flex h-12 items-center gap-2 rounded-xl px-3 text-sm max-sm:justify-center", i === step ? "bg-primary font-semibold text-primary-foreground" : i < step ? "bg-accent text-accent-foreground" : "bg-foreground/[0.07] text-muted-foreground")}>
+								<span aria-hidden="true" class="shrink-0 tabular-nums">{#if i < step}<Check class="size-4" />{:else}{i + 1}{/if}</span>
 								<!-- 手機只顯示目前步驟名稱，其餘只留編號，避免英文被截斷 --><span class={cn("truncate", i !== step && "max-sm:sr-only")}>{t(s.title)}</span>
 							</span>
 						</li>
@@ -507,7 +508,7 @@
 				<h2
 					bind:this={headingEl}
 					tabindex="-1"
-					class="mt-4 text-xl font-bold tracking-tight text-foreground outline-none"
+					class="mt-6 text-2xl font-bold tracking-tight text-foreground outline-none"
 				>
 					{t(JOIN_STEPS[step].title)}
 				</h2>

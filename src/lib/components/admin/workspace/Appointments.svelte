@@ -223,8 +223,8 @@
   }
   const dayLabel = (date: string) =>
     new Date(date + "T12:00:00+08:00").toLocaleDateString("zh-TW", { timeZone: "Asia/Taipei", month: "long", day: "numeric", weekday: "long" });
-  // 今日數字與下方色塊同色，兼作顏色圖例
-  const STAT_TONES = ["border bg-card text-foreground", statusTone("confirmed"), statusTone("checked_in"), statusTone("in_progress")];
+  // 今日數字的小色點與下方時段同色，兼作顏色圖例
+  const STAT_DOTS = ["", "bg-(--event-sky-bar)", "bg-(--event-sun-bar)", "bg-primary ring-3 ring-primary/20"];
   function select(a: ApiAppointment) {
     void params({ appointment: a.id });
   }
@@ -262,8 +262,8 @@
   {#if workbench}<div class="grid grid-cols-4 gap-2" aria-label="今日預約狀態">
     {#each stats as stat, i (stat.label)}
       {@const value = ["all", "confirmed", "checked_in", "in_progress"][i]}
-      <button type="button" class="rounded-2xl px-3 py-3 text-left transition-[filter] hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-pressed:ring-2 aria-pressed:ring-foreground aria-pressed:ring-offset-2 aria-pressed:ring-offset-background sm:px-5 {STAT_TONES[i]}" aria-pressed={status === value} onclick={() => params({status: value === "all" ? null : value})}>
-        <span class="block text-xs font-medium sm:text-sm">{stat.label}</span>
+      <button type="button" class="rounded-2xl border bg-card px-3 py-3 text-left transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-pressed:ring-2 aria-pressed:ring-primary sm:px-5" aria-pressed={status === value} onclick={() => params({status: value === "all" ? null : value})}>
+        <span class="flex items-center gap-2 text-xs font-medium whitespace-nowrap sm:text-sm">{#if STAT_DOTS[i]}<span aria-hidden="true" class="size-2 shrink-0 rounded-full max-sm:hidden {STAT_DOTS[i]}"></span>{/if}{stat.label}</span>
         <span class="mt-1 block text-3xl leading-tight font-bold tabular-nums sm:text-4xl">{updated ? stat.value : "—"}</span>
       </button>
     {/each}

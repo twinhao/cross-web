@@ -85,10 +85,16 @@
 
 :root {
   --radius: 0.625rem;
-  --event-mint: #bdeed3;
-  --event-rose: #ffc9cd;
-  --event-sun: #ffe27a;
-  --event-sky: #bfdcff;
+  /* 可約時段底色混入院所品牌色的比例 */
+  --slot-mix: 12%;
+  --event-mint: #e4f5ec;
+  --event-mint-bar: #1f9d66;
+  --event-rose: #fdeaed;
+  --event-rose-bar: #dc4f68;
+  --event-sun: #fdf1d3;
+  --event-sun-bar: #d08a00;
+  --event-sky: #e6effd;
+  --event-sky-bar: #2f6fe4;
   /* Cross 品牌語意色。 */
   --background: #f8fafc;           /* n-main */
   --foreground: #0f172a;           /* n-heading */
@@ -129,10 +135,15 @@
    會讓 text-primary 的強調字、搜尋按鈕、作用中 tab 全部變成白底白字）。
    亮藍當底時前景要用深色，故 --primary-foreground 同步改深。 */
 .dark {
-  --event-mint: #17503a;
-  --event-rose: #6e2c3b;
-  --event-sun: #5a4710;
-  --event-sky: #1f4775;
+  --slot-mix: 36%;
+  --event-mint: #1b3a38;
+  --event-mint-bar: #3fc48a;
+  --event-rose: #41293a;
+  --event-rose-bar: #f0788d;
+  --event-sun: #3d3528;
+  --event-sun-bar: #e8b23c;
+  --event-sky: #1f3a5f;
+  --event-sky-bar: #6aa7fb;
   --background: #0f172a;           /* slate-900，對應亮色 n-main */
   --foreground: #f1f5f9;           /* slate-100 */
   --card: #1e293b;                 /* slate-800，比背景亮一階（與亮色同邏輯） */
@@ -164,6 +175,20 @@
   --sidebar-accent-foreground: #bfdbfe;
   --sidebar-border: #334155;
   --sidebar-ring: #60a5fa;
+}
+
+/* 行事曆事件：淡底加左側細色條，顏色只用在真正的時段上 */
+@utility event-mint {
+  background: linear-gradient(var(--event-mint-bar), var(--event-mint-bar)) no-repeat 5px 50% / 3px calc(100% - 12px), var(--event-mint);
+}
+@utility event-rose {
+  background: linear-gradient(var(--event-rose-bar), var(--event-rose-bar)) no-repeat 5px 50% / 3px calc(100% - 12px), var(--event-rose);
+}
+@utility event-sun {
+  background: linear-gradient(var(--event-sun-bar), var(--event-sun-bar)) no-repeat 5px 50% / 3px calc(100% - 12px), var(--event-sun);
+}
+@utility event-sky {
+  background: linear-gradient(var(--event-sky-bar), var(--event-sky-bar)) no-repeat 5px 50% / 3px calc(100% - 12px), var(--event-sky);
 }
 
 @layer base {
