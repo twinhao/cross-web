@@ -7,16 +7,16 @@
 	let { data } = $props();
 
 	// 內容需與 App Store 隱私權營養標示、實際蒐集與刪除行為一致（docs/appstore/ios）
-	const h2 = "mb-2 text-lg font-semibold text-foreground";
+	const h2 = "mb-2 text-xl font-bold text-foreground";
 	const list = "mt-2 list-inside list-disc space-y-1";
 </script>
 
 <Seo {...data.seo} />
 
 <PublicFrame>
-	<PageIntro eyebrow={t("CROSS / 使用說明與政策")} title={t("隱私權政策")} />
-	<div class="home-container py-10 sm:py-14">
-		<div class="mx-auto max-w-3xl">
+	<PageIntro title={t("隱私權政策")} />
+	<div class="mx-auto w-full max-w-3xl px-4 pt-6 pb-14 sm:px-6 sm:pt-8 sm:pb-20">
+		<div>
 			<div
 				class="policy-body space-y-7 rounded-3xl border border-border bg-card p-6 text-base leading-8 text-muted-foreground sm:p-9"
 			>
@@ -114,7 +114,7 @@
 				</section>
 			</div>
 
-			<p class="mt-6 text-center text-xs text-muted-foreground">{t("最後更新日期：2026 年 11 月 17 日")}</p>
+			<p class="mt-5 text-xs text-muted-foreground">{t("最後更新日期：2026 年 11 月 17 日")}</p>
 		</div>
 	</div>
 </PublicFrame>

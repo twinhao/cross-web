@@ -22,9 +22,9 @@
 <div class="public-page flex min-h-screen flex-col bg-background">
 	<SiteHeader />
 
-	<PageIntro eyebrow={t("CROSS / 訂閱與退款")} title={t("退款政策")} />
-	<main class="mx-auto w-full max-w-3xl flex-1 px-4 py-10 sm:py-16">
-		<p class="mt-3 text-base leading-relaxed text-muted-foreground">
+	<PageIntro title={t("退款政策")} />
+	<main class="mx-auto w-full max-w-3xl flex-1 px-4 pt-4 pb-14 sm:px-6 sm:pb-20">
+		<p class="text-base leading-7 text-muted-foreground">
 			{t("本政策適用於由 Cross 收取的院所月繳及年繳訂閱費用。 依法或依雙方個別書面約定享有更有利的退款權利者，優先適用該規定或約定。")}
 		</p>
 		<p class="mt-3 text-xs text-muted-foreground">
@@ -34,22 +34,22 @@
 		<nav aria-label={t("退款政策章節")} class="mt-6 flex flex-wrap gap-2 text-sm">
 			{#each SECTIONS as item (item.id)}<a
 					href={`#${item.id}`}
-					class="rounded-full border border-border bg-card px-4 py-2.5 text-primary hover:bg-accent"
+					class="rounded-full border border-border bg-card inline-flex min-h-11 items-center px-4 text-primary hover:bg-accent"
 					>{t(item.label)}</a
 				>{/each}
 		</nav>
 
-		<Card class="mt-8">
+		<Card class="mt-6 shadow-none ring-0">
 			<CardContent class="policy-body space-y-8 text-base leading-8 text-muted-foreground">
 				<section aria-labelledby="free-trial">
-					<h2 id="free-trial" class="mb-2 text-lg font-semibold text-foreground">{t("1. 免費試用")}</h2>
+					<h2 id="free-trial" class="mb-2 text-xl font-bold text-foreground">{t("1. 免費試用")}</h2>
 					<p>
 						{t("免費方案及免費試用期間未收取訂閱費用，因此不涉及退款。 付費前，請確認方案內容、計費週期及金額。")}
 					</p>
 				</section>
 
 				<section aria-labelledby="subscription-cancellation">
-					<h2 id="subscription-cancellation" class="mb-2 text-lg font-semibold text-foreground">
+					<h2 id="subscription-cancellation" class="mb-2 text-xl font-bold text-foreground">
 						{t("2. 取消續訂")}
 					</h2>
 					<p>
@@ -61,7 +61,7 @@
 				</section>
 
 				<section aria-labelledby="refund-eligibility">
-					<h2 id="refund-eligibility" class="mb-2 text-lg font-semibold text-foreground">
+					<h2 id="refund-eligibility" class="mb-2 text-xl font-bold text-foreground">
 						{t("3. 誤購或誤續約退款")}
 					</h2>
 					<p>{t("因誤購或誤續約而申請退款，符合下列條件者，可退還該筆訂閱費用全額：")}</p>
@@ -77,7 +77,7 @@
 				</section>
 
 				<section aria-labelledby="billing-and-service-issues">
-					<h2 id="billing-and-service-issues" class="mb-2 text-lg font-semibold text-foreground">
+					<h2 id="billing-and-service-issues" class="mb-2 text-xl font-bold text-foreground">
 						{t("4. 扣款錯誤與服務問題")}
 					</h2>
 					<p>{t("如有重複扣款或收費金額錯誤，經核實後，Cross 將退還重複或多收的款項。")}</p>
@@ -87,7 +87,7 @@
 				</section>
 
 				<section aria-labelledby="refund-request">
-					<h2 id="refund-request" class="mb-2 text-lg font-semibold text-foreground">
+					<h2 id="refund-request" class="mb-2 text-xl font-bold text-foreground">
 						{t("5. 申請方式與退款處理")}
 					</h2>
 					<p>
@@ -109,7 +109,7 @@
 				</section>
 
 				<section aria-labelledby="patient-fees">
-					<h2 id="patient-fees" class="mb-2 text-lg font-semibold text-foreground">
+					<h2 id="patient-fees" class="mb-2 text-xl font-bold text-foreground">
 						{t("6. 民眾預約及院所收費")}
 					</h2>
 					<p>
@@ -119,7 +119,7 @@
 				</section>
 
 				<section aria-labelledby="refund-rights">
-					<h2 id="refund-rights" class="mb-2 text-lg font-semibold text-foreground">
+					<h2 id="refund-rights" class="mb-2 text-xl font-bold text-foreground">
 						{t("7. 法定權利與政策更新")}
 					</h2>
 					<p>
@@ -134,7 +134,7 @@
 
 		<nav
 			aria-label={t("相關政策與方案")}
-			class="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-3 text-sm"
+			class="mt-6 flex flex-wrap gap-x-6 gap-y-3 text-sm"
 		>
 			<a href={l("/pricing")} class="text-primary underline underline-offset-4">{t("方案與定價")}</a>
 			<a href={l("/terms")} class="text-primary underline underline-offset-4">{t("服務條款")}</a>

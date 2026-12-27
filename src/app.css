@@ -15,14 +15,6 @@
   padding-block: clamp(56px, 7vw, 96px);
 }
 
-@utility home-eyebrow {
-  color: var(--primary);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  line-height: 1.7;
-}
-
 @utility home-heading {
   font-size: clamp(26px, 3vw, 36px);
   font-weight: 600;

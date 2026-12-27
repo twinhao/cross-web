@@ -1,41 +1,34 @@
 <script lang="ts">
-	import { l, t } from "#lib/i18n.ts";
-	import ChevronRight from "@lucide/svelte/icons/chevron-right";
-	import type { Snippet } from "svelte";
+	import { delocalize, l, t } from "#lib/i18n.ts";
+	import { page } from "$app/state";
 
-	let {
-		eyebrow,
-		title,
-		description,
-		children,
-		compact = false,
-	}: {
-		eyebrow: string;
-		title: string;
-		description?: string;
-		children?: Snippet;
-		compact?: boolean;
-	} = $props();
+	/** 客服與政策頁共用頁首：四頁互相切換的分頁，加上大標題 */
+	let { title }: { title: string } = $props();
+
+	const PAGES = [
+		{ href: "/support", label: "客服與支援" },
+		{ href: "/privacy", label: "隱私權政策" },
+		{ href: "/terms", label: "服務條款" },
+		{ href: "/refund", label: "退款政策" },
+	];
+	const pathname = $derived<string>(delocalize(page.url.pathname));
 </script>
 
-<section class="border-b border-border/60 bg-[#eff4fa] dark:bg-[#142238]">
-	<div class="home-container {compact ? 'py-6 sm:py-8' : 'py-10 sm:py-16'}">
-		<nav aria-label={t("麵包屑")} class="mb-5 flex items-center gap-2 text-xs text-muted-foreground">
-			<a href={l("/")} class="hover:text-primary">{t("首頁")}</a>
-			<ChevronRight class="size-3" />
-			<span aria-current="page">{title}</span>
-		</nav>
-		<p class="home-eyebrow">{eyebrow}</p>
-		<h1
-			class="mt-3 font-semibold leading-snug tracking-tight {compact
-				? 'text-2xl sm:text-3xl'
-				: 'text-3xl sm:text-5xl'}"
-		>
-			{title}
-		</h1>
-		{#if description}<p class="mt-4 max-w-2xl text-sm leading-7 text-muted-foreground sm:text-base">
-				{description}
-			</p>{/if}
-		{@render children?.()}
-	</div>
-</section>
+<div class="border-b border-border bg-card">
+	<nav aria-label={t("客服與政策")} class="mx-auto grid w-full max-w-3xl grid-cols-4 sm:flex sm:gap-2 sm:px-3">
+		{#each PAGES as { href, label } (href)}
+			{@const active = pathname === href}
+			<a
+				href={l(href)}
+				aria-current={active ? "page" : undefined}
+				class={[
+					"flex min-h-14 items-center justify-center border-b-2 px-1 text-center text-[13px] leading-snug font-medium transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring sm:px-3 sm:text-sm",
+					active ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground",
+				]}>{t(label)}</a
+			>
+		{/each}
+	</nav>
+</div>
+<div class="mx-auto w-full max-w-3xl px-4 pt-8 sm:px-6 sm:pt-12">
+	<h1 class="text-3xl leading-tight font-bold tracking-tight sm:text-4xl">{title}</h1>
+</div>

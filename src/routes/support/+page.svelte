@@ -42,11 +42,11 @@
 <Seo {...data.seo} />
 
 <PublicFrame>
-	<PageIntro eyebrow={t("CROSS / 使用說明與政策")} title={t("客服與支援")} />
-	<div class="home-container py-10 sm:py-14">
-		<div class="mx-auto max-w-3xl space-y-6">
+	<PageIntro title={t("客服與支援")} />
+	<div class="mx-auto w-full max-w-3xl px-4 pt-6 pb-14 sm:px-6 sm:pt-8 sm:pb-20">
+		<div class="space-y-5">
 			<section class="rounded-3xl border border-border bg-card p-6 sm:p-9">
-				<h2 class="text-lg font-semibold text-foreground">{t("聯絡我們")}</h2>
+				<h2 class="text-xl font-bold text-foreground">{t("聯絡我們")}</h2>
 				<p class="mt-2 text-base leading-8 text-muted-foreground">
 					{t("使用上遇到問題、想更正或刪除個人資料，請來信")}
 					<a class="font-medium text-primary underline-offset-4 hover:underline" href="mailto:office@twinhao.com">office@twinhao.com</a>{t("， 我們會在 2 個工作天內回覆。預約時間或療程內容請直接聯繫該院所。")}
@@ -54,11 +54,11 @@
 			</section>
 
 			<section class="rounded-3xl border border-border bg-card p-6 sm:p-9">
-				<h2 class="text-lg font-semibold text-foreground">{t("常見問題")}</h2>
+				<h2 class="text-xl font-bold text-foreground">{t("常見問題")}</h2>
 				<dl class="mt-4 divide-y divide-border">
 					{#each faqs as item (item.q)}
 						<div class="py-4 first:pt-0 last:pb-0">
-							<dt class="font-medium text-foreground">{t(item.q)}</dt>
+							<dt class="font-semibold text-foreground">{t(item.q)}</dt>
 							<dd class="mt-1 leading-7 text-muted-foreground">
 								{t(item.a)}
 								{#if item.q.startsWith("我是院所")}<a class="text-primary underline-offset-4 hover:underline" href={l("/join")}>{t("前往院所導入")}</a>{/if}
@@ -67,10 +67,6 @@
 					{/each}
 				</dl>
 			</section>
-
-			<p class="text-center text-sm text-muted-foreground">
-				{t("相關政策：")}<a class="text-primary hover:underline" href={l("/privacy")}>{t("隱私權政策")}</a>・<a class="text-primary hover:underline" href={l("/terms")}>{t("服務條款")}</a>
-			</p>
 		</div>
 	</div>
 </PublicFrame>
