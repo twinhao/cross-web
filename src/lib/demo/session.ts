@@ -1,5 +1,6 @@
 import { createDemoData, DEMO_ID, demoDay, type DemoAppointment, type DemoRow } from "./data.ts";
 import { demoAnalytics, demoBoard, demoCurrentNumber, demoDurations, demoPatientStats, demoVisitors } from "./reporting.ts";
+import { positionAfter, queueKey } from "../admin/queue.ts";
 import type { AppointmentStatus } from "../types/clinic.ts";
 import { FALLBACK_TAXONOMY } from "../api/service-categories.ts";
 import { schedulePresets, validSchedulePresets, SESSION_KEYS, type SchedulePresets } from "../schedule-presets.ts";
@@ -227,8 +228,11 @@ export function createDemoSession() {
             if (row.status !== "checked_in" && !(deferred && row.status === "in_progress")) throw new DemoError(409, tc("目前狀態無法處理過號或返回，請重新讀取名單"));
             if (!!row.queue_deferred === deferred) return row;
             if (row.status !== body.expected_status) throw new DemoError(409, tc("此客戶的服務狀態已更新，請重新讀取名單後確認"));
-            transition(row, "checked_in", deferred ? tc("過號暫停") : tc("已返回，依原號碼接續"), true);
-            row.queue_deferred = deferred; return row;
+            const after = deferred && number(body.after_count) > 0 ? number(body.after_count) : null;
+            const others = state.appointments.filter(a => a.id !== row.id && a.appointment_date === row.appointment_date && a.staff_id === row.staff_id && a.status === "checked_in" && !a.queue_deferred);
+            transition(row, "checked_in", after ? tc("過號，延後 {0} 位", [after]) : deferred ? tc("過號暫停") : tc("已返回，依原號碼接續"), true);
+            row.queue_deferred = deferred && !after;
+            row.queue_position = after ? positionAfter(others.map(queueKey), after) : null; return row;
           }
           if (!["confirmed", "checked_in"].includes(text(row.status))) throw new DemoError(409, tc("目前狀態無法報到，請先核對預約。"));
           if (row.status === "confirmed") transition(row, "checked_in");
@@ -259,7 +263,7 @@ export function createDemoSession() {
           const group = state.appointments.filter(a => a.appointment_date === date && (a.staff_id ?? null) === (body.staff_id ?? null));
           const current = group.filter(a => a.status === "in_progress");
           if (body.require_idle === true && current.length) throw new DemoError(409, tc("目前仍有服務中的客戶，請先完成服務並重新整理叫號台"));
-          const waiting = group.filter(a => a.status === "checked_in" && !a.queue_deferred).sort((a, b) => (a.queue_number == null ? Infinity : number(a.queue_number)) - (b.queue_number == null ? Infinity : number(b.queue_number)) || text(a.appointment_time).localeCompare(text(b.appointment_time)))[0];
+          const waiting = group.filter(a => a.status === "checked_in" && !a.queue_deferred).sort((a, b) => queueKey(a) - queueKey(b) || text(a.appointment_time).localeCompare(text(b.appointment_time)))[0];
           if (!waiting) throw new DemoError(409, tc("目前沒有已報到的示範客人。"));
           if (body.expected_appointment_id && body.expected_appointment_id !== waiting.id) throw new DemoError(409, tc("候診順序已更新，請重新整理後確認下一位客戶"));
           current.forEach(a => transition(a, "completed")); transition(waiting, "in_progress");

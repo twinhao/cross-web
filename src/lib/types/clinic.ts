@@ -559,6 +559,7 @@ export interface QueueAppointmentItem {
   id: string;
   queue_number: number | null;
   queue_deferred?: boolean;
+  queue_position?: number | null; // 過號延後後的排隊位置；null 依號碼
   patient_name: string;
   appointment_time: string; // HH:MM
   status: AppointmentStatus;
@@ -613,6 +614,7 @@ export interface DisplayAppointment {
   queue_number: number | null;
   masked_name: string; // 如「王＊明」
   status: AppointmentStatus;
+  requeued?: boolean; // 過號後重新排入
 }
 export interface DisplayGroup {
   staff_name: string | null;

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { before, after, test } from 'node:test';
 import { mkdir } from 'node:fs/promises';
 import { chromium } from 'playwright-core';
-import { receptionGroup } from '../src/lib/admin/queue.ts';
+import { positionAfter, receptionGroup } from '../src/lib/admin/queue.ts';
 import { setupWorkspace, facilityId, today } from './support/admin-workspace.mjs';
 import { buildProblem, CHROME, startPreview } from './support/built-app.mjs';
 
@@ -149,6 +149,7 @@ test('過號可先服務其他人，隔幾位返回仍保留號碼且不打斷�
       await page.getByRole('button', { name: '返回現場接待', exact: true }).click();
       assert.equal(writes(requests).length, 0);
       await page.getByRole('button', { name: '將測試客人1標記過號', exact: true }).click();
+      await page.getByRole('radio', { name: '先暫停', exact: true }).click();
       await page.getByRole('button', { name: '確認過號', exact: true }).click();
       await page.getByRole('status').getByText('測試客人1 已過號，保留原號碼並暫停候診。', { exact: true }).waitFor();
       assert.equal(state.appointments[0].status, 'checked_in');
@@ -173,6 +174,41 @@ test('過號可先服務其他人，隔幾位返回仍保留號碼且不打斷�
       await next.click();
       await page.getByRole('status').getByText('已叫到 1 號：測試客人1，列為服務中。', { exact: true }).waitFor();
       assert.equal(requests.filter(r => r.path.endsWith('/queue-defer')).length, 2);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+      assert.deepEqual(errors, []);
+    } finally { await page.close(); }
+  }
+});
+
+test('過號插回位置與後端一致，不佔用之後才報到的號碼', () => {
+  assert.equal(positionAfter([], 3), null);
+  assert.equal(positionAfter([4, 2, 3, 5], 2), 3.5);
+  assert.equal(positionAfter([2, 7], 5), 7.5);
+  assert.equal(positionAfter([2, 7], 1), 2.5);
+  assert.equal(positionAfter([2, 2.5, 3], 2), 2.75);
+  const group = receptionGroup({ appointments: [2, 3, 4].map(n => ({ id: n, status: 'checked_in', queue_number: n, appointment_time: '09:00' })).concat({ id: 1, status: 'checked_in', queue_number: 1, queue_position: 3.5, appointment_time: '09:00' }) });
+  assert.deepEqual(group.waiting.map(a => a.id), [2, 3, 1, 4]);
+});
+
+test('過號延後 2 位：號碼不變，自動排回第三位並標示', async () => {
+  for (const width of [1440, 390]) {
+    const { page, state, requests, errors } = await setupWorkspace(browser, preview.origin, { width });
+    sameStaff(state);
+    state.appointments.forEach((a, i) => { a.status = i === 0 ? 'in_progress' : 'checked_in'; });
+    try {
+      await page.goto(preview.origin + path());
+      await page.getByRole('button', { name: '將測試客人1標記過號', exact: true }).click();
+      assert.equal(await page.getByRole('radio', { checked: true }).count(), 1);
+      await page.getByRole('radio', { name: '延後 2 位', exact: true }).click();
+      await page.getByText('排在 3 號之後', { exact: true }).waitFor();
+      if (evidence) await page.screenshot({ path: `${evidence}/${width}-delay-dialog.png` });
+      await page.getByRole('button', { name: '確認過號', exact: true }).click();
+      await page.getByRole('status').getByText('測試客人1 已過號，延後 2 位後再叫號，號碼不變。', { exact: true }).waitFor();
+      const names = await page.getByRole('list', { name: /候診名單$/ }).getByRole('link').allTextContents();
+      assert.deepEqual(names.slice(0, 3).map(n => n.trim()), ['測試客人2', '測試客人3', '測試客人1']);
+      await page.getByText('過號延後', { exact: true }).waitFor();
+      assert.equal(requests.filter(r => r.path.endsWith('/queue-defer')).length, 1);
+      if (evidence) await page.screenshot({ path: `${evidence}/${width}-delayed.png`, fullPage: true });
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
       assert.deepEqual(errors, []);
     } finally { await page.close(); }

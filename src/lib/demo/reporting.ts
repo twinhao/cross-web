@@ -1,4 +1,5 @@
 import { canAccessFeature } from "../feature-access.ts";
+import { queueKey } from "../admin/queue.ts";
 import type { DisplayBoard, DoctorDurations, FacilityAnalytics } from "../types/clinic.ts";
 import { demoDay, type DemoAppointment, type DemoData } from "./data.ts";
 
@@ -97,7 +98,7 @@ export function demoBoard(state: DemoData, date = demoDay()): DisplayBoard {
     const perPatient = Math.max(3, Math.min(30, samples.length >= 3 ? average(samples.map(a => a.minutes))! : 10));
     return { staff_name: state.staff.find(s => s.id === id)?.name as string ?? null, current_number: demoCurrentNumber(list), waiting_count,
       estimated_wait_minutes: Math.round(waiting_count * perPatient),
-      appointments: active.sort((a, b) => Number(a.queue_number ?? Infinity) - Number(b.queue_number ?? Infinity) || String(a.appointment_time).localeCompare(String(b.appointment_time))).map(a => ({ queue_number: a.queue_number as number ?? null, masked_name: maskedName(a.patient_name), status: a.status as "checked_in" | "in_progress" })) };
+      appointments: active.sort((a, b) => queueKey(a) - queueKey(b) || String(a.appointment_time).localeCompare(String(b.appointment_time))).map(a => ({ queue_number: a.queue_number as number ?? null, masked_name: maskedName(a.patient_name), status: a.status as "checked_in" | "in_progress", requeued: a.queue_position != null })) };
   }).sort((a, b) => (a.staff_name ?? "").localeCompare(b.staff_name ?? ""));
   return board;
 }

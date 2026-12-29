@@ -2,6 +2,9 @@ import { DEMO_CLINIC_ID } from "../clinic-discovery.ts";
 import type { ApiPatientTimelineEvent, MedicalFacility } from "../types/clinic.ts";
 import type { User } from "../types/auth.ts";
 
+/** 看板動畫播放用的虛構名單（已遮罩）。 */
+export const TOUR_STAFF = "林醫師（示範）", TOUR_NAMES = ["陳＊晴", "林＊宇", "王＊安", "張＊文", "李＊真", "吳＊恩"];
+
 export const DEMO_ID = DEMO_CLINIC_ID;
 export type DemoRow = { id: string; [key: string]: unknown };
 export type DemoAppointment = DemoRow & { events: ApiPatientTimelineEvent[] };

@@ -116,7 +116,7 @@ test("看板只回傳遮罩、號碼、狀態，取消／未到／過號不上�
   state.appointments = ["陳小晴", "林宇", "王", ""].map((name, i) => ({ ...original, id: `private-${i}`, status: "checked_in", queue_number: i + 1, patient_name: name }));
   const appointments = demoBoard(state).groups[0].appointments;
   assert.deepEqual(appointments.map(a => a.masked_name), ["陳＊晴", "林＊", "＊", "＊"]);
-  assert.deepEqual(Object.keys(appointments[0]).sort(), ["masked_name", "queue_number", "status"]);
+  assert.deepEqual(Object.keys(appointments[0]).sort(), ["masked_name", "queue_number", "requeued", "status"]);
   state.appointments[0].queue_deferred = true; state.appointments[1].status = "cancelled"; state.appointments[2].status = "no_show";
   assert.equal(demoBoard(state).groups[0].waiting_count, 1);
   state.facility.subscription_plan = "standard";

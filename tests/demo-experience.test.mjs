@@ -86,6 +86,7 @@ test("示範報到、過號與返回同步候診看板，保留原號且不打�
       await page.getByRole("button", { name: "為陳小晴（示範）報到", exact: true }).click();
       await page.getByRole("tab", { name: "候診與服務", exact: true }).click();
       await page.getByRole("button", { name: "將王小安（示範）標記過號", exact: true }).click();
+      await page.getByRole("radio", { name: "先暫停", exact: true }).click();
       await page.getByRole("button", { name: "確認過號", exact: true }).click();
       await page.getByRole("button", { name: "叫陳小晴（示範）開始服務", exact: true }).click();
       await page.getByRole("button", { name: "完成陳小晴（示範）的服務", exact: true }).waitFor();

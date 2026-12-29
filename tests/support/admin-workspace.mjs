@@ -1,3 +1,4 @@
+import { positionAfter, queueKey } from '../../src/lib/admin/queue.ts';
 export const facilityId='11111111-2222-3333-4444-555555555555';
 export const today='2026-10-23';
 export const clinic={id:facilityId,name:'虛構醫美操作測試院所',hospital_level:'clinic',facility_type:'aesthetic',payment_type:'self_pay',phone:'0200000000',address:'虛構地址',description:'',logo_url:null,hero_banner:null,is_active:true,service_categories:[],business_hours:Object.fromEntries(['monday','tuesday','wednesday','thursday','friday','saturday','sunday'].map(d=>[d,{open:'09:00',close:'18:00',breaks:[{start:'12:00',end:'13:00'}]}])),slot_duration:30,show_schedule:true,online_booking_enabled:true,phone_booking_enabled:true,primary_color:'#1d4ed8',subscription_plan:'pro',subscription_status:'active',subscription_started_at:'2026-01-01T00:00:00Z',subscription_expires_at:'2030-01-01T00:00:00Z',trial_used_at:null,created_at:'2026-01-01T00:00:00Z',updated_at:null};
@@ -32,7 +33,7 @@ export async function setupWorkspace(browser,origin,{width=1440,role='facility_a
   if(path.endsWith('/queue/call-next')){
     const body=req.postDataJSON(),group=state.appointments.filter(a=>a.appointment_date===body.date&&(a.staff_id??null)===(body.staff_id??null)),current=group.filter(a=>a.status==='in_progress');
     if(body.require_idle&&current.length)return json({detail:'目前仍有服務中的客戶，請先完成服務並重新整理叫號台'},409);
-    const next=group.filter(a=>a.status==='checked_in'&&!a.queue_deferred).sort((a,b)=>(a.queue_number??Infinity)-(b.queue_number??Infinity)||a.appointment_time.localeCompare(b.appointment_time))[0];
+    const next=group.filter(a=>a.status==='checked_in'&&!a.queue_deferred).sort((a,b)=>queueKey(a)-queueKey(b)||a.appointment_time.localeCompare(b.appointment_time))[0];
     if(!next)return json({detail:'目前沒有已報到的民眾可叫號'},409);
     if(body.expected_appointment_id&&next.id!==body.expected_appointment_id)return json({detail:'候診順序已更新，請重新整理後確認下一位客戶'},409);
     current.forEach(a=>a.status='completed');next.status='in_progress';return json({called:next,current_number:next.queue_number});
@@ -43,7 +44,8 @@ export async function setupWorkspace(browser,origin,{width=1440,role='facility_a
     if(a.appointment_date!==today||!(a.status==='checked_in'||body.deferred&&a.status==='in_progress'))return json({detail:'目前狀態無法處理過號或返回，請重新讀取名單'},409);
     if(!!a.queue_deferred===body.deferred)return json(a);
     if(a.status!==body.expected_status)return json({detail:'此客戶的服務狀態已更新，請重新讀取名單後確認'},409);
-    Object.assign(a,{queue_deferred:body.deferred,status:'checked_in'});return json(a);
+    const others=state.appointments.filter(o=>o.id!==a.id&&o.staff_id===a.staff_id&&o.appointment_date===a.appointment_date&&o.status==='checked_in'&&!o.queue_deferred);
+    Object.assign(a,{queue_deferred:body.deferred&&!body.after_count,queue_position:body.after_count?positionAfter(others.map(queueKey),body.after_count):null,status:'checked_in'});return json(a);
   }
   if(path.endsWith('/check-in')){const id=path.split('/').at(-2),a=state.appointments.find(a=>a.id===id);a.status='checked_in';return json(a);}
   if(path.endsWith('/appointments')){
