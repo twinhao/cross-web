@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Hint from "#lib/components/ui/hint/Hint.svelte";
   import { getAuth } from "#lib/auth/auth.svelte.ts";
   import { canManageFacility } from "#lib/auth/roles.ts";
   import AdminEmpty from "../layout/AdminEmpty.svelte";
@@ -135,10 +136,9 @@
 
 <div class="space-y-4">
   <div class="flex flex-wrap items-center justify-between gap-3">
-    <h2 class="font-semibold">服務項目</h2>
+    <div class="flex items-center gap-2"><h2 class="font-semibold">服務項目</h2><Hint label="怎麼開放預約" text="先到「人員服務對應」指定誰能做這項服務，再排班，客人就能預約。" /></div>
     {#if canManage}<div class="flex flex-wrap gap-2"><Button variant="outline" href={clinicHref(facilityId, "personnel")}>人員服務對應</Button><Button onclick={() => edit(null)}>新增服務</Button></div>{/if}
   </div>
-  <p class="text-sm text-muted-foreground">設定服務內容與時長後，可從「人員服務對應」指定承接人員，再安排班表。</p>
   {#if !canManage}<p class="text-sm text-muted-foreground">服務資料為唯讀，修改請洽院所管理員。</p>{/if}
   <Feedback {error} {message} />{#if error}<Button
       variant="outline"
@@ -228,7 +228,7 @@
             id={`${formId}-price-hint`}
             class="text-xs leading-6 text-muted-foreground"
           >
-            關閉後，院所頁與預約頁只顯示服務內容及時長。原金額仍保留在後台。
+            關閉後客人看不到金額，後台仍會保留。
           </p>
         </div>
         <Checkbox
@@ -286,10 +286,10 @@
           {#if needs.length}<Field.Field class="gap-2">
             <Field.Label for={`${formId}-buffer`} class="text-sm font-medium">結束後清潔準備（分鐘）</Field.Label>
             <Input id={`${formId}-buffer`} type="number" min="0" max="240" step="5" bind:value={buffer} aria-describedby={`${formId}-buffer-hint`} />
-            <p id={`${formId}-buffer-hint`} class="text-xs leading-6 text-muted-foreground">只占用診間或設備，不占用人員時間。</p>
+            <p id={`${formId}-buffer-hint`} class="text-xs leading-6 text-muted-foreground">只占診間或設備，不占人員時間。</p>
           </Field.Field>{/if}
         {:else}
-          <p class="text-xs leading-6 text-muted-foreground">只需人員的服務不必設定。療程需要固定診間或儀器時，先到「<a class="underline underline-offset-4" href={clinicHref(facilityId, "resources")}>診間與設備</a>」建立。</p>
+          <p class="text-xs leading-6 text-muted-foreground">需要固定診間或儀器才設定，先到「<a class="underline underline-offset-4" href={clinicHref(facilityId, "resources")}>診間與設備</a>」建立。</p>
         {/if}
       </Field.Set>
       {#if selected}<Field.Field

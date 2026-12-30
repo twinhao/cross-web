@@ -39,7 +39,6 @@
     <div class="flex flex-wrap items-end justify-between gap-3">
       <div>
         <h2 id="partner-title" class="text-[clamp(1.75rem,3.7vw,3.1rem)] leading-[1.28] font-bold tracking-tight text-balance">{t("現在可以認識的院所")}</h2>
-        <p class="mt-2 text-base leading-7 text-muted-foreground">{t("每間都標示了線上、電話或現場的預約方式。")}</p>
       </div>
       <Button href={l("/search")} variant="outline" size="lg">{t("瀏覽所有院所")}</Button>
     </div>

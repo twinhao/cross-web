@@ -200,14 +200,13 @@
   <BookingStepper {currentStep} onStepClick={handleStepClick} {primaryColor}/>
   <div class="mx-auto grid w-full max-w-6xl items-start gap-8 px-4 py-6 sm:px-6 sm:py-8 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-8">
     <div bind:this={stepContent} tabindex="-1" class="min-w-0 scroll-mt-44 outline-none">
-      <p class="mb-3 text-xs text-muted-foreground">{t("步驟 {0} / 3", [currentStep])}</p>
       {#if isDemo}<p class="mb-5 rounded-xl border border-primary/15 bg-primary/5 p-4 text-sm leading-6">{t("這是示範院所，可體驗選擇流程，不會建立實際預約。")}<a href={l("/search")} class="ml-1 text-primary underline">{t("查看合作店家")}</a></p>{/if}
       {#if submitError}<div role="alert" class="mb-5 rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm leading-6 text-destructive">{submitError}</div>{/if}
       {#if currentStep === 1}
         <ServiceList {services} selectedService={selection.service} onSelectService={service => store.dispatch({type:"SET_SERVICE",payload:service})} {primaryColor} {paymentType}/>
       {:else if currentStep === 2}
         <div class="space-y-6">
-          <div><h2 class="text-2xl font-bold tracking-tight">{t("選擇預約時間")}</h2><p class="mt-2 text-sm leading-6 text-muted-foreground">{t("點一個空格，日期和時間就選好了。")}</p></div>
+          <div><h2 class="text-2xl font-bold tracking-tight">{t("選擇預約時間")}</h2></div>
           <DoctorSelector {doctors} selectedDoctor={selectedDoctor} onSelectDoctor={doctor => store.dispatch({type:"SET_DOCTOR",payload:doctor})} {primaryColor}/>
           <BookingSection title={t("日期與時段")}>
             {#if slots.isLoading}
@@ -222,7 +221,7 @@
         </div>
       {:else}
         <div class="space-y-6">
-          <div><h2 class="text-2xl font-bold tracking-tight">{t("確認預約資料")}</h2><p class="mt-2 text-sm leading-6 text-muted-foreground">{t("核對服務、時間與預約對象，確認後再送出。")}</p></div>
+          <div><h2 class="text-2xl font-bold tracking-tight">{t("確認預約資料")}</h2></div>
           <div class="lg:hidden"><BookingSummary clinic={clinicConfig} {selection} {paymentType} onEdit={handleStepClick} compact/></div>
           {#if slots.isLoading}<div role="status" aria-label={t("正在重新確認可約名額…")} aria-busy="true"><span class="sr-only">{t("正在重新確認可約名額…")}</span><Skeleton class="h-4 w-48 max-w-full" aria-hidden="true" /></div>{:else if slots.error || !validSlot}<div role="alert" class="space-y-3 rounded-xl border p-4"><p class="text-sm">{t("無法確認這個時段的剩餘名額，請返回重新選擇。")}</p><Button variant="outline" class="min-h-11 rounded-xl" onclick={() => handleStepClick(2)}>{t("重新選擇時段")}</Button></div>{/if}
           {#if auth.isAuthenticated && !isDemo}
@@ -231,7 +230,7 @@
               <BookingSection title={t("備註與同意")}><BookingForm {primaryColor}/></BookingSection>
             </fieldset>
           {:else if !isDemo}
-            <BookingSection title={t("登入後完成預約")}><p class="text-sm leading-7 text-muted-foreground">{t("登入後選擇本人或家人，即可完成預約。你選擇的服務與時間會暫存 30 分鐘，登入後會再次確認名額。")}</p></BookingSection>
+            <BookingSection title={t("登入後完成預約")}><p class="text-sm leading-7 text-muted-foreground">{t("選好的服務與時間會保留 30 分鐘，登入後接著完成。")}</p></BookingSection>
           {/if}
         </div>
       {/if}

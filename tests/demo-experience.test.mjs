@@ -59,7 +59,7 @@ test("示範門面與視角在手機、平板、桌面亮暗色可操作，照�
       await intact(page, errors, network);
       await page.getByRole("navigation", { name: "切換示範視角" }).getByRole("link", { name: "院所後台", exact: true }).click();
       await page.locator(".cross-admin h1").getByText("今日工作台", { exact: true }).waitFor();
-      await page.getByRole("region", { name: "院所上線準備", exact: true }).getByRole("status").getByText("已找到可線上預約的時段", { exact: true }).waitFor();
+      await page.getByRole("region", { name: "院所上線準備", exact: true }).waitFor({ state: "detached" }); // 都設定好就不再佔用今日版面
       await page.screenshot({ path: `${dir}/admin-${width}-${dark}.png`, animations: "disabled" });
       await intact(page, errors, network);
       await page.getByRole("navigation", { name: "切換示範視角" }).getByRole("link", { name: "候診看板", exact: true }).click();
@@ -166,7 +166,7 @@ test("示範使用頁面捲動，篩選不跳回頂端；報到、搜尋與常�
       await page.setViewportSize({ width, height: 700 }); // 確保內容比視窗高，才測得到捲動位置
       await page.evaluate(() => window.scrollTo({ top: 100, behavior: "instant" }));
       assert.ok(await page.evaluate(() => scrollY) > 50);
-      await page.getByRole("button", { name: "未來七天", exact: true }).click();
+      await page.getByRole("tab", { name: width < 768 ? "七日清單" : "週行程", exact: true }).click();
       await page.waitForURL(url => url.searchParams.get("view") === "week");
       assert.ok(await page.evaluate(() => scrollY) > 50, "切換預約篩選不應強制回頂端");
       await page.getByRole("button", { name: "示範說明", exact: true }).click();

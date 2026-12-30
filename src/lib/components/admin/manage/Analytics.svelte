@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Hint from "#lib/components/ui/hint/Hint.svelte";
   import { statusBar } from "../workspace/status-tone.ts";
   import AdminSkeleton from "../layout/AdminSkeleton.svelte";
   import { inDemoContext } from "#lib/demo/context.ts";
@@ -129,11 +130,7 @@
           {subscriptionWarning(facility) ?? "此功能目前未開通，請至訂閱頁查看開通條件。"}
         </p>
         <Button variant="outline" href={subscriptionHref}>查看訂閱</Button>
-      </Card.Root>{:else if stats && doctors}<p
-        class="text-sm text-muted-foreground"
-      >
-        看診時長：看診中至完成；等待時間：報到至叫號。
-      </p>
+      </Card.Root>{:else if stats && doctors}<div class="flex items-center gap-2 text-sm text-muted-foreground">依實際操作時間計算<Hint label="時間怎麼算" text="看診從叫號算到完成服務；等待從報到算到叫號。" /></div>
       <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {#each doctors.doctors as d (d.staff_id ?? "none")}<Card.Root
             role="article"

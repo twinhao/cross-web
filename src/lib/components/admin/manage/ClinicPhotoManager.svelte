@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Hint from "#lib/components/ui/hint/Hint.svelte";
   import { onMount } from "svelte";
   import { ArrowUp, ArrowDown, ImagePlus, Trash2 } from "@lucide/svelte";
   import { adminClinicsApi } from "#lib/api/admin/clinics.ts";
@@ -91,7 +92,7 @@
 </script>
 
 <section aria-labelledby={`${fieldId}-title`} class="space-y-4 border-t border-border pt-5">
-  <div><h3 id={`${fieldId}-title`} class="font-semibold">院所環境相簿</h3><p class="mt-2 text-sm leading-6 text-muted-foreground">放上接待空間、診間或設備照片。第一張作為封面，請使用有權公開的照片。</p><p class="mt-1 text-xs leading-6 text-muted-foreground">最多 12 張，每張 5 MB；支援 JPG、PNG、WebP。上傳、排序與移除會立即儲存。</p></div>
+  <div><div class="flex items-center gap-2"><h3 id={`${fieldId}-title`} class="font-semibold">院所環境相簿</h3><Hint label="照片規格" text="最多 12 張，每張 5 MB 以內，支援 JPG、PNG、WebP。請使用你有權公開的照片。" /></div><p class="mt-1 text-xs leading-6 text-muted-foreground">第一張是封面，變更會立即儲存。</p></div>
   <Feedback {error} {message} />
   {#if loading}<div role="status" aria-label="載入相簿" class="grid grid-cols-2 gap-3"><Skeleton class="aspect-[4/3] rounded-xl" /><Skeleton class="aspect-[4/3] rounded-xl" /></div>
   {:else if !gallery}<Button variant="outline" onclick={load}>重新載入相簿</Button>

@@ -20,7 +20,6 @@
     ArrowUpRight,
     PanelLeftClose,
     PanelLeftOpen,
-    ChevronDown,
   } from "@lucide/svelte";
   import * as Sheet from "#lib/components/ui/sheet/index.ts";
 
@@ -35,7 +34,7 @@
   import SidebarAccount from "./SidebarAccount.svelte";
   import SidebarMonth from "./SidebarMonth.svelte";
   import { Tooltip } from "bits-ui";
-  type Item = { key: string; label: string; href: string; children?: {key: string; label: string; href: string}[] };
+  type Item = { key: string; label: string; href: string };
   let {
     heading,
     facilityName = "",
@@ -65,7 +64,6 @@
   let accountOpen = $state(false);
   let collapsed = $state(false);
   let manualSidebar = false;
-  let branchOverrides = $state<Record<string, boolean>>({});
   const sidebarId = $props.id();
   const clinicWorkspace = $derived(
     groups.some((group) => group.items.some((item) => item.key === "today")),
@@ -104,7 +102,6 @@
   afterNavigate(() => {
     menuOpen = false;
     accountOpen = false;
-    branchOverrides = {};
   });
   function toggleSidebar() {
     accountOpen = false;
@@ -181,27 +178,7 @@
           </p>
           <div class="space-y-0.5">
             {#each group.items as item (item.key)}
-              {@const selectedChild = item.children?.find(child => child.key === activeKey)}
-              {@const selected = activeKey === item.key || !!selectedChild}
-              {@const open = branchOverrides[item.key] ?? selected}
-              {@const branchId = `${sidebarId}-${surface}-${item.key}`}
-              <div>
-                <div class={item.children?.length && !compact ? "grid grid-cols-[minmax(0,1fr)_2.5rem] items-center" : ""}>
-                  <SidebarLink href={compact && selectedChild ? selectedChild.href : item.href} label={item.label} icon={icons[item.key] ?? Settings2} active={selected && (compact || !item.children?.length)} highlighted={selected} {compact} onNavigate={() => (menuOpen = false)} />
-                  {#if item.children?.length && !compact}
-                    <Button variant="ghost" size="icon" class="size-11 justify-self-end text-muted-foreground md:pointer-fine:size-9" aria-label={(open ? "收合" : "展開") + item.label} aria-expanded={open} aria-controls={branchId} onclick={() => { branchOverrides[item.key] = !open; }}>
-                      <ChevronDown class="size-4 transition-transform motion-reduce:transition-none {open ? 'rotate-180' : ''}" aria-hidden="true" />
-                    </Button>
-                  {/if}
-                </div>
-                {#if item.children?.length && !compact && open}
-                  <ul id={branchId} aria-label={item.label + "子選單"} class="mt-0.5 space-y-0.5 pl-[1.875rem]">
-                    {#each item.children as child (child.key)}
-                      <li><SidebarLink href={child.href} label={child.label} active={activeKey === child.key} nested onNavigate={() => (menuOpen = false)} /></li>
-                    {/each}
-                  </ul>
-                {/if}
-              </div>
+              <SidebarLink href={item.href} label={item.label} icon={icons[item.key] ?? Settings2} active={activeKey === item.key} {compact} onNavigate={() => (menuOpen = false)} />
             {/each}
           </div>
         </section>
@@ -218,7 +195,7 @@
           <span class={compact ? "sr-only" : ""}>返回平台院所管理</span>
         </Button>{/if}
     </nav>
-    {#if dayHref && !compact && surface === "desktop"}<div data-branch-open={groups.some((group) => group.items.some((item) => item.children?.length && (branchOverrides[item.key] ?? (activeKey === item.key || item.children.some((child) => child.key === activeKey)))))} class="admin-sidebar-month mt-2 shrink-0 border-t border-sidebar-border pt-2"><SidebarMonth selected={selectedDay} hrefFor={dayHref} /></div>{/if}
+    {#if dayHref && !compact && surface === "desktop"}<div class="admin-sidebar-month mt-2 shrink-0 border-t border-sidebar-border pt-2"><SidebarMonth selected={selectedDay} hrefFor={dayHref} /></div>{/if}
     <footer class={compact ? "mt-3 shrink-0 pt-2" : "mt-2 shrink-0 border-t border-sidebar-border pt-2"}>
       {#if compact}
         <SidebarAccount bind:open={accountOpen} name={userName} {role} onPassword={() => { password = true; }} onLogout={() => auth.logout("/admin/login")} />

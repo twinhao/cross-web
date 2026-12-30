@@ -112,8 +112,7 @@
     Google 地圖分享連結（選填）
   </Field.Label>
   <Field.Description id={`${id}-help`}>
-    在 Google 地圖開啟院所，點「分享 →
-    複製連結」後貼上，即可自動取得位置，不用輸入經緯度。
+    在 Google 地圖點「分享 → 複製連結」，貼到這裡。
   </Field.Description>
   <div class="flex flex-col gap-2 sm:flex-row">
     <Input

@@ -273,9 +273,6 @@
                 excludeId={appointment.id}
                 bind:time
               />{/key}
-            <p class="text-xs text-muted-foreground">
-              保留原服務及預約時長；更換人員或日期後，叫號資訊會依新安排更新。
-            </p>
           {:else}<Button variant="outline" onclick={startEdit}>
               重試排程資訊
             </Button>{/if}

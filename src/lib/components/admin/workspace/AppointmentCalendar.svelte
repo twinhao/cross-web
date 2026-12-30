@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Hint from "#lib/components/ui/hint/Hint.svelte";
   import { CALENDAR_HOUR_HEIGHT, CALENDAR_MINUTE_HEIGHT, calendarEvents } from "#lib/admin/appointment-calendar.ts";
   import { APPOINTMENT_STATUS_LABELS } from "#lib/constants/appointment.ts";
   const calendarGrid =
@@ -76,9 +77,7 @@
   }
 </script>
 
-<p class="hidden text-xs text-muted-foreground md:block">
-  時間表顯示已有預約，空白不代表可預約；新增時會核對班表、休假與名額。已取消的預約請切回清單查詢。
-</p>
+<div class="hidden items-center gap-2 text-xs text-muted-foreground md:flex">空白不代表可預約<Hint label="時間表怎麼看" text="這裡只畫出已有的預約。新增時會再核對班表、休假與名額；已取消的預約請切回清單查看。" /></div>
 <Card.Root
   aria-label={view === "day" ? "依人員排列的當日時間表" : "七日預約行程"}
   class="hidden max-h-[42rem] gap-0 overflow-auto rounded-2xl py-0 shadow-sm md:block"
@@ -178,7 +177,4 @@
     </div>
   {/if}
 </Card.Root>
-<p class="text-sm text-muted-foreground md:hidden">
-  手機以{view === "week" ? "七日" : "當日"}時間清單顯示，方便逐筆操作。
-</p>
 

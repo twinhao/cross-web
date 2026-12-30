@@ -49,7 +49,7 @@ test('既有客戶以 ID 再次預約，免輸入證號且送出不夾帶身分�
  try{
   await page.goto(preview.origin+path('patients'));
   await page.getByRole('button',{name:'為既有客戶（虛構）再次預約',exact:true}).filter({visible:true}).click();
-  const dialog=page.getByRole('dialog');await dialog.getByText('本次沿用此客戶紀錄，免再輸入完整證號。',{exact:true}).waitFor();
+  const dialog=page.getByRole('dialog');await dialog.getByText(/已選擇既有客戶/).waitFor();
   assert.equal(await dialog.getByLabel('身分證字號 *',{exact:true}).count(),0);
   await dialog.getByLabel('服務人員 *',{exact:true}).selectOption('staff-1');
   await dialog.getByLabel('預約日期 *',{exact:true}).fill('2026-10-24');
@@ -84,9 +84,7 @@ test('分享與排班名稱符合內容，手機使用當日及七日清單名�
   await page.getByRole('button',{name:'分享院所頁',exact:true}).click();
   await page.getByRole('dialog').getByRole('heading',{name:'分享院所頁',exact:true}).waitFor();await page.keyboard.press('Escape');
   await page.getByRole('tab',{name:'當日清單',exact:true}).click();await page.waitForURL(url=>url.searchParams.get('view')==='day');
-  await page.getByText('手機以當日時間清單顯示，方便逐筆操作。',{exact:true}).waitFor();
   await page.getByRole('tab',{name:'七日清單',exact:true}).click();await page.waitForURL(url=>url.searchParams.get('view')==='week');
-  await page.getByText('手機以七日時間清單顯示，方便逐筆操作。',{exact:true}).waitFor();
   await page.goto(preview.origin+path('schedule'));await page.getByRole('button',{name:'批次排班',exact:true}).click();
   await page.getByRole('dialog').getByRole('heading',{name:'批次排班',exact:true}).waitFor();
   assert.deepEqual(errors,[]);
@@ -103,7 +101,7 @@ test('方案與訂閱僅承諾可操作功能，清楚列出 App 提醒條件及
   await page.getByText(/目前不包含 Email、簡訊或瀏覽器推播/).waitFor();
   await page.goto(preview.origin+path('subscription'));await page.getByRole('heading',{name:'訂閱與付款狀態',exact:true}).waitFor();
   assert.equal((await page.locator('main').innerText()).includes('No-show 風險'),false);
-  await page.getByText(/App 預約提醒需會員對象綁定/).waitFor();
+  await page.getByRole('button',{name:'說明：誰會收到 App 提醒',exact:true}).click();await page.getByText(/裝置也開啟通知的客人才會收到/).waitFor();
   await page.goto(preview.origin+path('services'));await page.getByRole('link',{name:'人員服務對應',exact:true}).click();
   await page.getByRole('heading',{name:'人員列表',exact:true}).waitFor();
   assert.deepEqual(errors,[]);

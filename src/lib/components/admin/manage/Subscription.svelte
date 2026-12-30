@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Hint from "#lib/components/ui/hint/Hint.svelte";
   import DateInput from "#lib/components/ui/date-input/DateInput.svelte";
   import * as Dialog from "#lib/components/ui/dialog/index.ts";
   import * as Card from "#lib/components/ui/card/index.ts";
@@ -197,13 +198,13 @@
       </div>{/each}
   </dl>
   <div>
-    <h3 class="text-sm font-medium">目前可用功能</h3>
+    <div class="flex items-center gap-2"><h3 class="text-sm font-medium">目前可用功能</h3>{#if features.includes("reminders")}<Hint label="誰會收到 App 提醒" text="已加入會員、裝置也開啟通知的客人才會收到。電話或現場代訂不一定收得到，目前也沒有 Email 或簡訊提醒。" />{/if}</div>
     <p class="mt-2 text-sm text-muted-foreground">
       {features.map((f) => FEATURE_LABELS[f]).join("、") ||
         "院所基本資料、現場與電話代訂、客戶與人員管理"}
     </p>
   </div>
-  {#if features.includes("reminders")}<p class="text-xs leading-6 text-muted-foreground">App 預約提醒需會員對象綁定及已啟用通知的裝置。電話／現場代訂不保證收到提醒；目前未提供 Email、簡訊或瀏覽器推播。</p>{/if}
+  {#if features.includes("reminders")}{/if}
   {#if facility.subscription_notes}<div>
       <h3 class="text-sm font-medium">付款記錄／備註</h3>
       <p class="mt-2 whitespace-pre-wrap text-sm text-muted-foreground">

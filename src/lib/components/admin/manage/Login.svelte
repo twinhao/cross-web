@@ -38,9 +38,6 @@
     <div>
       <a href="/" class="text-sm text-primary">← 返回首頁</a>
       <h1 class="mt-4 text-2xl font-semibold tracking-tight">後台登入</h1>
-      <p class="mt-2 text-sm text-muted-foreground">
-        登入院所工作區或平台管理後台。
-      </p>
     </div>
     <Feedback error={error || auth.sessionExpiredMessage || ""} />
     <form onsubmit={submit} class="space-y-4">

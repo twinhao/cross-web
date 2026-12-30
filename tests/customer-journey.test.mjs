@@ -379,8 +379,8 @@ test("院所上線清單區分方案與時段，僅查詢 API 且失敗可重試
     await page.reload();
     await page.waitForFunction(() =>
       document
-        .querySelector("details ul")
-        ?.textContent.includes("已找到可預約時段"),
+        .querySelector("#clinic-readiness [role=status]")
+        ?.textContent.includes("已找到可線上預約的時段"),
     );
     failSlots = true;
     await page.getByRole("region", { name: "院所上線準備", exact: true })
@@ -393,9 +393,7 @@ test("院所上線清單區分方案與時段，僅查詢 API 且失敗可重試
     await page.getByRole("region", { name: "院所上線準備", exact: true })
       .getByRole("button", { name: "重新檢查設定", exact: true })
       .click();
-    await panel
-      .getByText("已找到可預約時段；名額以客人送出時為準。", { exact: true })
-      .waitFor();
+    await page.locator("#clinic-readiness").getByRole("status").getByText("已找到可線上預約的時段", { exact: true }).waitFor();
     await fits(page);
     await panel.screenshot({
       path: `${dir}/readiness-paid.png`,

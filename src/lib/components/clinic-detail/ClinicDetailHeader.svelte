@@ -87,7 +87,7 @@
 			</Button>
 			{#if clinic.services?.length}<Button href="#services" size="lg" variant="outline" class="min-h-12">{t("先了解服務")}</Button>{/if}
 		</div>
-		<p class="mt-3 text-xs leading-6">{clinic.online_booking_enabled ? t("先選服務與時間，確認資料後再送出預約。") : canCall ? t("本院所採電話／現場預約，請向院所確認服務與可到訪時間。") : t("本院所採現場預約，到訪前請先查看營業與交通資訊。")}</p>
+		{#if !clinic.online_booking_enabled}<p class="mt-3 text-xs leading-6">{canCall ? t("本院所採電話／現場預約，請向院所確認服務與可到訪時間。") : t("本院所採現場預約，到訪前請先查看營業與交通資訊。")}</p>{/if}
 		</div>
 		{#if clinic.photos?.length}
 			<ClinicGallery photos={clinic.photos} clinicName={clinic.clinic_name} />
@@ -101,7 +101,6 @@
 					<a href="#services" class="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-primary">{t("查看服務介紹")} <ArrowRight class="size-4" aria-hidden="true" /></a>
 				{:else}
 					<h2 class="text-xl font-semibold">{t("安排你的下一次到訪。")}</h2>
-					<p class="mt-4 text-sm leading-7 text-muted-foreground">{t("先認識院所與團隊，再依院所提供的預約方式安排時間。")}</p>
 				{/if}
 				{#if clinic.members?.length}<a href="#team" class="flex min-h-11 items-center gap-2 border-t border-border pt-4 text-sm hover:text-primary">{t("認識服務團隊")} <ArrowRight class="size-4" aria-hidden="true" /></a>{/if}
 				{#if clinic.address}<p class="mt-4 flex items-start gap-2 text-xs leading-6 text-muted-foreground"><MapPin class="mt-1 size-4 shrink-0" aria-hidden="true" />{clinic.address}</p>{/if}

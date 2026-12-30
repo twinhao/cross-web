@@ -200,23 +200,23 @@
 </script>
 
 {#if compact}
-<section aria-label="院所上線準備" class="flex items-center justify-between gap-3 rounded-2xl bg-(--admin-fill) px-4 py-1">
+{#if nextStep || error}<section aria-label="院所上線準備" class="flex items-center justify-between gap-3 rounded-2xl bg-(--admin-fill) px-4 py-1">
   <div class="min-w-0 text-xs leading-5">
     <p role="status" class="font-medium">{status}</p>
     {#if nextStep}<p class="text-muted-foreground">下一步：{nextStep.title}</p>{/if}
     {#if error}<p class="text-destructive">{error}</p>{/if}
   </div>
   <Button size="sm" variant="ghost" class="min-h-11 shrink-0 px-2" href={clinicHref(facility.id, "info") + "#clinic-readiness"}>上線設定</Button>
-</section>
+</section>{/if}
 {:else}
 <section id="clinic-readiness" aria-label="院所上線準備" class="scroll-mt-24 rounded-2xl border border-border bg-card p-4 sm:p-5">
   <div class="flex flex-col items-start justify-between gap-4 sm:flex-row sm:flex-wrap">
-    <div class="min-w-0 flex-1">
+    <div class="w-full min-w-0 flex-1">
       <p class="text-sm font-semibold" role="status">{status}</p>
       <p class="mt-2 text-sm leading-6 text-muted-foreground">
         {#if busy}正在核對門面、方案與排班，請稍候。
         {:else if error}暫時無法確認完整設定，請重新檢查。
-        {:else}已確認 {confirmedCount} / {items.length} 項。門面上架與線上預約可分階段完成。{/if}
+        {:else}已確認 {confirmedCount} / {items.length} 項{/if}
       </p>
     </div>
     <Button href={demoSession ? "/demo" : `/clinic/${facility.id}`} target="_blank" rel="noopener noreferrer" variant="outline" class="min-h-11 w-full sm:w-auto">
@@ -239,14 +239,13 @@
   <details bind:open={expanded} class="mt-2 border-t pt-4">
     <summary class="min-h-11 cursor-pointer py-3 text-sm font-semibold" onclick={rememberExpansion}>院所門面與預約上線檢查</summary>
     <div class="mt-4 space-y-4">
-      <p class="text-sm leading-6 text-muted-foreground">先完成公開門面，再確認線上預約。帳號開通、院所上架與可預約時段是不同狀態。</p>
       <ul class="grid gap-3 lg:grid-cols-2" aria-busy={busy}>
         {#each items as item (item.title)}
           <li class="flex items-start gap-3 rounded-xl border p-4">
             {#if item.done}<CircleCheck class="mt-0.5 size-5 shrink-0 text-primary" aria-hidden="true" />{:else}<CircleHelp class="mt-0.5 size-5 shrink-0 text-muted-foreground" aria-hidden="true" />{/if}
             <div class="min-w-0 flex-1">
               <p class="text-sm font-semibold">{item.title}<span class="ml-2 text-xs font-normal text-muted-foreground">{item.done === true ? "已確認" : item.done === false ? "待處理" : "待確認"}</span></p>
-              <p class="mt-1 text-sm leading-6 text-muted-foreground">{item.text}</p>
+              {#if !item.done}<p class="mt-1 text-sm leading-6 text-muted-foreground">{item.text}</p>{/if}
               <a href={item.href} class="mt-1 inline-flex min-h-11 items-center text-sm text-primary underline underline-offset-4">{item.title === "實際可預約時段" && slotsAvailable === true ? "查看預約方式" : actionLabels[item.title]}</a>
             </div>
           </li>

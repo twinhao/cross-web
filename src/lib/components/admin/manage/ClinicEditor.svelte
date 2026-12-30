@@ -449,7 +449,7 @@
         </Field.Label>
       </Field.Field>
       <p class="text-xs text-muted-foreground">
-        未設定固定時間時，依人員班表提供預約；暫停營業請停用院所。
+        不設定就依人員班表開放預約。
       </p>
       <Field.Field class="gap-2">
         <Field.Label

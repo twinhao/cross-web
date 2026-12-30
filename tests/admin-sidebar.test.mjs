@@ -236,23 +236,19 @@ test("平台與院所側欄清楚區分，品牌返回保留所選院所，短�
   }
 });
 
-test("設定子選單可直接切換，選取精確到子頁，收合圖示支援提示與鍵盤", async () => {
+test("側欄只留一個院所設定，子頁由頁內分頁切換；收合圖示支援提示與鍵盤", async () => {
   const {page,errors}=await setupComplete(browser,preview.origin,{role:"facility_admin"});
   try {
     await page.goto(preview.origin+path("appointments"));await ready(page,false);
     const nav=page.getByRole("navigation",{name:"後台主要導覽",exact:true});
-    await nav.getByRole("button",{name:"展開院所設定",exact:true}).click();
-    const children=nav.getByRole("list",{name:"院所設定子選單",exact:true});
-    assert.deepEqual((await children.getByRole("link").allTextContents()).map(text=>text.trim()),["基本資料","人員設定","服務項目","診間與設備","公告"]);
-    await children.getByRole("link",{name:"人員設定",exact:true}).click();await page.waitForURL("**tab=personnel**");
-    assert.equal(await children.getByRole("link",{name:"人員設定",exact:true}).getAttribute("aria-current"),"page");
-    assert.equal(await nav.locator('[aria-current="page"]').count(),1);
-    await page.reload();await ready(page,false);await children.getByRole("link",{name:"人員設定",exact:true}).waitFor();
-    await page.screenshot({path:dir+"/settings-expanded.png",animations:"disabled"});
-    await page.getByRole("button",{name:"收合側邊欄",exact:true}).click();await ready(page,true);
     const settings=nav.getByRole("link",{name:"院所設定",exact:true});
+    await settings.click();await page.waitForURL("**tab=info**");
+    assert.deepEqual((await page.getByRole("tablist",{name:"院所設定分類",exact:true}).getByRole("tab").allTextContents()).map(text=>text.trim()),["院所設定","人員設定","服務項目","診間與設備","公告"]);
+    await page.getByRole("tab",{name:"人員設定",exact:true}).click();await page.waitForURL("**tab=personnel**");
     assert.equal(await settings.getAttribute("aria-current"),"page");
-    assert.match(await settings.getAttribute("href"),/tab=personnel/);
+    assert.equal(await nav.locator('[aria-current="page"]').count(),1);
+    await page.getByRole("button",{name:"收合側邊欄",exact:true}).click();await ready(page,true);
+    assert.equal(await settings.getAttribute("aria-current"),"page");
     await settings.focus();await page.getByRole("tooltip").getByText("院所設定",{exact:true}).waitFor();
     await page.keyboard.press("Escape");await page.getByRole("tooltip").waitFor({state:"hidden"});
     const schedule=nav.getByRole("link",{name:"排班管理",exact:true});await schedule.hover();
@@ -263,22 +259,33 @@ test("設定子選單可直接切換，選取精確到子頁，收合圖示支�
   }finally{await page.close();}
 });
 
-test("手機設定子選單可操作且關聯唯一；員工只看到可用的選單及客戶快捷入口", async () => {
+test("展開側欄的小月曆可換月，點日期直接打開當天預約", async () => {
+  const {page,errors}=await setupComplete(browser,preview.origin,{role:"facility_admin"});
+  try{
+    await page.setViewportSize({width:1440,height:1000});await page.goto(preview.origin+path("patients"));await ready(page,false);
+    const calendar=page.locator("aside").getByRole("region",{name:"依日期查看預約",exact:true});
+    const before=await calendar.locator("p").textContent();
+    await calendar.getByRole("button",{name:"月曆下個月",exact:true}).click();assert.notEqual(await calendar.locator("p").textContent(),before);
+    await calendar.getByRole("link",{name:/月 15 日的預約/}).click();
+    await page.waitForURL(url=>url.searchParams.get("tab")==="appointments"&&/-15$/.test(url.searchParams.get("start"))&&url.searchParams.get("start")===url.searchParams.get("end"));
+    assert.deepEqual(errors,[]);
+  }finally{await page.close();}
+});
+
+test("手機選單可進院所設定；員工只看到可用的選單及客戶快捷入口", async () => {
   for(const role of ["facility_admin","facility_staff"]){
     const {page,errors,requests}=await setupComplete(browser,preview.origin,{role,width:390});
     try{
       await page.goto(preview.origin+path("personnel"));await ready(page,true);
       const mobile=page.getByRole("navigation",{name:"手機後台主要導覽",exact:true});
       assert.equal(await mobile.getByRole("link",{name:role==="facility_admin"?"叫號":"客戶",exact:true}).count(),1);
+      await page.getByRole("tab",{name:"服務項目",exact:true}).waitFor();
+      assert.equal(await page.getByRole("tab",{name:"公告",exact:true}).count(),role==="facility_admin"?1:0);
       await mobile.getByRole("button",{name:"更多",exact:true}).click();
-      const sheet=page.getByRole("dialog"),children=sheet.getByRole("list",{name:"院所設定子選單",exact:true});await children.waitFor();
-      const toggle=sheet.getByRole("button",{name:"收合院所設定",exact:true});
-      const id=await toggle.getAttribute("aria-controls");assert.equal(await page.locator(`[id="${id}"]`).count(),1);
-      assert.equal(await children.getByRole("link",{name:"公告",exact:true}).count(),role==="facility_admin"?1:0);
+      const sheet=page.getByRole("dialog"),settings=sheet.getByRole("link",{name:"院所設定",exact:true});
+      assert.equal(await settings.getAttribute("aria-current"),"page");
       assert.equal(await sheet.getByRole("link",{name:"叫號與報到",exact:true}).count(),role==="facility_admin"?1:0);
-      assert.equal(await children.getByRole("link",{name:"人員設定",exact:true}).getAttribute("aria-current"),"page");
-      await page.screenshot({path:`${dir}/mobile-${role}.png`,animations:"disabled"});
-      await children.getByRole("link",{name:"服務項目",exact:true}).click();await sheet.waitFor({state:"hidden"});await page.waitForURL("**tab=services**");
+      await settings.click();await sheet.waitFor({state:"hidden"});await page.waitForURL("**tab=info**");
       await noOverflow(page);assert.deepEqual(errors,[]);assert.equal(requests.filter(r=>r.method!=="GET").length,0);
     }finally{await page.close();}
   }

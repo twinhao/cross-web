@@ -119,7 +119,4 @@
       {date}
       {time}–{timeLabel(minutes(time) + duration)}
     </p>{/if}
-  <p class="text-xs text-muted-foreground">
-    已避開休假、休息與既有預約；送出時會再次確認，避免同時預訂。
-  </p>
 </div>

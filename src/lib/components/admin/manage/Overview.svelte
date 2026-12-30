@@ -84,9 +84,6 @@
   <div class="flex flex-wrap items-end justify-between gap-4">
     <div>
       <h1 class="text-2xl font-semibold tracking-tight">總覽</h1>
-      <p class="mt-2 text-sm leading-6 text-muted-foreground">
-        掌握合作院所、訂閱狀態與平台的成長。
-      </p>
     </div>
     <Button href="/admin/clinics" class="h-10 gap-2 px-5">
       管理院所<ArrowUpRight class="size-4" />
@@ -126,14 +123,6 @@
               <span class="ml-2 text-xs font-normal">
                 間
               </span>
-            </p>
-            <p class="mt-4 text-xs">
-              {[
-                "平台合作院所總數",
-                "已公開提供院所資訊",
-                "有效且未過期的付費訂閱",
-                "需要安排續約的院所",
-              ][i]}
             </p>
           </Card.Content>
         </Card.Root>{/each}

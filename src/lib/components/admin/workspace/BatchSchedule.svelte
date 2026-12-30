@@ -169,7 +169,7 @@
     <div class="flex max-h-[calc(100dvh-2rem)] flex-col">
       <Dialog.Header class="shrink-0 p-6 pr-12">
         <Dialog.Title>批次排班</Dialog.Title><Dialog.Description>
-          以週期樣板或既有七日班表建立安排；先預覽，再確認送出。
+          選好規則先預覽，確認後才會建立。
         </Dialog.Description>
       </Dialog.Header>
       <div class="min-h-0 space-y-4 overflow-y-auto px-6 pb-6">
@@ -247,7 +247,7 @@
                 bind:value={source}
               />
               <p class="text-xs text-muted-foreground">
-                將來源七日的相對日次，重複套用至目標日期範圍。
+                從這天起連續 7 天的班表，會重複套用到目標日期。
               </p>
             </div>
           {:else}<Field.Set>
@@ -329,9 +329,6 @@
         </Field.Set>
         {#if previewCurrent}<section class="rounded-xl border p-3">
             <h3 class="font-medium">預計建立 {items.length} 筆排班</h3>
-            <p class="mt-1 text-xs text-muted-foreground">
-              重複班次及休假由系統在送出時再次判定。
-            </p>
             <ul class="mt-2 max-h-48 space-y-1 overflow-y-auto text-sm">
               {#each items.slice(0, 50) as row, i (i)}<li>
                   {row.date} · {staff.find((s) => s.id === row.staff_id)?.name} ·

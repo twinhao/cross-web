@@ -9,8 +9,7 @@
     List,
     CalendarRange,
     ArrowLeft,
-    ArrowRight,
-  } from "@lucide/svelte";
+    ArrowRight, RefreshCw } from "@lucide/svelte";
   import * as Empty from "#lib/components/ui/empty/index.ts";
   import * as Tabs from "#lib/components/ui/tabs/index.ts";
 
@@ -20,7 +19,7 @@
   import * as Table from "#lib/components/ui/table/index.ts";
 
   import { SvelteURL } from "svelte/reactivity";
-  import { untrack } from "svelte";
+  import { tick, untrack } from "svelte";
   import { page } from "$app/state";
   import { goto } from "$app/navigation";
   import { Button } from "#lib/components/ui/button/index.ts";
@@ -38,7 +37,7 @@
   } from "#lib/admin/scheduling.ts";
   import { getAuth } from "#lib/auth/auth.svelte.ts";
   import { canOperateFacility } from "#lib/auth/roles.ts";
-  import { clinicHref, receptionHref } from "#lib/admin/workspace.ts";
+  import { receptionHref } from "#lib/admin/workspace.ts";
   import { canAccessFeature } from "#lib/feature-access.ts";
   import type { ApiAppointment, ApiStaff, MedicalFacility } from "#lib/types/clinic.ts";
   import AppointmentDialog from "./AppointmentDialog.svelte";
@@ -230,11 +229,19 @@
   function select(a: ApiAppointment) {
     void params({ appointment: a.id });
   }
-  function changeView(v: string) {
-    void params({
-      view: v,
-      end: v === "week" ? addDateDays(startDate, 6) : startDate,
-    });
+  let content = $state<HTMLElement>();
+  async function changeView(v: string) {
+    // 換檢視時內容會先卸載，暫留高度，避免頁面跳回頂端
+    if (content) content.style.minHeight = `${content.offsetHeight}px`;
+    try {
+      await params({
+        view: v,
+        end: v === "week" ? addDateDays(startDate, 6) : startDate,
+      });
+      await tick();
+    } finally {
+      requestAnimationFrame(() => { if (content) content.style.minHeight = ""; });
+    }
   }
 </script>
 
@@ -249,7 +256,6 @@
       </p>
     </div>
     <div class="flex flex-wrap gap-2">
-    {#if workbench}<Button variant="outline" href={clinicHref(facility.id, "appointments")}>完整預約管理</Button>{/if}
     {#if canOperate}<Button
       aria-label="＋ 新增預約"
       class="h-10 gap-2 px-5 shadow-sm"
@@ -261,7 +267,7 @@
     </div>
   </div>
   {@render children?.()}
-  {#if !canOperate}<p class="text-sm text-muted-foreground">目前為唯讀；新增、改期與報到請由櫃檯人員或院所管理員處理。</p>{/if}
+  {#if !canOperate}<p class="text-sm text-muted-foreground">目前為唯讀，操作請洽櫃檯或院所管理員。</p>{/if}
   {#if workbench}<div class="admin-strip grid-cols-4" aria-label="今日預約狀態">
     {#each stats as stat, i (stat.label)}
       {@const value = ["all", "confirmed", "checked_in", "in_progress"][i]}
@@ -287,20 +293,6 @@
           })}
       >
         今天
-      </Button><Button
-        size="sm"
-        variant={startDate === taipeiToday() &&
-        endDate === addDateDays(startDate, 6)
-          ? "secondary"
-          : "outline"}
-        onclick={() =>
-          params({
-            start: taipeiToday(),
-            end: addDateDays(taipeiToday(), 6),
-            view: "week",
-          })}
-      >
-        未來七天
       </Button><Button
         size="sm"
         variant="outline"
@@ -343,9 +335,9 @@
     <div
       class={workbench
         ? "grid grid-cols-[minmax(0,1fr)_auto] gap-3"
-        : "grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3 sm:grid-cols-3 xl:grid-cols-[minmax(0,1.5fr)_repeat(5,minmax(0,1fr))]"}
+        : "grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3 sm:grid-cols-4"}
     >
-      <div class="space-y-1">
+      <div class={workbench ? "space-y-1" : "space-y-1 sm:col-span-2"}>
         <Field.Label for="appointments-search" class={workbench ? "sr-only" : "sr-only text-xs text-muted-foreground sm:not-sr-only"}>
           搜尋客戶
         </Field.Label><Input
@@ -354,7 +346,7 @@
           placeholder="姓名或電話"
         />
       </div>
-      {#if workbench}<div class="flex items-end sm:justify-end"><Button variant="outline" aria-expanded={showFilters} onclick={() => showFilters = !showFilters}>{showFilters ? "收合篩選" : "更多篩選"}{filterCount ? `（${filterCount}）` : ""}</Button></div>{:else}<div class="flex items-end sm:hidden"><Button variant="outline" aria-expanded={showFilters} onclick={() => (showFilters = !showFilters)}>{showFilters ? "收合篩選" : "更多篩選"}{filterCount ? `（${filterCount}）` : ""}</Button></div>
+      {#if workbench}<div class="flex items-end sm:justify-end"><Button variant="outline" aria-expanded={showFilters} onclick={() => showFilters = !showFilters}>{showFilters ? "收合篩選" : "更多篩選"}{filterCount ? `（${filterCount}）` : ""}</Button></div>{:else}<div class="flex items-end sm:order-1"><Button variant="outline" aria-expanded={showFilters} onclick={() => (showFilters = !showFilters)}>{showFilters ? "收合篩選" : "更多篩選"}{filterCount ? `（${filterCount}）` : ""}</Button></div>
       <!-- 手機平常用上方的今天／前後一日切換，日期欄收進更多篩選 -->
       <div class={showFilters ? "col-span-2 space-y-1 sm:col-span-1" : "hidden space-y-1 sm:block"}>
         <Field.Label for="appointments-start" class="text-xs font-normal text-muted-foreground">
@@ -374,8 +366,8 @@
       {/if}
       {#if view === "list" && !workbench}<div
           class={showFilters
-            ? "col-span-2 space-y-1 sm:col-span-1"
-            : "hidden space-y-1 sm:block"}
+            ? "col-span-2 space-y-1 sm:order-2 sm:col-span-1"
+            : "hidden"}
         >
           <Field.Label for="appointments-end" class="text-xs font-normal text-muted-foreground">
             結束日期
@@ -391,10 +383,8 @@
         </div>{/if}
       <div
         class={showFilters
-          ? workbench ? "col-span-2 space-y-1" : "col-span-2 space-y-1 sm:col-span-1"
-          : workbench
-            ? "hidden"
-            : "hidden space-y-1 sm:block"}
+          ? workbench ? "col-span-2 space-y-1" : "col-span-2 space-y-1 sm:order-2 sm:col-span-1"
+          : "hidden"}
       >
         <Field.Label for="appointments-status" class="text-xs font-normal text-muted-foreground">
           預約狀態
@@ -415,10 +405,8 @@
       </div>
       <div
         class={showFilters
-          ? workbench ? "col-span-2 space-y-1" : "col-span-2 space-y-1 sm:col-span-1"
-          : workbench
-            ? "hidden"
-            : "hidden space-y-1 sm:block"}
+          ? workbench ? "col-span-2 space-y-1" : "col-span-2 space-y-1 sm:order-2 sm:col-span-1"
+          : "hidden"}
       >
         <Field.Label for="appointments-staff" class="text-xs font-normal text-muted-foreground">
           服務人員
@@ -439,10 +427,8 @@
       </div>
       <div
         class={showFilters
-          ? workbench ? "col-span-2 space-y-1" : "col-span-2 space-y-1 sm:col-span-1"
-          : workbench
-            ? "hidden"
-            : "hidden space-y-1 sm:block"}
+          ? workbench ? "col-span-2 space-y-1" : "col-span-2 space-y-1 sm:order-2 sm:col-span-1"
+          : "hidden"}
       >
         <Field.Label for="appointments-service" class="text-xs font-normal text-muted-foreground">
           服務項目
@@ -506,15 +492,18 @@
       </p>
       <Button
         variant="ghost"
-        size="sm"
+        size="icon"
+        class="size-9"
+        aria-label={loading ? "更新中…" : "重新整理預約"}
+        title="重新整理預約"
         disabled={loading}
         onclick={() => revision++}
       >
-        {loading ? "更新中…" : "重新整理預約"}
+        <RefreshCw class="size-4 {loading ? 'animate-spin motion-reduce:animate-none' : ''}" aria-hidden="true" />
       </Button>
     </div>
   </Card.Root>
-  <Tabs.Content value={view} class="space-y-5">
+  <div bind:this={content}><Tabs.Content value={view} class="space-y-5">
     {#if message}<p
         role="status"
         class="rounded-xl bg-primary/10 p-3 text-sm text-primary"
@@ -720,7 +709,7 @@
         {/if}
       </div>
     {/if}
-  </Tabs.Content>
+  </Tabs.Content></div>
 </Tabs.Root>
 {#if canOperate}<BookingDialog
   bind:open={

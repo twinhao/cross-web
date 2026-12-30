@@ -163,9 +163,6 @@
     return url.pathname + url.search;
   }
   const settingsPanels = $derived(SETTINGS_PANELS.filter(key => key !== "announcements" || canManageGallery));
-  const settingsNavigation = $derived(settingsPanels.map(key => ({
-    key, label: key === "info" ? "基本資料" : PANEL_LABELS[key], href: hrefFor(key),
-  })));
 </script>
 
 <div class="cross-admin min-h-dvh">
@@ -173,7 +170,7 @@
     heading={heading ?? "院所工作區"}
     facilityName={facility?.name ?? ""}
     {system}
-    activeKey={tab === "stats"
+    activeKey={SETTINGS_PANELS.includes(tab) ? "info" : tab === "stats"
         ? "analytics"
         : tab}
     groups={[
@@ -200,7 +197,6 @@
           .map((item) => ({
             ...item,
             href: item.key === "subscription" ? item.href : hrefFor(item.key),
-            ...(item.key === "info" ? { children: settingsNavigation } : {}),
           })),
       },
     ]}

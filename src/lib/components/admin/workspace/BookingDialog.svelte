@@ -154,6 +154,10 @@
       clearTimeout(timer);
     };
   });
+  // 只有一位能承接時直接帶入，少點一次
+  $effect(() => {
+    if (!staffId && people.length === 1) staffId = people[0].id;
+  });
   async function submit(e: SubmitEvent) {
     e.preventDefault();
     if (!canSubmit) return;
@@ -201,9 +205,7 @@
       class="flex max-h-[calc(100dvh-2rem)] min-h-0 flex-col"
     >
       <Dialog.Header class="shrink-0 p-6 pr-12">
-        <Dialog.Title>新增預約</Dialog.Title><Dialog.Description>
-          為電話或現場客戶安排服務、人員與可用時段。
-        </Dialog.Description>
+        <Dialog.Title>新增預約</Dialog.Title><Dialog.Description class="sr-only">電話或現場客戶的預約</Dialog.Description>
       </Dialog.Header>
       <div class="min-h-0 space-y-5 overflow-y-auto px-6 pb-6">
         {#if loading}<AdminSkeleton
@@ -268,7 +270,6 @@
             {#if chosen}<div class="space-y-2 rounded-xl bg-primary/5 p-3 text-sm" role="status">
                 <p>已選擇既有客戶：<strong>{chosen.name}</strong></p>
                 <p class="text-muted-foreground">{chosen.phone || "未填電話"}{#if chosen.national_id_last4} · 證號末四碼 {chosen.national_id_last4}{/if}</p>
-                <p>本次沿用此客戶紀錄，免再輸入完整證號。</p>
                 <Button type="button" variant="ghost" size="sm" onclick={() => {
                   chosen = null; name = ""; phone = ""; gender = ""; nationalId = "";
                 }}>更換客戶</Button>

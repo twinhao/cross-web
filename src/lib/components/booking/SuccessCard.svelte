@@ -10,7 +10,7 @@
   const formatted=$derived(formatAppointmentDateTime(booking.appointment_datetime));
 </script>
 <div class="space-y-6 px-4">
-  <div class="space-y-3 py-4 text-center"><span class="mx-auto flex size-12 items-center justify-center rounded-full" style:background-color={primaryColor} style:color={inkOn(primaryColor)}><Check class="size-6"/></span><h1 class="text-2xl font-semibold tracking-tight">{t("預約成功")}</h1><p class="text-sm leading-6 text-muted-foreground">{t("已為你安排好時間，以下是本次預約資訊。")}</p><p class="text-xs text-muted-foreground">{t("預約編號")} <span class="font-mono text-foreground">{booking.booking_number}</span></p></div>
+  <div class="space-y-3 py-4 text-center"><span class="mx-auto flex size-12 items-center justify-center rounded-full" style:background-color={primaryColor} style:color={inkOn(primaryColor)}><Check class="size-6"/></span><h1 class="text-2xl font-semibold tracking-tight">{t("預約成功")}</h1><p class="text-xs text-muted-foreground">{t("預約編號")} <span class="font-mono text-foreground">{booking.booking_number}</span></p></div>
   <Card class="gap-0 overflow-hidden rounded-2xl py-0 shadow-none">
     <div class="border-b p-5"><h2 class="font-semibold leading-6">{booking.clinic.name}</h2>{#if booking.clinic.address}<a href={`https://maps.google.com/?q=${encodeURIComponent(booking.clinic.address)}`} target="_blank" rel="noopener noreferrer" class="mt-2 flex items-start gap-1.5 text-xs leading-5 text-muted-foreground"><MapPin class="mt-0.5 size-3.5 shrink-0"/>{booking.clinic.address}</a>{/if}</div>
     <div class="p-5" style:background-color={primaryColor} style:color={inkOn(primaryColor)}><p class="text-base font-medium">{formatted.date}</p><p class="mt-1 text-5xl font-bold tabular-nums">{formatted.time}</p></div>

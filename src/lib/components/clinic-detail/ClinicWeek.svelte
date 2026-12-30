@@ -49,7 +49,6 @@
 {#if service}
 	<section aria-labelledby="week-title" class="home-container pt-8 sm:pt-10">
 		<h2 id="week-title" class="text-2xl font-bold tracking-tight sm:text-3xl">{t("挑一個你方便的時間")}</h2>
-		<p class="mt-2 text-sm leading-6 text-muted-foreground">{t("點時段就能接著確認資料，送出前都可以修改。")}</p>
 		<div class="mt-5 rounded-3xl border bg-card p-4 sm:p-6">
 			{#if services.length > 1}<div role="group" aria-label={t("想預約的服務")} class="mb-5 flex gap-2 overflow-x-auto border-b p-1 pb-5">
 					{#each services as item, i (i)}<Button variant={item.id === service.id ? "default" : "outline"} class="min-h-11 shrink-0" aria-pressed={item.id === service.id} onclick={() => (chosen = item.id)}>{item.name}</Button>{/each}

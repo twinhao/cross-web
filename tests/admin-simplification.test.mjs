@@ -27,8 +27,9 @@ test('今日固定當日清單，精簡上線提示不擋住首筆客戶，狀�
   await page.screenshot({path:`${evidence}/today-${width}.png`,animations:'disabled'});
   await page.getByRole('button',{name:/待報到/}).click();await page.waitForURL(u=>u.searchParams.get('status')==='confirmed');
   assert.equal(await page.getByRole('button',{name:'測試客人2',exact:true}).filter({visible:true}).count(),0);
-  await page.getByRole('link',{name:'完整預約管理',exact:true}).click();
-  await page.getByRole('button',{name:'未來七天',exact:true}).waitFor();
+  assert.equal(await page.getByRole('link',{name:'完整預約管理',exact:true}).count(),0);
+  await page.getByRole('link',{name:/^預約(管理)?$/}).filter({visible:true}).first().click();
+  await page.getByRole('tablist',{name:'預約檢視方式',exact:true}).waitFor();
   assert.deepEqual(errors,[]);
  }finally{await page.close();}}
 });
@@ -53,6 +54,7 @@ test('人員日曆包含沒有預約的人員，全空日期也保留欄位；�
  try{await page.goto(preview.origin+path('appointments')+'&view=day');await page.getByRole('alert').getByText('虛構：人員暫時無法載入').waitFor();failRoster=false;await page.getByRole('button',{name:'重試人員名單',exact:true}).click();
   const calendar=page.getByLabel('依人員排列的當日時間表',{exact:true});
   await calendar.getByRole('heading',{name:/陳治療師（虛構）/}).waitFor();
+  await page.getByRole('button',{name:/更多篩選/}).click();
   assert.equal(await page.getByLabel('服務人員',{exact:true}).locator('option[value="staff-2"]').count(),1);
   await page.getByLabel('服務人員',{exact:true}).selectOption('staff-2');
   await calendar.getByRole('heading',{name:/陳治療師（虛構）/}).waitFor();await calendar.getByText('無預約',{exact:true}).waitFor();

@@ -33,7 +33,7 @@
 <Button variant="outline" onclick={edit}>設定常用時段</Button>
 <Dialog.Root bind:open>
   <Dialog.Content class="admin-dialog" showCloseButton={!busy} onInteractOutside={e => { if (busy) e.preventDefault(); }} onEscapeKeydown={e => { if (busy) e.preventDefault(); }}>
-    <Dialog.Header><Dialog.Title>院所常用時段</Dialog.Title><Dialog.Description>新增單日或批次排班時自動帶入，個別日期仍可修改。儲存只更新預設值，不會改動既有班表、營業時間或預約。</Dialog.Description></Dialog.Header>
+    <Dialog.Header><Dialog.Title>院所常用時段</Dialog.Title><Dialog.Description>之後新增班次時自動帶入，不會改動已排好的班表。</Dialog.Description></Dialog.Header>
     {#if error}<p role="alert" class="rounded-xl bg-destructive/10 p-3 text-sm text-destructive">{error}</p>{#if !ready}<Button variant="outline" disabled={loading || busy} onclick={edit}>重新讀取</Button>{/if}{/if}
     {#if loading}<AdminSkeleton label="正在讀取院所設定…" variant="form" />{:else}
       <div class="space-y-4">

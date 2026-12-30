@@ -38,7 +38,6 @@
 	<div class="space-y-6">
 		<div class="space-y-1">
 			<h2 class="text-2xl font-bold tracking-tight text-foreground">{t("選擇服務項目")}</h2>
-			<p class="text-sm text-muted-foreground">{t("請選擇您本次想預約的服務")}</p>
 		</div>
 
 		<!-- 分類名稱不重複（物件鍵）；服務清單來自後端，不以 id 當 key（重複 id 時 keyed each 會丟錯，舊版 React 只警告） -->

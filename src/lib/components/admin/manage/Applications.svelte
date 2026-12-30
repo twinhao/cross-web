@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Hint from "#lib/components/ui/hint/Hint.svelte";
   import AdminEmpty from "../layout/AdminEmpty.svelte";
   import AdminSkeleton from "../layout/AdminSkeleton.svelte";
   import * as Dialog from "#lib/components/ui/dialog/index.ts";
@@ -106,10 +107,7 @@
 
 <div class="space-y-5">
   <div>
-    <h1 class="text-2xl font-semibold tracking-tight">新加入院所</h1>
-    <p class="mt-1 text-sm text-muted-foreground">
-      院所驗證信箱後即自動開通並開始試用，不需審核；這裡可查看聯絡資料並跟進。
-    </p>
+    <div class="flex items-center gap-2"><h1 class="text-2xl font-semibold tracking-tight">新加入院所</h1><Hint label="需要審核嗎" text="不用。院所驗證信箱後就會自動開通並開始試用，這裡用來查看聯絡資料並跟進。" /></div>
   </div>
   <nav aria-label="申請狀態" class="flex flex-wrap gap-2">
     {#each Object.entries(labels) as [key, label] (key)}<Button

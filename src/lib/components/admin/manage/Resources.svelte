@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Hint from "#lib/components/ui/hint/Hint.svelte";
   import { getAuth } from "#lib/auth/auth.svelte.ts";
   import { canManageFacility } from "#lib/auth/roles.ts";
   import AdminEmpty from "../layout/AdminEmpty.svelte";
@@ -100,12 +101,9 @@
 
 <div class="space-y-4">
   <div class="flex flex-wrap items-center justify-between gap-3">
-    <h2 class="font-semibold">診間與設備</h2>
+    <div class="flex items-center gap-2"><h2 class="font-semibold">診間與設備</h2><Hint label="診間和儀器怎麼排" text="每一間、每一台各建一筆，同類的放同一個分類，例如三間「治療室」。服務勾選需要的分類後，預約會自動分配當時有空的一台，不會重複。" /></div>
     {#if canManage}<div class="flex flex-wrap gap-2"><Button variant="outline" href={clinicHref(facilityId, "services")}>設定服務需求</Button><Button onclick={() => edit(null)}>新增診間或設備</Button></div>{/if}
   </div>
-  <p class="text-sm leading-6 text-muted-foreground">
-    每間診間、每台儀器各建一筆，同一種類放在同一個分類（例如三間「治療室」）。在服務項目勾選需要的分類後，預約會自動分配當時有空的一台，同一台不會被重複預約。
-  </p>
   {#if !canManage}<p class="text-sm text-muted-foreground">資料為唯讀，修改請洽院所管理員。</p>{/if}
   <Feedback error={loadError || error} {message} />
   {#if loading}<AdminSkeleton label="載入診間與設備中…" variant="list" />
@@ -147,7 +145,7 @@
         <Field.Label for={`${formId}-category`} class="text-sm font-medium">分類</Field.Label>
         <Input id={`${formId}-category`} bind:value={category} required maxlength={50} list={`${formId}-categories`} placeholder="例如：治療室、皮秒雷射" aria-describedby={`${formId}-category-hint`} />
         <datalist id={`${formId}-categories`}>{#each categories as c (c)}<option value={c}></option>{/each}</datalist>
-        <p id={`${formId}-category-hint`} class="text-xs leading-6 text-muted-foreground">同分類的任何一台有空即可承接預約。</p>
+        <p id={`${formId}-category-hint`} class="text-xs leading-6 text-muted-foreground">同類的填一樣，任何一台有空就能接。</p>
       </Field.Field>
     </Field.Set>
     <Dialog.Footer class="admin-dialog-footer">

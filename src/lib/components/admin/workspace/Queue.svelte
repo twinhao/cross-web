@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Hint from "#lib/components/ui/hint/Hint.svelte";
   import { statusTone } from "./status-tone.ts";
   import { getAuth } from "#lib/auth/auth.svelte.ts";
   import { canOperateFacility } from "#lib/auth/roles.ts";
@@ -112,6 +113,17 @@
   function appointmentHref(appointment: QueueAppointmentItem) {
     return clinicHref(facility.id, "appointments", { start: date, end: date, view: "list", appointment: appointment.id });
   }
+  const finishingGroup = $derived(groups.find(group => group.serving.some(a => a.id === finishing?.id)));
+  const upNext = $derived(finishingGroup?.serving.length === 1 ? finishingGroup.waiting[0] : undefined);
+  /** 完成後直接叫下一位；完成失敗或名單已變動時停在完成，不會誤叫。 */
+  async function finishAndCallNext() {
+    if (!finishing || !finishingGroup || !upNext) return;
+    const staffId = finishingGroup.staff_id, expected = upNext.id;
+    await act("complete", finishing);
+    const group = groups.find(item => item.staff_id === staffId);
+    if (error || !group || group.serving.length || group.waiting[0]?.id !== expected) return;
+    await act("call-next", group.waiting[0], group);
+  }
   async function act(kind: "check-in" | "call-next" | "complete" | "defer" | "return", appointment: QueueAppointmentItem, group?: QueueGroup) {
     if (disabled || !canOperate) return;
     if (date !== taipeiToday()) { today = taipeiToday(); error = "現場操作請回到今天的接待名單。"; return; }
@@ -149,13 +161,13 @@
 {#snippet number(appointment: QueueAppointmentItem, tone: string)}<span class="grid h-16 min-w-16 shrink-0 place-items-center rounded-2xl px-2 text-4xl leading-none font-semibold tracking-tight tabular-nums {tone}" aria-label={appointment.queue_number == null ? "尚未配號" : `${appointment.queue_number} 號`}>{appointment.queue_number ?? "—"}</span>{/snippet}
 
 <div class="min-w-0 space-y-5 break-words">
-  <div class="flex flex-wrap items-start justify-between gap-3"><div><h1 class="text-2xl font-semibold tracking-tight">叫號與報到</h1><p class="mt-2 text-sm leading-6 text-muted-foreground">現場報到、叫號與完成服務集中在這裡。改期、取消與完整紀錄請至預約管理。</p></div><Button href={recordsHref} variant="ghost" class="min-h-11">預約與紀錄<ArrowUpRight class="size-4" /></Button></div>
+  <div class="flex flex-wrap items-start justify-between gap-3"><div><div class="flex items-center gap-2"><h1 class="text-2xl font-semibold tracking-tight">叫號與報到</h1><Hint label="叫號怎麼運作" text="客人到了先按報到，再依號碼叫號。叫了沒來就按過號，可以延後幾位再叫，或先暫停等人回來，號碼都不會變。改期和取消在預約管理。" /></div></div></div>
   {#if !canOperate}<p class="rounded-xl border p-4 text-sm text-muted-foreground">叫號與報到需由櫃檯人員或院所管理員操作；目前帳號可從預約管理查看服務狀態。</p>
   {:else if !allowed}<Card.Root class="gap-0 space-y-3 p-6 shadow-sm"><h2 class="font-semibold">叫號與報到需標準方案以上</h2><p class="text-sm text-muted-foreground">{subscriptionWarning(facility) ?? "請至訂閱頁查看開通條件。"}</p><Button href={subscriptionHref}>查看我的訂閱</Button></Card.Root>
   {:else}
     <div class="flex flex-wrap items-center gap-2"><p class="mr-auto text-base font-semibold">{live ? "今天 · " : "接待紀錄 · "}{date}</p><Button variant="ghost" class="min-h-11" onclick={() => chooseDate = !chooseDate} disabled={!!pending}><CalendarDays class="size-4" />查詢日期</Button>{#if !live}<Button variant="outline" class="min-h-11" disabled={!!pending} onclick={() => setDate(taipeiToday())}>回到今天</Button>{/if}<Button variant="outline" size="icon" class="size-11" disabled={loading || !!pending} aria-label="重新讀取接待名單" onclick={() => revision++}><RefreshCw class="size-4" /></Button></div>
     {#if chooseDate}<div class="flex flex-wrap items-center gap-3"><label for={`${instanceId}-date`} class="text-sm">接待日期</label><DateInput id={`${instanceId}-date`} value={date} onchange={event => setDate(event.currentTarget.value)} disabled={!!pending} class="w-44" /></div>{/if}
-    {#if !live}<p role="status" class="rounded-xl border bg-muted/30 p-3 text-sm">目前為日期查詢，現場操作請回到今天。已結束紀錄可從「預約與紀錄」查看。</p>{/if}
+    {#if !live}<p role="status" class="rounded-xl border bg-muted/30 p-3 text-sm">正在查看其他日期，回到今天才能操作。</p>{/if}
     {#if error}<div role="alert" class="space-y-2 rounded-xl bg-destructive/10 p-3 text-sm text-destructive"><p>{error}</p>{#if board}<p>以下保留上次名單，重新讀取成功後才能繼續操作。</p>{/if}<Button variant="outline" class="min-h-11" disabled={loading || !!pending} onclick={() => revision++}>重新讀取名單</Button></div>{/if}
     {#if message}<p role="status" class="rounded-xl bg-primary/10 p-3 text-sm">{message}</p>{/if}
     <Tabs.Root value={view} onValueChange={setView} class="gap-4">
@@ -176,34 +188,34 @@
             {#each groups.filter(group => group.waiting.length || group.serving.length || group.deferred.length) as group (group.staff_id ?? "none")}<Card.Root class="gap-0 overflow-hidden py-0 shadow-sm">
               <div class="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-4"><h2 class="text-lg font-semibold">{group.staff_name ?? "未指定人員"}</h2><p class="text-sm text-muted-foreground">候診 {group.waiting.length} 位 · 服務中 {group.serving.length} 位{group.deferred.length ? ` · 過號 ${group.deferred.length} 位` : ""}</p></div>
               <div class="space-y-3 p-4"><h3 class="text-sm font-medium">服務中</h3>{#each group.serving as appointment (appointment.id)}<div id={`${instanceId}-${appointment.id}`} tabindex="-1" class="flex flex-wrap items-center gap-3 rounded-2xl bg-event-sky p-3 [&_p]:text-foreground outline-none focus:ring-2 focus:ring-primary">{@render number(appointment, statusTone("in_progress"))}{@render person(appointment)}<div class="flex w-full justify-end gap-2 sm:w-auto"><Button variant="outline" class="min-h-11 bg-card! font-semibold" disabled={disabled} aria-label={`完成${appointment.patient_name}的服務`} onclick={() => finishing = appointment}>完成服務</Button><Button variant="ghost" class="min-h-11" disabled={disabled} aria-label={`將${appointment.patient_name}標記過號`} onclick={() => openDefer(appointment)}>過號</Button></div></div>{:else}<p class="text-sm text-muted-foreground">目前沒有服務中的客戶。</p>{/each}</div>
-              <div class="border-t p-4"><h3 class="mb-3 text-sm font-medium">候診中</h3><p class="mb-3 text-xs leading-5 text-muted-foreground">依號碼先後叫號；叫號未到可標記過號，延後幾位再叫，或先暫停等客人回來，號碼都不變。</p><ul class="space-y-2" aria-label={`${group.staff_name ?? "未指定人員"}候診名單`}>{#each group.waiting as appointment, index (appointment.id)}<li id={`${instanceId}-${appointment.id}`} tabindex="-1" class="flex flex-wrap items-center gap-3 rounded-xl border p-3 outline-none focus:ring-2 focus:ring-primary {focusId === appointment.id ? 'border-primary/40 bg-primary/5' : ''}">{@render number(appointment, statusTone("checked_in"))}{@render person(appointment)}{#if appointment.queue_position != null}<span class="rounded-full bg-event-rose px-2.5 py-1 text-xs font-medium">過號延後</span>{/if}{#if index === 0}<div class="flex w-full justify-end gap-2 sm:w-auto"><Button class="min-h-11" disabled={disabled || !!group.serving.length} aria-label={`叫${appointment.patient_name}開始服務`} onclick={() => act("call-next", appointment, group)}>{pending.startsWith('call-next:') ? "叫號中…" : "叫下一位"}</Button><Button variant="ghost" class="min-h-11" disabled={disabled} aria-label={`將${appointment.patient_name}標記過號`} onclick={() => openDefer(appointment)}>過號</Button></div>{/if}</li>{:else}<li class="py-2 text-sm text-muted-foreground">目前沒有已報到的候診客戶。</li>{/each}</ul>{#if group.serving.length && group.waiting.length}<p class="mt-3 text-xs leading-5 text-muted-foreground">請先完成目前服務，再叫下一位；叫號後會列為服務中。</p>{/if}</div>
-              {#if group.deferred.length}<div class="border-t p-4"><h3 class="text-sm font-medium">過號暫停</h3><p class="mt-2 text-xs leading-5 text-muted-foreground">先繼續服務其他客戶，返回後再加入候診；過號不會列為未到或已完成。</p><ul class="mt-3 space-y-2" aria-label={`${group.staff_name ?? "未指定人員"}過號名單`}>{#each group.deferred as appointment (appointment.id)}<li id={`${instanceId}-${appointment.id}`} tabindex="-1" class="flex flex-wrap items-center gap-3 rounded-xl border border-dashed p-3 outline-none focus:ring-2 focus:ring-primary">{@render number(appointment, statusTone("checked_in", true))}{@render person(appointment)}<Button variant="outline" class="min-h-11" disabled={disabled} aria-label={`確認${appointment.patient_name}已返回`} onclick={() => act("return", appointment)}>已返回</Button></li>{/each}</ul></div>{/if}
+              <div class="border-t p-4"><h3 class="mb-3 text-sm font-medium">候診中</h3><ul class="space-y-2" aria-label={`${group.staff_name ?? "未指定人員"}候診名單`}>{#each group.waiting as appointment, index (appointment.id)}<li id={`${instanceId}-${appointment.id}`} tabindex="-1" class="flex flex-wrap items-center gap-3 rounded-xl border p-3 outline-none focus:ring-2 focus:ring-primary {focusId === appointment.id ? 'border-primary/40 bg-primary/5' : ''}">{@render number(appointment, statusTone("checked_in"))}{@render person(appointment)}{#if appointment.queue_position != null}<span class="rounded-full bg-event-rose px-2.5 py-1 text-xs font-medium">過號延後</span>{/if}{#if index === 0}<div class="flex w-full justify-end gap-2 sm:w-auto"><Button class="min-h-11" disabled={disabled || !!group.serving.length} aria-label={`叫${appointment.patient_name}開始服務`} onclick={() => act("call-next", appointment, group)}>{pending.startsWith('call-next:') ? "叫號中…" : "叫下一位"}</Button><Button variant="ghost" class="min-h-11" disabled={disabled} aria-label={`將${appointment.patient_name}標記過號`} onclick={() => openDefer(appointment)}>過號</Button></div>{/if}</li>{:else}<li class="py-2 text-sm text-muted-foreground">目前沒有已報到的候診客戶。</li>{/each}</ul>{#if group.serving.length && group.waiting.length}<p class="mt-3 text-xs leading-5 text-muted-foreground">先完成目前服務，才能叫下一位。</p>{/if}</div>
+              {#if group.deferred.length}<div class="border-t p-4"><h3 class="text-sm font-medium">過號暫停</h3><ul class="mt-3 space-y-2" aria-label={`${group.staff_name ?? "未指定人員"}過號名單`}>{#each group.deferred as appointment (appointment.id)}<li id={`${instanceId}-${appointment.id}`} tabindex="-1" class="flex flex-wrap items-center gap-3 rounded-xl border border-dashed p-3 outline-none focus:ring-2 focus:ring-primary">{@render number(appointment, statusTone("checked_in", true))}{@render person(appointment)}<Button variant="outline" class="min-h-11" disabled={disabled} aria-label={`確認${appointment.patient_name}已返回`} onclick={() => act("return", appointment)}>已返回</Button></li>{/each}</ul></div>{/if}
             </Card.Root>{:else}{#if !error}<AdminEmpty title="目前沒有候診或服務中的客戶" description="到院後先報到，客戶就會出現在這裡。">{#if arrivals}<Button class="min-h-11" onclick={() => setView('arrivals')}>前往報到</Button>{/if}</AdminEmpty>{/if}{/each}
           {/if}
         {/if}
       </Tabs.Content>
     </Tabs.Root>
-    <p class="text-xs leading-5 text-muted-foreground">每 10 秒更新{updated ? ` · 最後更新 ${updated}` : ""}{ended ? ` · 本日已結束 ${ended} 筆，請至預約與紀錄查詢` : ""}</p>
+    <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground"><p>{updated ? `最後更新 ${updated}` : ""}{ended ? ` · 已結束 ${ended} 筆` : ""}</p><Button href={recordsHref} variant="ghost" size="sm" class="min-h-11">預約與紀錄<ArrowUpRight class="size-4" /></Button></div>
   {/if}
 </div>
 <Dialog.Root open={!!finishing} onOpenChange={value => { if (!value && !pending) finishing = null; }}>
   <Dialog.Content class="admin-dialog" showCloseButton={!pending} onInteractOutside={event => { if (pending) event.preventDefault(); }} onEscapeKeydown={event => { if (pending) event.preventDefault(); }}>
-    <Dialog.Header><Dialog.Title>確認完成服務</Dialog.Title><Dialog.Description>{finishing?.patient_name} · {date} {finishing?.appointment_time.slice(0, 5)}。確認實際服務已結束後，再完成這筆紀錄。</Dialog.Description></Dialog.Header>
+    <Dialog.Header><Dialog.Title>確認完成服務</Dialog.Title><Dialog.Description>{finishing?.patient_name} · {date} {finishing?.appointment_time.slice(0, 5)}</Dialog.Description></Dialog.Header>
     {#if error}<Feedback {error} /><Button variant="outline" class="min-h-11" disabled={loading || !!pending} onclick={() => revision++}>重新讀取名單</Button>{/if}
-    <Dialog.Footer class="admin-dialog-footer"><Button variant="outline" class="min-h-11" disabled={!!pending} onclick={() => finishing = null}>返回現場接待</Button><Button class="min-h-11" disabled={disabled} onclick={() => finishing && act("complete", finishing)}>{pending ? "處理中…" : "確認完成服務"}</Button></Dialog.Footer>
+    <Dialog.Footer class="admin-dialog-footer"><Button variant="outline" class="min-h-11" disabled={!!pending} onclick={() => finishing = null}>返回現場接待</Button><Button variant={upNext ? "secondary" : "default"} class="min-h-11" disabled={disabled} onclick={() => finishing && act("complete", finishing)}>{pending ? "處理中…" : "確認完成服務"}</Button>{#if upNext}<Button class="min-h-11" disabled={disabled} onclick={finishAndCallNext}>完成並叫 {upNext.queue_number ?? ""} 號</Button>{/if}</Dialog.Footer>
   </Dialog.Content>
 </Dialog.Root>
 
 <Dialog.Root open={!!deferring} onOpenChange={value => { if (!value && !pending) deferring = null; }}>
   <Dialog.Content class="admin-dialog" showCloseButton={!pending} onInteractOutside={event => { if (pending) event.preventDefault(); }} onEscapeKeydown={event => { if (pending) event.preventDefault(); }}>
-    <Dialog.Header><Dialog.Title>確認標記過號</Dialog.Title><Dialog.Description>{deferring?.patient_name} · {deferring?.queue_number ?? "—"} 號。確認叫號未到，讓其他客戶先接續。</Dialog.Description></Dialog.Header>
+    <Dialog.Header><Dialog.Title>確認標記過號</Dialog.Title><Dialog.Description>{deferring?.patient_name} · {deferring?.queue_number ?? "—"} 號</Dialog.Description></Dialog.Header>
     <RadioGroup.Root bind:value={delay} aria-label="過號後的安排" disabled={!!pending} class="gap-2">
       {#each delays as n (n)}
         <label class="flex min-h-14 cursor-pointer items-center gap-3 rounded-xl border px-4 py-2 has-data-[state=checked]:border-primary has-data-[state=checked]:bg-primary/5"><RadioGroup.Item value={String(n)} aria-label={`延後 ${n} 位`} /><span class="flex-1 font-medium">延後 {n} 位</span><span class="text-sm text-muted-foreground">排在 {others[n - 1].queue_number ?? "—"} 號之後</span></label>
       {/each}
       <label class="flex min-h-14 cursor-pointer items-center gap-3 rounded-xl border px-4 py-2 has-data-[state=checked]:border-primary has-data-[state=checked]:bg-primary/5"><RadioGroup.Item value="0" aria-label="先暫停" /><span class="flex-1 font-medium">先暫停</span><span class="text-sm text-muted-foreground">回來時再按「已返回」</span></label>
     </RadioGroup.Root>
-    <p class="text-sm text-muted-foreground">號碼與報到紀錄都保留，不會列為未到或已完成。</p>
+    <p class="text-sm text-muted-foreground">號碼會保留，不算未到。</p>
     {#if error}<Feedback {error} /><Button variant="outline" class="min-h-11" disabled={loading || !!pending} onclick={() => { deferring = null; revision++; }}>重新讀取名單</Button>{/if}
     <Dialog.Footer class="admin-dialog-footer"><Button variant="outline" class="min-h-11" disabled={!!pending} onclick={() => deferring = null}>返回現場接待</Button><Button class="min-h-11" disabled={disabled} onclick={() => deferring && act("defer", deferring)}>確認過號</Button></Dialog.Footer>
   </Dialog.Content>

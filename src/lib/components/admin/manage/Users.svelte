@@ -123,9 +123,6 @@
   <div class="flex flex-wrap items-center justify-between gap-3">
     <div>
       <h1 class="text-2xl font-semibold tracking-tight">使用者管理</h1>
-      <p class="mt-1 text-sm text-muted-foreground">
-        管理後台員工、院所綁定與民眾會員。
-      </p>
     </div>
     {#if tab === "staff"}<Button
         disabled={loading || !!error}

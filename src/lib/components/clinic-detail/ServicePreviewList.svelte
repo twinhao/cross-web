@@ -36,7 +36,6 @@
 
 {#if services.length > 0}
 	<SectionCard icon={Sparkles} title={t("服務項目")} class={className}>
-		<p class="mb-6 text-sm leading-7 text-muted-foreground">{t("先了解服務內容與預留時間，再安排適合你的到訪。")}</p>
 		<div class="space-y-6">
 			{#each grouped as [category, categoryServices] (category)}
 				<div>

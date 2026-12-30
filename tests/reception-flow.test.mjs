@@ -122,7 +122,7 @@ test('查詢其他日期唯讀，員工不能操作現場接待，歷史紀錄�
   sameStaff(state); state.appointments.forEach(a => { a.appointment_date = '2026-10-22'; });
   try {
     await page.goto(preview.origin + path({ queue_date: '2026-10-22', queue_view: 'arrivals' }));
-    await page.getByText('目前為日期查詢，現場操作請回到今天。已結束紀錄可從「預約與紀錄」查看。', { exact: true }).waitFor();
+    await page.getByText('正在查看其他日期，回到今天才能操作。', { exact: true }).waitFor();
     assert(await page.getByRole('button', { name: '為測試客人1報到', exact: true }).isDisabled());
     await page.getByRole('link', { name: '預約與紀錄', exact: true }).click();
     await page.getByRole('button', { name: '測試客人1', exact: true }).click();
@@ -169,9 +169,7 @@ test('過號可先服務其他人，隔幾位返回仍保留號碼且不打斷�
       assert.equal(await page.getByRole('button', { name: '確認測試客人1已返回', exact: true }).count(), 0);
       if (evidence) await page.screenshot({ path: `${evidence}/${width}-returned.png`, fullPage: true });
       await page.getByRole('button', { name: '完成測試客人3的服務', exact: true }).click();
-      await page.getByRole('button', { name: '確認完成服務', exact: true }).click();
-      await page.getByRole('status').getByText('測試客人3 的服務已完成。', { exact: true }).waitFor();
-      await next.click();
+      await page.getByRole('button', { name: '完成並叫 1 號', exact: true }).click();
       await page.getByRole('status').getByText('已叫到 1 號：測試客人1，列為服務中。', { exact: true }).waitFor();
       assert.equal(requests.filter(r => r.path.endsWith('/queue-defer')).length, 2);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);

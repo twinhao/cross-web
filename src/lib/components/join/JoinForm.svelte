@@ -429,7 +429,7 @@
 						</div>
 					</div>
 					<p class="text-xs leading-relaxed text-muted-foreground">
-						{t("之後就用這個信箱＋這組密碼登入院所後台。若這個信箱已經有 Cross 帳號，會沿用原本的密碼，這裡填的不會生效。")}
+						{t("如果這個信箱已有 Cross 帳號，會沿用原本的密碼。")}
 					</p>
 				</div>
 

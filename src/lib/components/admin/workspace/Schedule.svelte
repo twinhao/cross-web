@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Hint from "#lib/components/ui/hint/Hint.svelte";
   import { getAuth } from "#lib/auth/auth.svelte.ts";
   import { canManageFacility } from "#lib/auth/roles.ts";
   import DateInput from "#lib/components/ui/date-input/DateInput.svelte";
@@ -240,10 +241,7 @@
 <div class="space-y-5">
   <div class="flex flex-wrap items-end justify-between gap-3">
     <div>
-      <h1 class="text-2xl font-semibold tracking-tight">排班管理</h1>
-      <p class="mt-1 text-sm text-muted-foreground">
-        按日期管理人員班表與休假，支援週期樣板及複製。
-      </p>
+      <div class="flex items-center gap-2"><h1 class="text-2xl font-semibold tracking-tight">排班管理</h1><Hint label="沒排班也能預約嗎" text="可以。沒有個別排班的日子，會依院所營業時間開放；有休假就以休假為準。" /></div>
     </div>
     {#if canManage}<div class="flex flex-wrap gap-2"><SchedulePresetsEditor facilityId={facility.id} onSaved={value => { customPresets = value; message = "常用時段已更新，既有班表保持原值"; }} /><Button onclick={() => (batch = true)}>批次排班</Button></div>{/if}
   </div>
@@ -391,9 +389,6 @@
         {showMonth ? "顯示近期安排" : "顯示整月日期"}
       </Button>
     </div>
-    <p class="text-xs text-muted-foreground">
-      未設定個別排班時，預約會依院所營業時間判定；休假優先。變更前請核對當日既有預約。
-    </p>
   {/if}
 </div>
 <Dialog.Root
@@ -547,7 +542,7 @@
         {editing ? "儲存班次" : "新增班次"}
       </Button>
       {#if editing}<Button variant="outline" disabled={busy} onclick={() => { editing = null; }}>取消編輯</Button>{/if}
-      <p class="text-xs leading-relaxed text-muted-foreground">起訖時間可依當天調整，連續服務可直接填完整班段，例如 13:00–21:00。修改若影響既有預約，請先處理改期或取消。</p>
+      <p class="text-xs leading-relaxed text-muted-foreground">不會自動移動已有的預約，請先改期或取消。</p>
       <div class="space-y-1 border-t pt-3">
         <Field.Label for="leave-note" class="text-sm font-medium">
           休假備註

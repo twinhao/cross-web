@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Hint from "#lib/components/ui/hint/Hint.svelte";
   import { page } from "$app/state";
   import { goto } from "$app/navigation";
   import { SvelteURL } from "svelte/reactivity";
@@ -101,8 +102,7 @@
 <div class="min-w-0 space-y-6 break-words">
   <div class="flex flex-wrap items-start justify-between gap-4">
     <div class="max-w-2xl">
-      <h1 class="text-2xl font-semibold tracking-tight">服務類別管理</h1>
-      <p class="mt-2 text-sm leading-6 text-muted-foreground">設定民眾搜尋與院所建檔使用的分類。個別療程、時長與價格，請到院所的服務項目設定。</p>
+      <div class="flex items-center gap-2"><h1 class="text-2xl font-semibold tracking-tight">服務類別管理</h1><Hint label="這裡設定什麼" text="民眾搜尋和院所建檔時看到的分類。個別療程、時長與價格，在各院所的服務項目設定。" /></div>
     </div>
     <Button class="min-h-11 gap-2" disabled={loading || !!error} onclick={() => edit(null)}><Plus class="size-4" />新增{FACILITY_TYPE_LABELS[currentType]}分類</Button>
   </div>
@@ -120,7 +120,6 @@
       {:else if !error}
         <div class="flex flex-wrap items-end justify-between gap-3">
           <div><h2 class="font-semibold">{group.name}分類</h2><p class="mt-1 text-sm text-muted-foreground">共 {groupRows.length} 個分類，{groupRows.filter((row) => row.is_active).length} 個啟用中。</p></div>
-          <p class="text-xs leading-5 text-muted-foreground">依顯示順序由小到大排列</p>
         </div>
         <div class="flex flex-col gap-3 sm:flex-row">
           <div class="relative min-w-0 flex-1"><Search aria-hidden="true" class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" /><Input aria-label="搜尋分類名稱" placeholder={`搜尋${group.name}分類`} bind:value={query} class="min-h-11 pl-9" /></div>
@@ -155,12 +154,12 @@
     <Feedback error={formError} />
     <Field.Set disabled={busy} class="gap-5">
       <p class="text-sm text-muted-foreground">所屬類型：<span class="font-medium text-foreground">{FACILITY_TYPE_LABELS[type]}</span></p>
-      <Field.Field class="gap-2"><div class="flex items-center justify-between gap-3"><Field.Label for={`${formId}-name`} class="text-sm font-medium">分類名稱</Field.Label><span aria-hidden="true" class="text-xs tabular-nums text-muted-foreground">{label.length}/100</span></div><Input id={`${formId}-name`} bind:value={label} placeholder={examples[type]} required maxlength={100} aria-describedby={`${formId}-name-hint`} /><p id={`${formId}-name-hint`} class="text-xs leading-5 text-muted-foreground">填寫院所與民眾容易辨識的名稱，不能只有空白。</p>
+      <Field.Field class="gap-2"><div class="flex items-center justify-between gap-3"><Field.Label for={`${formId}-name`} class="text-sm font-medium">分類名稱</Field.Label><span aria-hidden="true" class="text-xs tabular-nums text-muted-foreground">{label.length}/100</span></div><Input id={`${formId}-name`} bind:value={label} placeholder={examples[type]} required maxlength={100} aria-describedby={`${formId}-name-hint`} /><p id={`${formId}-name-hint`} class="text-xs leading-5 text-muted-foreground">用民眾看得懂的名稱。</p>
         {#if duplicate}<p role="status" class="text-xs leading-5 text-amber-700 dark:text-amber-300">此類型已有相同名稱，請確認是否需要重複建立。</p>{/if}
       </Field.Field>
-      {#if selected}<Field.Field class="gap-2"><Field.Label for={`${formId}-order`} class="text-sm font-medium">顯示順序</Field.Label><Input id={`${formId}-order`} type="number" step="1" min={-2147483648} max={2147483647} bind:value={order} required aria-describedby={`${formId}-order-hint`} /><p id={`${formId}-order-hint`} class="text-xs leading-5 text-muted-foreground">數字越小越前面，可使用整數調整位置。</p></Field.Field>
-        <Field.Field orientation="horizontal" class="items-start gap-3 rounded-xl border p-4"><Checkbox id={`${formId}-active`} bind:checked={active} class="mt-0.5" /><div class="space-y-1"><Field.Label for={`${formId}-active`} class="cursor-pointer text-sm font-medium">啟用分類</Field.Label><p class="text-xs leading-5 text-muted-foreground">停用後不再提供於公開分類選項；既有院所可能仍保留此分類。</p></div></Field.Field>
-      {:else}<p class="rounded-xl bg-muted/40 p-3 text-sm leading-6 text-muted-foreground">新增分類會預設啟用，並自動排在此類型的最後。</p>{/if}
+      {#if selected}<Field.Field class="gap-2"><Field.Label for={`${formId}-order`} class="text-sm font-medium">顯示順序</Field.Label><Input id={`${formId}-order`} type="number" step="1" min={-2147483648} max={2147483647} bind:value={order} required aria-describedby={`${formId}-order-hint`} /><p id={`${formId}-order-hint`} class="text-xs leading-5 text-muted-foreground">數字越小越前面。</p></Field.Field>
+        <Field.Field orientation="horizontal" class="items-start gap-3 rounded-xl border p-4"><Checkbox id={`${formId}-active`} bind:checked={active} class="mt-0.5" /><div class="space-y-1"><Field.Label for={`${formId}-active`} class="cursor-pointer text-sm font-medium">啟用分類</Field.Label><p class="text-xs leading-5 text-muted-foreground">停用後不再公開；已選用的院所可能仍保留。</p></div></Field.Field>
+      {/if}
     </Field.Set>
     <Dialog.Footer class="admin-dialog-footer"><Button variant="outline" class="min-h-11" disabled={busy} onclick={() => open = false}>取消</Button><Button type="submit" class="min-h-11" disabled={!canSave}>{busy ? "儲存中…" : "儲存分類"}</Button></Dialog.Footer>
   </form>

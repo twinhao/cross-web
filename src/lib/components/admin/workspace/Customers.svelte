@@ -92,9 +92,6 @@
 <div class="space-y-7">
   <div>
     <h1 class="text-2xl font-semibold tracking-tight">客戶管理</h1>
-    <p class="mt-2 text-sm leading-6 text-muted-foreground">
-      維護聯絡資料、回顧到訪紀錄，輕鬆安排下一次服務。
-    </p>
   </div>
   <Card.Root class="gap-0 py-0 shadow-sm">
     <Card.Header class="gap-5 p-5 sm:p-6">
