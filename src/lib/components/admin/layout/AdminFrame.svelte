@@ -33,6 +33,7 @@
   import Password from "../manage/Password.svelte";
   import SidebarLink from "./SidebarLink.svelte";
   import SidebarAccount from "./SidebarAccount.svelte";
+  import SidebarMonth from "./SidebarMonth.svelte";
   import { Tooltip } from "bits-ui";
   type Item = { key: string; label: string; href: string; children?: {key: string; label: string; href: string}[] };
   let {
@@ -44,6 +45,8 @@
     children,
     actions,
     mobile = [],
+    dayHref,
+    selectedDay = "",
   }: {
     heading: string;
     facilityName?: string;
@@ -53,6 +56,9 @@
     children: Snippet;
     actions?: Snippet;
     mobile?: Item[];
+    /** 有提供時，展開的側欄會顯示小月曆。 */
+    dayHref?: (day: string) => string;
+    selectedDay?: string;
   } = $props();
   const auth = getAuth();
   let menuOpen = $state(false);
@@ -140,81 +146,56 @@
 
 {#snippet navigation(compact: boolean, surface: "desktop" | "mobile")}
   <div
-    class="flex h-full min-h-0 w-full flex-col text-sidebar-foreground {compact ? 'bg-sidebar px-2 py-3' : 'bg-sidebar px-3 py-4'}"
+    class="flex h-full min-h-0 w-full flex-col text-sidebar-foreground {surface === 'desktop' ? 'admin-sidebar-panel' : 'bg-sidebar'} {compact ? 'px-1 py-3' : 'px-2.5 py-3'}"
     data-sidebar-compact={compact}
   >
-    <header class={compact ? "shrink-0 pb-3" : "shrink-0 space-y-3 pb-4"}>
+    <header class={compact ? "shrink-0 pb-3" : "shrink-0 pb-3"}>
       <a
         href={homeHref}
         aria-label={clinicWorkspace ? "Cross · 今日工作台" : "Cross · 平台總覽"}
-        title={compact ? (facilityName ? facilityName + " · " : "") + "Cross · 工作台" : undefined}
+        title={facilityName ? facilityName + " · Cross 工作台" : compact ? "Cross · 工作台" : undefined}
         onclick={() => (menuOpen = false)}
         class={compact
-          ? "mx-auto flex size-11 items-center justify-center rounded-xl focus-visible:outline-2 focus-visible:outline-sidebar-ring"
-          : "flex min-h-11 items-center gap-3 rounded-xl px-2 pr-10 focus-visible:outline-2 focus-visible:outline-sidebar-ring md:pr-2"}
+          ? "mx-auto flex size-11 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-sidebar-ring"
+          : "flex min-h-13 items-center gap-3 rounded-xl px-2 pr-10 focus-visible:outline-2 focus-visible:outline-sidebar-ring md:pr-2"}
       >
-        <span
-          class={compact ? "grid size-10 shrink-0 place-items-center" : "grid size-10 shrink-0 place-items-center"}
-        >
-          <img src={BRAND_ICON} width={compact ? 32 : 36} height={compact ? 32 : 36} alt="" />
-        </span>
+        <img src={BRAND_ICON} class="size-9 shrink-0" width="36" height="36" alt="" />
         <span class={compact ? "sr-only" : "min-w-0"}>
-          <strong class="text-lg tracking-tight text-foreground">Cross</strong>
-          <span class="mt-0.5 block text-[11px] text-muted-foreground">
-            {clinicWorkspace ? "院所預約管理" : "平台營運管理"}
-          </span>
+          <strong class="block truncate text-[15px] leading-5 font-semibold tracking-tight text-foreground">{facilityName || "Cross"}</strong>
+          <span class="block text-xs leading-4 text-muted-foreground">{clinicWorkspace ? "Cross 院所後台" : "平台營運管理"}</span>
         </span>
       </a>
-      {#if facilityName && !compact}
-        <div
-          title={facilityName}
-          class={compact
-            ? "mx-auto grid size-10 place-items-center rounded-xl bg-sidebar-accent text-sidebar-accent-foreground"
-            : "flex items-center gap-2.5 rounded-2xl bg-event-sky px-3.5 py-3 text-foreground"}
-        >
-          <Building2
-            class="size-[18px] shrink-0"
-            aria-hidden="true"
-          />
-          <div class={compact ? "sr-only" : "min-w-0"}>
-            <p class="text-[11px]">目前院所</p>
-            <p class="truncate text-sm font-semibold">
-              {facilityName}
-            </p>
-          </div>
-        </div>
-      {/if}
     </header>
     <nav
       class="min-h-0 flex-1 overflow-y-auto overscroll-contain {compact ? 'admin-rail-scroll [scrollbar-width:none]' : '[scrollbar-width:thin]'}"
       aria-label={system && !clinicWorkspace ? "平台管理導覽" : "後台主要導覽"}
     >
       {#each groups as group (group.label)}
-        <section class={compact ? "mb-2 last:mb-0" : "mb-4"}>
+        <section class={compact ? "mb-2 last:mb-0" : "mb-3.5"}>
           <p
             class={compact
               ? "sr-only"
-              : "mb-2 px-3 text-[11px] font-medium tracking-wide text-muted-foreground"}
+              : "mb-1 px-3 text-xs text-muted-foreground"}
           >
             {group.label}
           </p>
-          <div class="space-y-1">
+          <div class="space-y-0.5">
             {#each group.items as item (item.key)}
               {@const selectedChild = item.children?.find(child => child.key === activeKey)}
               {@const selected = activeKey === item.key || !!selectedChild}
               {@const open = branchOverrides[item.key] ?? selected}
               {@const branchId = `${sidebarId}-${surface}-${item.key}`}
               <div>
-                <div class={item.children?.length && !compact ? "grid grid-cols-[minmax(0,1fr)_2.75rem] items-center" : ""}>
+                <div class={item.children?.length && !compact ? "grid grid-cols-[minmax(0,1fr)_2.5rem] items-center" : ""}>
                   <SidebarLink href={compact && selectedChild ? selectedChild.href : item.href} label={item.label} icon={icons[item.key] ?? Settings2} active={selected && (compact || !item.children?.length)} highlighted={selected} {compact} onNavigate={() => (menuOpen = false)} />
                   {#if item.children?.length && !compact}
-                    <Button variant="ghost" size="icon" class="size-11" aria-label={(open ? "收合" : "展開") + item.label} aria-expanded={open} aria-controls={branchId} onclick={() => { branchOverrides[item.key] = !open; }}>
+                    <Button variant="ghost" size="icon" class="size-11 justify-self-end text-muted-foreground md:pointer-fine:size-9" aria-label={(open ? "收合" : "展開") + item.label} aria-expanded={open} aria-controls={branchId} onclick={() => { branchOverrides[item.key] = !open; }}>
                       <ChevronDown class="size-4 transition-transform motion-reduce:transition-none {open ? 'rotate-180' : ''}" aria-hidden="true" />
                     </Button>
                   {/if}
                 </div>
                 {#if item.children?.length && !compact && open}
-                  <ul id={branchId} aria-label={item.label + "子選單"} class="mt-1 ml-5 space-y-1 border-l border-sidebar-border pl-3">
+                  <ul id={branchId} aria-label={item.label + "子選單"} class="mt-0.5 space-y-0.5 pl-[1.875rem]">
                     {#each item.children as child (child.key)}
                       <li><SidebarLink href={child.href} label={child.label} active={activeKey === child.key} nested onNavigate={() => (menuOpen = false)} /></li>
                     {/each}
@@ -237,59 +218,22 @@
           <span class={compact ? "sr-only" : ""}>返回平台院所管理</span>
         </Button>{/if}
     </nav>
-    <footer class={compact ? "mt-3 shrink-0 pt-2" : "mt-3 shrink-0 space-y-2 border-t border-sidebar-border pt-3"}>
+    {#if dayHref && !compact && surface === "desktop"}<div data-branch-open={groups.some((group) => group.items.some((item) => item.children?.length && (branchOverrides[item.key] ?? (activeKey === item.key || item.children.some((child) => child.key === activeKey)))))} class="admin-sidebar-month mt-2 shrink-0 border-t border-sidebar-border pt-2"><SidebarMonth selected={selectedDay} hrefFor={dayHref} /></div>{/if}
+    <footer class={compact ? "mt-3 shrink-0 pt-2" : "mt-2 shrink-0 border-t border-sidebar-border pt-2"}>
       {#if compact}
         <SidebarAccount bind:open={accountOpen} name={userName} {role} onPassword={() => { password = true; }} onLogout={() => auth.logout("/admin/login")} />
       {:else}
-      <div
-        class={compact
-          ? "flex justify-center"
-          : "flex min-w-0 items-center gap-2.5 px-2"}
-        title={userName + " · " + role}
-      >
-        <Avatar.Root class="size-9 shrink-0">
-          <Avatar.Fallback
-            class="bg-sidebar-accent text-sidebar-accent-foreground"
-          >
-            {userName.slice(0, 1).toUpperCase()}
-          </Avatar.Fallback>
-        </Avatar.Root>
-        <div class={compact ? "sr-only" : "min-w-0"}>
-          <p class="truncate text-xs font-semibold text-foreground">
-            {userName}
-          </p>
-          <p class="mt-1 text-[10px] text-muted-foreground">{role}</p>
+        <div class="flex min-w-0 items-center gap-2.5 pl-2" title={userName + " · " + role}>
+          <Avatar.Root class="size-8 shrink-0"><Avatar.Fallback class="bg-sidebar-accent text-xs font-semibold text-foreground">{userName.slice(0, 1).toUpperCase()}</Avatar.Fallback></Avatar.Root>
+          <div class="min-w-0 flex-1">
+            <p class="truncate text-[13px] leading-4 font-semibold text-foreground">{userName}</p>
+            <p class="mt-0.5 truncate text-xs leading-4 text-muted-foreground">{role}</p>
+          </div>
+          <div class="flex shrink-0 text-muted-foreground">
+            <Button variant="ghost" size="icon" class="size-11 md:size-9" aria-label="修改密碼" title="修改密碼" onclick={() => { menuOpen = false; password = true; }}><KeyRound class="size-4" aria-hidden="true" /></Button>
+            <Button variant="ghost" size="icon" class="size-11 hover:bg-destructive/10 hover:text-destructive md:size-9" aria-label="登出" title="登出" onclick={() => auth.logout("/admin/login")}><LogOut class="size-4" aria-hidden="true" /></Button>
+          </div>
         </div>
-      </div>
-      <div class={compact ? "flex flex-col items-center gap-1" : "flex gap-1"}>
-        <Button
-          variant="ghost"
-          size={compact ? "icon" : "sm"}
-          class={compact ? "size-11" : "min-h-11 flex-1 gap-1.5 text-xs"}
-          aria-label="修改密碼"
-          title={compact ? "修改密碼" : undefined}
-          onclick={() => {
-            menuOpen = false;
-            password = true;
-          }}
-        >
-          <KeyRound class="size-4" aria-hidden="true" />
-          <span class={compact ? "sr-only" : ""}>修改密碼</span>
-        </Button>
-        <Button
-          variant="ghost"
-          size={compact ? "icon" : "sm"}
-          class={compact
-            ? "size-11 hover:bg-destructive/10 hover:text-destructive"
-            : "min-h-11 flex-1 gap-1.5 text-xs hover:bg-destructive/10 hover:text-destructive"}
-          aria-label="登出"
-          title={compact ? "登出" : undefined}
-          onclick={() => auth.logout("/admin/login")}
-        >
-          <LogOut class="size-4" aria-hidden="true" />
-          <span class={compact ? "sr-only" : ""}>登出</span>
-        </Button>
-      </div>
       {/if}
     </footer>
   </div>
@@ -300,15 +244,15 @@
     id={`${sidebarId}-desktop-sidebar`}
     aria-label={clinicWorkspace ? "院所側邊欄" : "平台側邊欄"}
     data-collapsed={collapsed}
-    class="sticky top-0 hidden h-dvh shrink-0 border-r border-sidebar-border transition-[width] duration-200 motion-reduce:transition-none md:block {collapsed
+    class="sticky top-0 hidden h-dvh shrink-0 py-2.5 pl-2.5 transition-[width] duration-200 motion-reduce:transition-none md:block {collapsed
       ? 'w-[4.5rem]'
-      : 'w-[16.5rem]'}"
+      : 'w-[16.75rem]'}"
   >
     {@render navigation(collapsed, "desktop")}
   </aside>
   <div class="flex min-w-0 flex-1 flex-col">
     <header
-      class="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-border bg-card/95 px-4 backdrop-blur md:px-8"
+      class="sticky top-0 z-30 flex admin-topbar h-14 shrink-0 items-center justify-between gap-3 px-4 md:px-6"
     >
       <div class="flex min-w-0 items-center gap-3">
         <Button
@@ -355,7 +299,7 @@
       </div>
     </header>
     <main
-      class="admin-canvas mx-auto flex w-full max-w-[1440px] flex-1 flex-col px-4 py-6 pb-28 sm:px-6 md:px-8 md:py-8 md:pb-10 lg:px-10"
+      class="admin-canvas mx-auto flex w-full max-w-[1440px] flex-1 flex-col px-4 pt-4 pb-28 sm:px-6 md:px-8 md:pt-3 md:pb-12 lg:px-10"
     >
       {@render children()}
     </main>
@@ -383,7 +327,7 @@
   </Sheet.Content>
 </Sheet.Root>
 {#if mobile.length}<div
-    class="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 px-2 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
+    class="fixed inset-x-0 bottom-0 z-40 admin-topbar border-t border-border px-2 pb-[env(safe-area-inset-bottom)] md:hidden"
     role="navigation"
     aria-label="手機後台主要導覽"
   >
@@ -395,14 +339,14 @@
           aria-current={activeKey === item.key ? "page" : undefined}
           class="flex flex-col items-center gap-1 rounded-xl my-1.5 py-2 text-[11px] font-medium {activeKey ===
           item.key
-            ? 'bg-primary text-primary-foreground'
+            ? 'font-semibold text-primary'
             : 'text-muted-foreground'}"
         >
           <Icon class="size-5" />{item.label}
         </a>{/each}
       <button
         class="flex flex-col items-center gap-1 rounded-xl my-1.5 py-2 text-[11px] font-medium {otherMobilePage
-          ? 'bg-primary text-primary-foreground'
+          ? 'font-semibold text-primary'
           : 'text-muted-foreground'}"
         aria-expanded={menuOpen}
         onclick={() => (menuOpen = true)}

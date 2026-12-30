@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { statusTone } from "../workspace/status-tone.ts";
+  import { statusBar } from "../workspace/status-tone.ts";
   import AdminSkeleton from "../layout/AdminSkeleton.svelte";
   import { inDemoContext } from "#lib/demo/context.ts";
   import * as Card from "#lib/components/ui/card/index.ts";
@@ -86,14 +86,14 @@
     walk_in: "現場",
     online: "線上",
   };
-  const STAT_TONES: Record<string, string> = { 已預約: statusTone("confirmed"), 已完成: statusTone("completed"), 已取消: statusTone("cancelled"), 未到: statusTone("no_show") };
+  const STAT_DOTS: Record<string, string> = { 已預約: statusBar("confirmed"), 已完成: statusBar("completed"), 未到: statusBar("no_show") };
 </script>
 
 <div class="space-y-5">
   {#if demo}<p class="text-sm text-muted-foreground">以下為虛構示範紀錄，會依日期範圍與本次操作更新。</p>{/if}
   <div class="flex flex-wrap gap-2" aria-label="分析日期範圍">
     {#each [7, 30, 90] as days (days)}<Button
-        variant={range === days ? "default" : "outline"}
+        variant={range === days ? "secondary" : "outline"}
         onclick={() => (range = days)}
       >
         近 {days} 天
@@ -107,15 +107,15 @@
     </Button>{/if}{#if loading}<AdminSkeleton
       label="載入分析中…"
       variant="dashboard"
-    />{:else}{#if visitor}<div class="grid gap-3 sm:grid-cols-2">
-        <Card.Root class="gap-0 shadow-sm p-5">
+    />{:else}{#if visitor}<div class="admin-strip sm:grid-cols-2">
+        <Card.Root class="gap-0 rounded-none! border-0! p-5">
           <h2 class="text-sm text-muted-foreground">公開頁不重複造訪人數</h2>
-          <p class="mt-2 text-4xl font-bold tabular-nums">
+          <p class="mt-2 text-4xl font-semibold tracking-tight tabular-nums">
             {visitor.page_view_count ?? 0}
           </p>
-        </Card.Root><Card.Root class="gap-0 shadow-sm p-5">
+        </Card.Root><Card.Root class="gap-0 rounded-none! border-0! p-5">
           <h2 class="text-sm text-muted-foreground">有預約的不重複客戶</h2>
-          <p class="mt-2 text-4xl font-bold tabular-nums">
+          <p class="mt-2 text-4xl font-semibold tracking-tight tabular-nums">
             {visitor.visitor_count}
           </p>
         </Card.Root>
@@ -156,12 +156,12 @@
       </div>{:else if data}<p class="text-sm text-muted-foreground">
         {data.start_date} 至 {data.end_date}
       </p>
-      <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div class="admin-strip grid-cols-2 lg:grid-cols-4">
         {#each [{ label: "總預約", value: data.total }, { label: "已預約", value: data.confirmed }, { label: "已完成", value: data.completed }, { label: "已取消", value: data.cancelled }, { label: "未到", value: data.no_show }, { label: "未到率", value: (data.no_show_rate * 100).toFixed(1) + "%" }, { label: "客戶數", value: data.unique_patients }, { label: "回訪率", value: (data.repeat_patient_rate * 100).toFixed(1) + "%" }] as v (v.label)}<Card.Root
-            class={"gap-0 p-4 " + (STAT_TONES[v.label] ? "border-0! " + STAT_TONES[v.label] : "")}
+            class="gap-0 rounded-none! border-0! p-5"
           >
-            <h2 class="text-sm">{v.label}</h2>
-            <p class="mt-2 text-3xl font-bold tabular-nums">{v.value}</p>
+            <h2 class="flex items-center gap-2 text-sm text-muted-foreground">{#if STAT_DOTS[v.label]}<span aria-hidden="true" class="size-2 rounded-full" style:background={STAT_DOTS[v.label]}></span>{/if}{v.label}</h2>
+            <p class="mt-2 text-3xl font-semibold tracking-tight tabular-nums">{v.value}</p>
           </Card.Root>{/each}
       </div>
       <div class="grid gap-4 lg:grid-cols-2">

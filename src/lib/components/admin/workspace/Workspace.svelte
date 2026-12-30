@@ -168,7 +168,7 @@
   })));
 </script>
 
-<div class="cross-admin min-h-dvh bg-background">
+<div class="cross-admin min-h-dvh">
   <AdminFrame
     heading={heading ?? "院所工作區"}
     facilityName={facility?.name ?? ""}
@@ -204,6 +204,8 @@
           })),
       },
     ]}
+    dayHref={(day) => clinicHref(facilityId, "appointments", { start: day, end: day, view: "list" })}
+    selectedDay={tab === "appointments" && page.url.searchParams.get("start") === (page.url.searchParams.get("end") ?? page.url.searchParams.get("start")) ? page.url.searchParams.get("start") ?? "" : ""}
     mobile={[
       { key: "today", label: "今日", href: todayHref },
       { key: "appointments", label: "預約", href: hrefFor("appointments") },
@@ -260,11 +262,10 @@
               查看訂閱
             </a>
           </p>{/if}
-        {#if tab === "today" || tab === "info"}{#key facility}<ClinicReadiness {facility} {subscriptionHref} compact={tab === "today"} />{/key}{/if}
         {#if tab === "today" || tab === "appointments"}<Appointments
             {facility}
             workbench={tab === "today"}
-          />
+          >{#if tab === "today"}{#key facility}<ClinicReadiness {facility} {subscriptionHref} compact />{/key}{/if}</Appointments>
         {:else if tab === "queue"}<Queue {facility} {subscriptionHref} />
         {:else if tab === "schedule"}<Schedule {facility} />
         {:else if tab === "patients"}<Customers {facilityId} />
@@ -275,13 +276,13 @@
                 <Button
                   aria-current={tab === "analytics" ? "page" : undefined}
                   href={hrefFor("analytics")}
-                  variant={tab === "analytics" ? "default" : "outline"}
+                  variant={tab === "analytics" ? "secondary" : "ghost"}
                 >
                   客戶分析
                 </Button><Button
                   aria-current={tab === "stats" ? "page" : undefined}
                   href={hrefFor("stats")}
-                  variant={tab === "stats" ? "default" : "outline"}
+                  variant={tab === "stats" ? "secondary" : "ghost"}
                 >
                   看診統計
                 </Button>
@@ -366,6 +367,7 @@
                       />{:else if tab === "announcements"}<p class="rounded-xl border p-4 text-sm text-muted-foreground">公告由院所管理員維護；目前帳號無公告管理權限。</p>{/if}{/key}{/if}
               </Tabs.Content>
             </Tabs.Root>
+            {#if tab === "info"}{#key facility}<ClinicReadiness {facility} {subscriptionHref} compact={false} />{/key}{/if}
           </div>
         {/if}
       {/if}

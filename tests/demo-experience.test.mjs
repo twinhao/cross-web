@@ -163,6 +163,7 @@ test("示範使用頁面捲動，篩選不跳回頂端；報到、搜尋與常�
       await page.getByText("陳小晴（示範） 已報到，請至「候診與服務」查看。", { exact: true }).waitFor();
       await page.getByRole("link", { name: "預約與紀錄", exact: true }).click();
       await page.getByRole("heading", { name: "預約管理", exact: true }).waitFor();
+      await page.setViewportSize({ width, height: 700 }); // 確保內容比視窗高，才測得到捲動位置
       await page.evaluate(() => window.scrollTo({ top: 100, behavior: "instant" }));
       assert.ok(await page.evaluate(() => scrollY) > 50);
       await page.getByRole("button", { name: "未來七天", exact: true }).click();

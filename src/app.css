@@ -111,14 +111,17 @@
   --chart-3: oklch(0.398 0.07 227.392);
   --chart-4: oklch(0.828 0.189 84.429);
   --chart-5: oklch(0.769 0.188 70.08);
-  /* Aurora 後台側欄：白底、品牌藍 active（呼應首頁白 header） */
-  --sidebar: #ffffff;
+  /* 後台側欄：浮在白色內容旁的淺灰面板，選取用中性底、圖示轉品牌藍 */
+  --sidebar: #f4f5f7;
   --sidebar-foreground: #334155;          /* slate-700 導覽文字 */
   --sidebar-primary: #1d4ed8;             /* 品牌藍 */
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #eff4ff;              /* active 淡藍底 */
-  --sidebar-accent-foreground: #1d4ed8;   /* active 藍字 */
-  --sidebar-border: #e5eaf2;
+  --sidebar-accent: #e3e6eb;              /* 選取底色 */
+  --sidebar-accent-foreground: #0f172a;
+  --sidebar-border: #e1e4ea;
+  --admin-canvas: #ffffff;
+  --admin-fill: #f1f3f6;                  /* 分段切換、次要按鈕 */
+  --admin-thumb: #ffffff;
   --sidebar-ring: #1d4ed8;
 }
 
@@ -159,13 +162,16 @@
   --chart-3: oklch(0.769 0.188 70.08);
   --chart-4: oklch(0.627 0.265 303.9);
   --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: #1e293b;
+  --sidebar: #182338;
   --sidebar-foreground: #cbd5e1;
   --sidebar-primary: #60a5fa;
   --sidebar-primary-foreground: #0b1220;
-  --sidebar-accent: #1e3a8a;
-  --sidebar-accent-foreground: #bfdbfe;
-  --sidebar-border: #334155;
+  --sidebar-accent: #2b3a53;
+  --sidebar-accent-foreground: #f1f5f9;
+  --sidebar-border: #2b3a53;
+  --admin-canvas: #0f172a;
+  --admin-fill: #223047;
+  --admin-thumb: #41526d;
   --sidebar-ring: #60a5fa;
 }
 
@@ -333,16 +339,49 @@
   }
 }
 
-/* 後台使用 shadcn-svelte 元件與品牌語意色。 */
+/* === 院所後台 ===
+   內容直接放在白色畫布上，不再層層包卡片；一頁只有一個實心藍按鈕，
+   其餘用淺灰填色。彩色只代表預約狀態。 */
+.cross-admin { background: var(--admin-canvas); }
 .cross-admin .admin-canvas { background: none; }
-.cross-admin h1 { font-size: clamp(1.625rem, 2.4vw, 2.25rem); line-height: 1.25; letter-spacing: -.025em; font-weight: 700; }
-/* 行事曆風格：卡片只留一條細框，不疊陰影；輕重交給狀態色 */
-.cross-admin [data-slot="card"] { border: 1px solid var(--border); border-radius: 1rem; box-shadow: none; --tw-ring-shadow: 0 0 #0000; }
+.admin-sidebar-panel {
+  border-radius: 1.375rem;
+  background: var(--sidebar);
+  box-shadow: inset 0 0 0 1px var(--sidebar-border);
+  container: admin-sidebar / size;
+}
+/* 面板高度放得下完整導覽時才顯示小月曆；展開子選單時需要更高 */
+.admin-sidebar-month { display: none; }
+@container admin-sidebar (min-height: 760px) { .admin-sidebar-month:not([data-branch-open="true"]) { display: block; } }
+@container admin-sidebar (min-height: 950px) { .admin-sidebar-month { display: block; } }
+.admin-topbar {
+  background: color-mix(in srgb, var(--admin-canvas) 84%, transparent);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .admin-topbar { background: var(--admin-canvas); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+.cross-admin h1 { font-size: clamp(1.75rem, 2.3vw, 2.125rem); line-height: 1.2; letter-spacing: -.028em; font-weight: 700; }
+.cross-admin [data-slot="card"] { border: 1px solid var(--border); border-radius: 1.125rem; box-shadow: none; --tw-ring-shadow: 0 0 #0000; }
+.cross-admin [data-slot="button"][data-variant="outline"],
+.cross-admin [data-slot="button"][data-variant="secondary"] { border-color: transparent; background: var(--admin-fill); color: var(--foreground); }
+.cross-admin [data-slot="button"][data-variant="secondary"] { background: color-mix(in srgb, var(--primary) 11%, var(--card)); color: var(--primary); }
+.cross-admin [data-slot="button"][data-variant="outline"]:hover { background: color-mix(in srgb, var(--foreground) 7%, var(--admin-fill)); }
+.cross-admin [data-slot="button"][data-variant="secondary"]:hover { background: color-mix(in srgb, var(--primary) 18%, var(--card)); }
+/* 分段切換：灰軌道、白色滑塊 */
+:is(.cross-admin, .admin-dialog) [data-slot="tabs-list"][data-variant="default"] { border-color: transparent; border-radius: 1.625rem; background: var(--admin-fill); gap: 2px; padding: 3px; }
+:is(.cross-admin, .admin-dialog) [data-slot="tabs-list"][data-variant="default"] [data-slot="tabs-trigger"][data-state="active"] { background: var(--admin-thumb); color: var(--foreground); font-weight: 600; box-shadow: 0 1px 3px rgb(15 23 42 / .14), 0 0 0 .5px rgb(15 23 42 / .06); }
 :is(.cross-admin, .admin-dialog) :is([data-slot="input"], [data-slot="native-select"], [data-slot="textarea"]) { border-radius: .75rem; border-color: color-mix(in oklab, var(--foreground) 45%, var(--card)); background-color: var(--card); }
 :is(.cross-admin, .admin-dialog) :is([data-slot="input"], [data-slot="native-select"]):not([type="file"]) { height: 2.75rem; }
 :is(.cross-admin, .admin-dialog) [aria-invalid="true"] { border-color: var(--destructive); }
-.cross-admin [data-slot="table-head"] { height: 3rem; font-size: .75rem; font-weight: 500; color: var(--muted-foreground); }
-.cross-admin [data-slot="table-cell"] { padding-block: 1.125rem; }
+.cross-admin [data-slot="table-head"] { height: 2.5rem; font-size: .75rem; font-weight: 500; color: var(--muted-foreground); }
+.cross-admin [data-slot="table-cell"] { padding-block: .875rem; }
+/* 清單裡的狀態色條：行事曆同一組顏色 */
+.status-bar { position: relative; padding-left: .875rem; }
+.status-bar::before { content: ""; position: absolute; left: 0; top: .125rem; bottom: .125rem; width: 4px; border-radius: 4px; background: var(--bar, var(--border)); }
+.admin-strip { display: grid; gap: 1px; overflow: hidden; border-radius: 1.125rem; border: 1px solid var(--border); background: var(--border); }
+.admin-strip > * { background: var(--card); }
 .admin-dialog-footer { position: sticky; bottom: -1.5rem; z-index: 10; margin-inline: -1.5rem; margin-top: 1.5rem; padding: 1rem 1.5rem; border-top: 1px solid var(--border); background: var(--popover); }
 .admin-form [data-slot="field-set"] { min-width: 0; }
 .admin-form [data-slot="field-label"] { line-height: 1.6; }

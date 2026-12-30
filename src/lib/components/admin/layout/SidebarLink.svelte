@@ -19,13 +19,13 @@
     aria-label={label}
     aria-current={active ? "page" : undefined}
     onclick={(event) => { props.onclick?.(event); onNavigate(); }}
-    class="relative flex min-h-11 min-w-0 items-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-sidebar-ring {nested ? 'text-[13px]' : 'text-sm'} {compact
-      ? 'mx-auto w-11 justify-center rounded-2xl'
+    class="relative flex min-w-0 items-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-sidebar-ring {nested ? 'min-h-11 text-[13px] md:pointer-fine:min-h-8' : 'min-h-11 text-sm md:pointer-fine:min-h-9'} {compact
+      ? 'mx-auto size-11 justify-center rounded-full'
       : 'gap-3 rounded-xl px-3'} {active
-      ? 'bg-sidebar-primary font-semibold text-sidebar-primary-foreground'
-      : highlighted ? 'font-semibold text-sidebar-accent-foreground hover:bg-sidebar-accent/60' : 'font-medium text-sidebar-foreground hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground'}"
+      ? 'bg-sidebar-accent font-semibold text-foreground'
+      : highlighted ? 'font-semibold text-foreground hover:bg-sidebar-accent/60' : 'font-medium text-sidebar-foreground hover:bg-sidebar-accent/60 hover:text-foreground'}"
   >
-    {#if Icon}<Icon class={compact ? "size-5 shrink-0" : "size-[18px] shrink-0"} strokeWidth={active ? 2 : 1.7} aria-hidden="true" />{/if}
+    {#if Icon}<Icon class={(compact ? "size-5" : "size-[18px]") + " shrink-0" + (active || highlighted ? " text-primary" : "")} strokeWidth={active ? 2.1 : 1.75} aria-hidden="true" />{/if}
     <span class={compact ? "sr-only" : "min-w-0 truncate"}>{label}</span>
   </a>
 {/snippet}

@@ -169,7 +169,7 @@
       />{:else if !error}
       {#if rows.length}<div class="hidden border-t border-border/60 md:block">
           <Table.Root>
-            <Table.Header class="bg-muted/35">
+            <Table.Header>
               <Table.Row>
                 <Table.Head class="pl-6">客戶</Table.Head><Table.Head>
                   聯絡與識別
@@ -183,9 +183,9 @@
               {#each rows as p (p.id)}<Table.Row>
                   <Table.Cell class="pl-6">
                     <div class="flex items-center gap-3">
-                      <Avatar.Root class="size-10 rounded-2xl">
+                      <Avatar.Root class="size-10">
                         <Avatar.Fallback
-                          class="rounded-2xl bg-primary/7 text-sm text-primary"
+                          class="rounded-full bg-(--admin-fill) text-sm font-medium text-foreground"
                         >
                           {p.name.slice(0, 1)}
                         </Avatar.Fallback>
@@ -233,9 +233,9 @@
         >
           {#each rows as p (p.id)}<li class="space-y-4 p-5">
               <div class="flex items-center gap-3">
-                <Avatar.Root class="size-10 rounded-2xl">
+                <Avatar.Root class="size-10">
                   <Avatar.Fallback
-                    class="rounded-2xl bg-primary/7 text-sm text-primary"
+                    class="rounded-full bg-(--admin-fill) text-sm font-medium text-foreground"
                   >
                     {p.name.slice(0, 1)}
                   </Avatar.Fallback>

@@ -25,6 +25,12 @@ export function statusTone(status: AppointmentStatus, deferred = false): string 
     : TONES[status];
 }
 
+/** 清單左側色條的顏色變數。 */
+export function statusBar(status: AppointmentStatus, deferred = false): string {
+  if (status === "checked_in" && deferred) return "var(--muted-foreground)";
+  return { confirmed: "var(--event-sky-bar)", checked_in: "var(--event-sun-bar)", in_progress: "var(--primary)", completed: "var(--event-mint-bar)", no_show: "var(--event-rose-bar)", cancelled: "var(--border)" }[status];
+}
+
 export function statusEvent(status: AppointmentStatus, deferred = false): string {
   return (!(status === "checked_in" && deferred) && EVENTS[status]) || statusTone(status, deferred);
 }

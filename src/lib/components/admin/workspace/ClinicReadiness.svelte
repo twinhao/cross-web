@@ -200,7 +200,7 @@
 </script>
 
 {#if compact}
-<section aria-label="院所上線準備" class="flex items-center justify-between gap-3 rounded-xl border bg-card px-4 py-2">
+<section aria-label="院所上線準備" class="flex items-center justify-between gap-3 rounded-2xl bg-(--admin-fill) px-4 py-1">
   <div class="min-w-0 text-xs leading-5">
     <p role="status" class="font-medium">{status}</p>
     {#if nextStep}<p class="text-muted-foreground">下一步：{nextStep.title}</p>{/if}

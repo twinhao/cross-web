@@ -63,7 +63,8 @@ test("預約篩選、叫號、手機日期管理與批次排班皆使用共用�
       .filter({ has: page.locator("#appointments-start") })
       .getByRole("button")
       .click();
-    await page.locator('[data-value="2026-10-24"][role="button"]').click();
+    // 前一個日曆關閉動畫未結束時仍在 DOM，只看開啟中的那個
+    await page.locator('.date-input-popover[data-state="open"] [data-value="2026-10-24"][role="button"]').click();
     await page.waitForURL(
       (url) => url.searchParams.get("start") === "2026-10-24",
     );

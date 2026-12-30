@@ -16,7 +16,7 @@
   import AdminFrame from "../layout/AdminFrame.svelte";
 </script>
 
-<div class="cross-admin min-h-dvh bg-background">
+<div class="cross-admin min-h-dvh">
   <AdminFrame
     heading={links.find(([key]) => key === name)?.[1] ?? "營運分析"}
     system

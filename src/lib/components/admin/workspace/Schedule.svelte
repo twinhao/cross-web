@@ -302,17 +302,17 @@
       label="正在載入班表…"
       variant="calendar"
     />{:else if !error || loaded === first}
-    <Card.Root class="gap-0 shadow-sm hidden p-4 md:block">
-      <div class="grid grid-cols-7 gap-2">
+    <Card.Root class="hidden gap-0 py-0 md:block">
+      <div class="grid grid-cols-7 [&>*]:border-t [&>*]:border-l [&>*:nth-child(-n+7)]:border-t-0 [&>*:nth-child(7n+1)]:border-l-0">
         {#each ["日", "一", "二", "三", "四", "五", "六"] as day (day)}<p
-            class="py-2 text-center text-sm text-muted-foreground"
+            class="px-3 py-2.5 text-xs text-muted-foreground"
           >
             {day}
           </p>{/each}{#each Array.from({ length: new Date(first + "T12:00:00Z").getUTCDay() }, (_, i) => i) as blank (blank)}<div
           ></div>{/each}{#each days as day (day)}<button
-            class="flex min-h-28 min-w-0 flex-col gap-1 rounded-xl border p-2 text-left hover:border-primary focus-visible:outline-2 focus-visible:outline-primary {day ===
+            class="flex min-h-28 min-w-0 flex-col gap-1 p-2 text-left transition-colors hover:bg-(--admin-fill) focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary {day ===
             taipeiToday()
-              ? 'border-primary bg-primary/5'
+              ? 'bg-primary/5'
               : ''}"
             aria-label={"管理 " + day + " 排班與休假"}
             onclick={() => openDay(day)}
@@ -338,7 +338,7 @@
               >
                 查看全部安排
               </p>{/if}
-          </button>{/each}
+          </button>{/each}{#each Array.from({ length: (7 - ((new Date(first + "T12:00:00Z").getUTCDay() + days.length) % 7)) % 7 }, (_, i) => i) as blank (blank)}<div></div>{/each}
       </div>
     </Card.Root>
     <div class="space-y-2 md:hidden">

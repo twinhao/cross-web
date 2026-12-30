@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { Snippet } from "svelte";
   import DateInput from "#lib/components/ui/date-input/DateInput.svelte";
   import AdminSkeleton from "../layout/AdminSkeleton.svelte";
   import {
@@ -45,11 +46,12 @@
   import BookingDialog from "./BookingDialog.svelte";
   import DayBoard from "./DayBoard.svelte";
   import StatusPill from "./StatusPill.svelte";
-  import { statusTone } from "./status-tone.ts";
+  import { statusBar } from "./status-tone.ts";
   let {
     facility,
     workbench = false,
-  }: { facility: MedicalFacility; workbench?: boolean } = $props();
+    children,
+  }: { facility: MedicalFacility; workbench?: boolean; children?: Snippet } = $props();
   const auth = getAuth();
   const canOperate = $derived(canOperateFacility(auth.user, facility.id));
   const startDate = $derived(
@@ -236,7 +238,7 @@
   }
 </script>
 
-<Tabs.Root value={view} onValueChange={changeView} class={workbench ? "gap-4" : "gap-7"}>
+<Tabs.Root value={view} onValueChange={changeView} class={workbench ? "gap-4" : "gap-6"}>
   <div class="flex flex-wrap items-end justify-between gap-4">
     <div>
       <h1 class="text-2xl font-semibold tracking-tight">
@@ -258,23 +260,24 @@
     </Button>{/if}
     </div>
   </div>
+  {@render children?.()}
   {#if !canOperate}<p class="text-sm text-muted-foreground">目前為唯讀；新增、改期與報到請由櫃檯人員或院所管理員處理。</p>{/if}
-  {#if workbench}<div class="grid grid-cols-4 gap-2" aria-label="今日預約狀態">
+  {#if workbench}<div class="admin-strip grid-cols-4" aria-label="今日預約狀態">
     {#each stats as stat, i (stat.label)}
       {@const value = ["all", "confirmed", "checked_in", "in_progress"][i]}
-      <button type="button" class="rounded-2xl border bg-card px-3 py-3 text-left transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-pressed:ring-2 aria-pressed:ring-primary sm:px-5" aria-pressed={status === value} onclick={() => params({status: value === "all" ? null : value})}>
+      <button type="button" class="px-3 py-3 text-left transition-colors hover:bg-(--admin-fill) focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring aria-pressed:bg-(--admin-fill) sm:px-5 sm:py-4" aria-pressed={status === value} onclick={() => params({status: value === "all" ? null : value})}>
         <span class="flex items-center gap-2 text-xs font-medium whitespace-nowrap sm:text-sm">{#if STAT_DOTS[i]}<span aria-hidden="true" class="size-2 shrink-0 rounded-full max-sm:hidden {STAT_DOTS[i]}"></span>{/if}{stat.label}</span>
-        <span class="mt-1 block text-3xl leading-tight font-bold tabular-nums sm:text-4xl">{updated ? stat.value : "—"}</span>
+        <span class="mt-1 block text-3xl leading-tight font-semibold tracking-tight tabular-nums sm:text-4xl">{updated ? stat.value : "—"}</span>
       </button>
     {/each}
   </div>
   {#if updated && rows.some((a) => a.status !== "cancelled")}<DayBoard appointments={rows} staff={people.filter(([id]) => id && id !== "none").map(([id, name]) => ({ id, name }))} fallbackDuration={facility.slot_duration} onSelect={select} />{/if}{/if}
-  <Card.Root class={workbench ? "gap-0 space-y-3 rounded-none! border-0! bg-transparent p-1" : "gap-0 space-y-4 p-4 sm:p-5"}>
+  <Card.Root class="gap-0 space-y-3 overflow-visible rounded-none! border-0! bg-transparent p-0">
     {#if !workbench}<div class="flex flex-wrap gap-2">
       <Button
         size="sm"
         variant={startDate === taipeiToday() && endDate === startDate
-          ? "default"
+          ? "secondary"
           : "outline"}
         onclick={() =>
           params({
@@ -288,7 +291,7 @@
         size="sm"
         variant={startDate === taipeiToday() &&
         endDate === addDateDays(startDate, 6)
-          ? "default"
+          ? "secondary"
           : "outline"}
         onclick={() =>
           params({
@@ -340,10 +343,10 @@
     <div
       class={workbench
         ? "grid grid-cols-[minmax(0,1fr)_auto] gap-3"
-        : "grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3 sm:grid-cols-2 xl:grid-cols-3"}
+        : "grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3 sm:grid-cols-3 xl:grid-cols-[minmax(0,1.5fr)_repeat(5,minmax(0,1fr))]"}
     >
       <div class="space-y-1">
-        <Field.Label for="appointments-search" class={workbench ? "sr-only" : "sr-only text-sm sm:not-sr-only"}>
+        <Field.Label for="appointments-search" class={workbench ? "sr-only" : "sr-only text-xs text-muted-foreground sm:not-sr-only"}>
           搜尋客戶
         </Field.Label><Input
           id="appointments-search"
@@ -354,7 +357,7 @@
       {#if workbench}<div class="flex items-end sm:justify-end"><Button variant="outline" aria-expanded={showFilters} onclick={() => showFilters = !showFilters}>{showFilters ? "收合篩選" : "更多篩選"}{filterCount ? `（${filterCount}）` : ""}</Button></div>{:else}<div class="flex items-end sm:hidden"><Button variant="outline" aria-expanded={showFilters} onclick={() => (showFilters = !showFilters)}>{showFilters ? "收合篩選" : "更多篩選"}{filterCount ? `（${filterCount}）` : ""}</Button></div>
       <!-- 手機平常用上方的今天／前後一日切換，日期欄收進更多篩選 -->
       <div class={showFilters ? "col-span-2 space-y-1 sm:col-span-1" : "hidden space-y-1 sm:block"}>
-        <Field.Label for="appointments-start" class="text-sm">
+        <Field.Label for="appointments-start" class="text-xs font-normal text-muted-foreground">
           {view === "week" ? "起始日期" : "日期"}
         </Field.Label><DateInput
           id="appointments-start"
@@ -374,7 +377,7 @@
             ? "col-span-2 space-y-1 sm:col-span-1"
             : "hidden space-y-1 sm:block"}
         >
-          <Field.Label for="appointments-end" class="text-sm">
+          <Field.Label for="appointments-end" class="text-xs font-normal text-muted-foreground">
             結束日期
           </Field.Label><DateInput
             id="appointments-end"
@@ -393,7 +396,7 @@
             ? "hidden"
             : "hidden space-y-1 sm:block"}
       >
-        <Field.Label for="appointments-status" class="text-sm">
+        <Field.Label for="appointments-status" class="text-xs font-normal text-muted-foreground">
           預約狀態
         </Field.Label><NativeSelect.Root
           id="appointments-status"
@@ -417,7 +420,7 @@
             ? "hidden"
             : "hidden space-y-1 sm:block"}
       >
-        <Field.Label for="appointments-staff" class="text-sm">
+        <Field.Label for="appointments-staff" class="text-xs font-normal text-muted-foreground">
           服務人員
         </Field.Label><NativeSelect.Root
           id="appointments-staff"
@@ -441,7 +444,7 @@
             ? "hidden"
             : "hidden space-y-1 sm:block"}
       >
-        <Field.Label for="appointments-service" class="text-sm">
+        <Field.Label for="appointments-service" class="text-xs font-normal text-muted-foreground">
           服務項目
         </Field.Label><NativeSelect.Root
           id="appointments-service"
@@ -615,9 +618,7 @@
                   >
                     <Table.Cell class="p-3 tabular-nums">
                       {#if startDate !== endDate}<p class="mb-1.5 text-xs text-muted-foreground">{a.appointment_date}</p>{/if}
-                      <span class="inline-flex min-w-24 flex-col rounded-xl px-3 py-2 leading-5 {statusTone(a.status, a.queue_deferred)}">
-                        <span class="font-semibold">{a.appointment_time.slice(0, 5)}–{appointmentEnd(a, facility.slot_duration)}</span>
-                      </span>
+                      <span class="status-bar inline-block py-1.5 text-base whitespace-nowrap" style:--bar={statusBar(a.status, a.queue_deferred)}><span class="font-semibold">{a.appointment_time.slice(0, 5)}</span><span class="text-sm text-muted-foreground">–{appointmentEnd(a, facility.slot_duration)}</span></span>
                     </Table.Cell><Table.Cell class="p-3">
                           <button
                             class="text-base font-semibold text-foreground underline-offset-4 hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-primary"
@@ -641,7 +642,7 @@
                     </Table.Cell><Table.Cell class="p-3">
                       <div class="flex justify-end gap-2">
                         <Button
-                          variant="outline"
+                          variant="ghost"
                           size="sm"
                           onclick={() => select(a)}
                           aria-label={"查看" + a.patient_name + "的預約"}
@@ -649,6 +650,7 @@
                           {canOperate ? "詳情／改期" : "查看詳情"}
                         </Button>{#if canOperate && ["confirmed", "checked_in", "in_progress"].includes(a.status) && a.appointment_date === taipeiToday() && canAccessFeature(facility, "queue_management")}<Button
                             size="sm"
+                            variant="secondary"
                             href={receptionHref(facility.id, a)}
                             aria-label={a.status === "confirmed" ? "前往為" + a.patient_name + "報到" : "查看" + a.patient_name + "的現場接待"}
                           >
@@ -666,7 +668,7 @@
                 class="gap-0 shadow-sm space-y-2 p-4"
               >
                 <div class="flex flex-wrap items-center justify-between gap-2">
-                  <p class="rounded-xl px-3 py-1.5 font-semibold tabular-nums {statusTone(a.status, a.queue_deferred)}">
+                  <p class="status-bar text-lg font-semibold tabular-nums" style:--bar={statusBar(a.status, a.queue_deferred)}>
                     {a.appointment_time.slice(0, 5)}–{appointmentEnd(
                       a,
                       facility.slot_duration,
@@ -705,6 +707,7 @@
                       {canOperate ? "詳情／改期" : "查看詳情"}
                     </Button>{#if canOperate && ["confirmed", "checked_in", "in_progress"].includes(a.status) && a.appointment_date === taipeiToday() && canAccessFeature(facility, "queue_management")}<Button
                         size="sm"
+                        variant="secondary"
                         href={receptionHref(facility.id, a)}
                         aria-label={a.status === "confirmed" ? "前往為" + a.patient_name + "報到" : "查看" + a.patient_name + "的現場接待"}
                       >

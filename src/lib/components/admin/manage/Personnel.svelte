@@ -91,7 +91,7 @@
 <div class="space-y-4">
   <div class="flex flex-wrap items-center justify-between gap-3">
     <h2 class="font-semibold">人員列表</h2>
-    <div class="flex gap-2">
+    <div class="flex items-center gap-2">
       <NativeSelect.Root
         aria-label="篩選人員角色"
         bind:value={role}
