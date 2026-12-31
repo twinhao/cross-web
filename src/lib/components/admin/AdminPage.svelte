@@ -29,7 +29,7 @@
       void goto(getAdminHomePath(auth.user), { replace: true });
     else if (
       access.state === "allow" &&
-      name === "subscription" &&
+      (name === "subscription" || name === "analytics") &&
       isSystemAdmin(auth.user)
     )
       void goto("/admin/clinics", { replace: true });
@@ -42,6 +42,6 @@
     />{:else if native}<Workspace
       {name}
       facilityId={name === "clinic" ? page.params.id! : auth.user!.facility_id!}
-    />{:else if name !== "index" && name !== "subscription"}<System
+    />{:else if name !== "index" && name !== "subscription" && name !== "analytics"}<System
       {name}
     />{/if}{/if}

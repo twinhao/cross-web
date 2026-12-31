@@ -1,14 +1,6 @@
 <script lang="ts">
   import AdminSkeleton from "../layout/AdminSkeleton.svelte";
-  import {
-    Building2,
-    CircleCheck,
-    CreditCard,
-    CalendarClock,
-    ArrowUpRight,
-    ArrowRight,
-    Layers3,
-  } from "@lucide/svelte";
+  import { Building2, ArrowRight } from "@lucide/svelte";
   import * as Avatar from "#lib/components/ui/avatar/index.ts";
   import * as Table from "#lib/components/ui/table/index.ts";
   import * as Empty from "#lib/components/ui/empty/index.ts";
@@ -26,11 +18,7 @@
   import { isDemoClinic } from "#lib/clinic-discovery.ts";
   import { Button } from "#lib/components/ui/button/index.ts";
   import Feedback from "./Feedback.svelte";
-  import type {
-    MedicalFacility,
-    SubscriptionPlan,
-    FacilityType,
-  } from "#lib/types/clinic.ts";
+  import type { MedicalFacility } from "#lib/types/clinic.ts";
   let rows = $state<MedicalFacility[]>([]),
     loading = $state(true),
     error = $state(""),
@@ -76,8 +64,10 @@
       }).length,
     },
   ]);
-  // 與首頁行事曆相同的服務類型色
-  const TYPE_TONES: Record<string, string> = { healthcare: "bg-event-mint", aesthetic: "bg-event-rose", beauty: "bg-event-sun", other: "bg-event-sky" };
+  const distributions = $derived([
+    { title: "方案", items: Object.entries(PLAN_LABELS).map(([key, label]) => ({ label, total: rows.filter((f) => f.subscription_plan === key).length })) },
+    { title: "院所類型", items: Object.entries(FACILITY_TYPE_LABELS).map(([key, label]) => ({ label, total: rows.filter((f) => f.facility_type === key).length })) },
+  ]);
 </script>
 
 <div class="space-y-7">
@@ -85,9 +75,6 @@
     <div>
       <h1 class="text-2xl font-semibold tracking-tight">總覽</h1>
     </div>
-    <Button href="/admin/clinics" class="h-10 gap-2 px-5">
-      管理院所<ArrowUpRight class="size-4" />
-    </Button>
   </div>
   <Feedback {error} />{#if error}<Button
       variant="outline"
@@ -98,108 +85,35 @@
       label="載入平台概況中…"
       variant="dashboard"
     />{:else if !error}
-    <div class="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-5">
-      {#each stats as stat, i (stat.label)}{@const Icon = [
-          Building2,
-          CircleCheck,
-          CreditCard,
-          CalendarClock,
-        ][i]}<Card.Root class="gap-0 py-0">
-          <Card.Content class="p-4 sm:p-5">
-            <div class="mb-4 flex items-center justify-between gap-2">
-              <h2 class="text-sm font-medium">
-                {stat.label}
-              </h2>
-              <span
-                class="grid size-9 place-items-center rounded-xl bg-accent text-accent-foreground"
-              >
-                <Icon class="size-[18px]" strokeWidth={1.7} />
-              </span>
-            </div>
-            <p
-              class="text-[2rem] font-bold leading-none tracking-tight tabular-nums sm:text-4xl"
-            >
-              {stat.value}
-              <span class="ml-2 text-xs font-normal">
-                間
-              </span>
-            </p>
+    <dl class="admin-strip grid-cols-2 lg:grid-cols-4">
+      {#each stats as stat (stat.label)}<div class="p-5">
+          <dt class="text-sm font-medium">{stat.label}</dt>
+          <dd class="mt-2 text-3xl font-bold tabular-nums">{stat.value}</dd>
+        </div>{/each}
+    </dl>
+    <div class="grid gap-5 lg:grid-cols-2">
+      {#each distributions as chart (chart.title)}<Card.Root class="gap-5">
+          <Card.Header><Card.Title class="text-sm">{chart.title}</Card.Title></Card.Header>
+          <Card.Content class="space-y-4">
+            {#each chart.items as item (item.label)}<div>
+                <div class="mb-2 flex items-center justify-between text-sm">
+                  <span>{item.label}</span>
+                  <span class="tabular-nums text-muted-foreground">{item.total} 間</span>
+                </div>
+                <div class="h-2 overflow-hidden rounded-full bg-muted">
+                  <div class="h-full rounded-full bg-primary/80" style:width={(item.total / Math.max(1, rows.length)) * 100 + "%"}></div>
+                </div>
+              </div>{/each}
           </Card.Content>
         </Card.Root>{/each}
     </div>
-    <div class="grid gap-5 lg:grid-cols-2">
-      <Card.Root class="gap-5 shadow-sm">
-        <Card.Header>
-          <div class="flex items-center gap-2 text-primary">
-            <CreditCard class="size-4" /><Card.Title
-              class="text-sm text-foreground"
-            >
-              登記方案分布
-            </Card.Title>
-          </div>
-          <Card.Description class="mt-1 text-xs">
-            了解合作院所選擇的服務方案
-          </Card.Description>
-        </Card.Header><Card.Content class="space-y-5">
-          {#each Object.entries(PLAN_LABELS) as [key, label] (key)}{@const total =
-              rows.filter(
-                (f) => f.subscription_plan === (key as SubscriptionPlan),
-              ).length}
-            <div>
-              <div class="mb-2.5 flex items-center justify-between text-xs">
-                <span class="font-medium">{label}</span>
-                <span class="tabular-nums text-muted-foreground">
-                  {total} 間
-                </span>
-              </div>
-              <div class="h-2 overflow-hidden rounded-full bg-muted">
-                <div
-                  class="h-full rounded-full bg-primary/80"
-                  style:width={(total / Math.max(1, rows.length)) * 100 + "%"}
-                ></div>
-              </div>
-            </div>{/each}
-        </Card.Content>
-      </Card.Root>
-      <Card.Root class="gap-5 shadow-sm">
-        <Card.Header>
-          <div class="flex items-center gap-2 text-primary">
-            <Layers3 class="size-4" /><Card.Title
-              class="text-sm text-foreground"
-            >
-              院所類型分布
-            </Card.Title>
-          </div>
-          <Card.Description class="mt-1 text-xs">
-            依服務類型查看合作組成
-          </Card.Description>
-        </Card.Header><Card.Content class="grid grid-cols-2 gap-3">
-          {#each Object.entries(FACILITY_TYPE_LABELS) as [key, label] (key)}<div
-              class="rounded-2xl p-4 {TYPE_TONES[key] ?? 'bg-muted'}"
-            >
-              <p class="text-xs font-medium">{label}</p>
-              <p class="mt-2 text-2xl font-bold tabular-nums">
-                {rows.filter((f) => f.facility_type === (key as FacilityType))
-                  .length}
-                <span
-                  class="ml-1 text-[11px] font-normal"
-                >
-                  間
-                </span>
-              </p>
-            </div>{/each}
-        </Card.Content>
-      </Card.Root>
-    </div>
-    <Card.Root class="gap-0 overflow-hidden pb-0 shadow-sm">
+    <Card.Root class="gap-0 overflow-hidden pb-0">
       <Card.Header class="pb-5">
         <div class="flex items-center justify-between gap-3">
           <div class="space-y-1.5">
             <Card.Title class="text-sm">
               最近加入院所
-            </Card.Title><Card.Description class="text-xs">
-              歡迎新夥伴，開始安排第一次預約
-            </Card.Description>
+            </Card.Title>
           </div>
           <Button
             variant="ghost"
@@ -271,7 +185,7 @@
             <Empty.Media variant="icon"><Building2 /></Empty.Media><Empty.Title>
               尚無院所
             </Empty.Title><Empty.Description>
-              從院所管理新增合作夥伴，開始建立預約服務。
+              到「院所管理」新增第一間院所。
             </Empty.Description>
           </Empty.Header>
         </Empty.Root>{/if}

@@ -11,6 +11,8 @@
   import { isStaffRole, requiresFacility } from "#lib/auth/roles.ts";
   import { apiMessage } from "#lib/admin/scheduling.ts";
   import { Button } from "#lib/components/ui/button/index.ts";
+  import * as Popover from "#lib/components/ui/popover/index.ts";
+  import * as Tabs from "#lib/components/ui/tabs/index.ts";
   import { Input } from "#lib/components/ui/input/index.ts";
   import Modal from "./Modal.svelte";
   import Feedback from "./Feedback.svelte";
@@ -27,6 +29,7 @@
     revision = $state(0),
     search = $state(""),
     tab = $state("staff"),
+    menu = $state(""),
     editor = $state(false),
     selected = $state<AdminUser | null>(null),
     action = $state<"roles" | "reset" | "delete" | null>(null),
@@ -77,6 +80,7 @@
     roles.filter((r) => r.is_active !== false && isStaffRole(r.name)),
   );
   function start(u: AdminUser, a: "roles" | "reset" | "delete") {
+    menu = "";
     selected = u;
     action = a;
     roleIds = roles.filter((r) => u.roles.includes(r.name)).map((r) => r.id);
@@ -134,26 +138,15 @@
         新增員工帳號
       </Button>{/if}
   </div>
-  <div class="flex flex-wrap gap-3">
-    <Button
-      aria-pressed={tab === "staff"}
-      variant={tab === "staff" ? "default" : "outline"}
-      onclick={() => (tab = "staff")}
-    >
-      後台員工（{users.filter((u) => u.roles.some(isStaffRole)).length}）
-    </Button><Button
-      aria-pressed={tab === "patient"}
-      variant={tab === "patient" ? "default" : "outline"}
-      onclick={() => (tab = "patient")}
-    >
-      民眾會員（{users.filter((u) => !u.roles.some(isStaffRole)).length}）
-    </Button><Input
-      class="max-w-sm"
-      aria-label="搜尋帳號"
-      placeholder="搜尋電子郵件"
-      bind:value={search}
-    />
+  <Tabs.Root bind:value={tab} class="gap-5">
+  <div class="flex flex-wrap items-center gap-3">
+    <Tabs.List aria-label="帳號類型">
+      <Tabs.Trigger value="staff">後台員工（{users.filter((u) => u.roles.some(isStaffRole)).length}）</Tabs.Trigger>
+      <Tabs.Trigger value="patient">民眾會員（{users.filter((u) => !u.roles.some(isStaffRole)).length}）</Tabs.Trigger>
+    </Tabs.List>
+    <Input class="min-w-0 flex-1 basis-60" aria-label="搜尋帳號" placeholder="搜尋電子郵件" bind:value={search} />
   </div>
+  <Tabs.Content value={tab} class="space-y-5 outline-none">
   <Feedback {error} {message} />{#if error}<Button
       variant="outline"
       onclick={() => revision++}
@@ -196,35 +189,22 @@
                 }}
               >
                 編輯帳號
-              </Button>{#if tab === "staff"}<Button
-                  size="sm"
-                  variant="outline"
-                  onclick={() => start(u, "roles")}
-                >
-                  管理角色
-                </Button>{/if}<Button
-                size="sm"
-                variant="outline"
-                onclick={() => start(u, "reset")}
-              >
-                重設密碼
-              </Button>{#if u.facility_id}<Button
-                  size="sm"
-                  variant="outline"
-                  onclick={() => {
-                    subscription =
-                      facilities.find((f) => f.id === u.facility_id) ?? null;
-                    subscriptionOpen = !!subscription;
-                  }}
-                >
-                  院所訂閱／續約
-                </Button>{/if}<Button
-                size="sm"
-                variant="ghost"
-                onclick={() => start(u, "delete")}
-              >
-                刪除帳號
-              </Button>
+              </Button><Popover.Root open={menu === u.id} onOpenChange={(open) => (menu = open ? u.id : "")}>
+                <Popover.Trigger>{#snippet child({ props })}<Button {...props} data-slot="button" size="sm" variant="outline" aria-label="更多帳號操作">更多</Button>{/snippet}</Popover.Trigger>
+                <Popover.Content align="end" collisionPadding={16} class="grid w-44 gap-1 rounded-2xl p-2" onCloseAutoFocus={(e) => { if (actionOpen || subscriptionOpen) e.preventDefault(); }}>
+                  {#if tab === "staff"}<Button variant="ghost" class="justify-start" onclick={() => start(u, "roles")}>管理角色</Button>{/if}
+                  <Button variant="ghost" class="justify-start" onclick={() => start(u, "reset")}>重設密碼</Button>
+                  {#if u.facility_id}<Button
+                      variant="ghost"
+                      class="justify-start"
+                      onclick={() => {
+                        menu = "";
+                        subscription = facilities.find((f) => f.id === u.facility_id) ?? null;
+                        subscriptionOpen = !!subscription;
+                      }}>院所訂閱／續約</Button>{/if}
+                  <Button variant="ghost" class="justify-start text-destructive" onclick={() => start(u, "delete")}>刪除帳號</Button>
+                </Popover.Content>
+              </Popover.Root>
             </div>
           </div>
         </li>{:else}<li>
@@ -254,6 +234,8 @@
           </AdminEmpty>
         </li>{/each}
     </ul>{/if}
+  </Tabs.Content>
+  </Tabs.Root>
 </div>
 {#if editor}<UserEditor
     bind:open={editor}

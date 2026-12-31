@@ -3,6 +3,7 @@
   import AdminEmpty from "../layout/AdminEmpty.svelte";
   import AdminSkeleton from "../layout/AdminSkeleton.svelte";
   import * as Dialog from "#lib/components/ui/dialog/index.ts";
+  import * as Tabs from "#lib/components/ui/tabs/index.ts";
   import * as Card from "#lib/components/ui/card/index.ts";
   import * as Field from "#lib/components/ui/field/index.ts";
   import { Textarea } from "#lib/components/ui/textarea/index.ts";
@@ -109,15 +110,11 @@
   <div>
     <div class="flex items-center gap-2"><h1 class="text-2xl font-semibold tracking-tight">新加入院所</h1><Hint label="需要審核嗎" text="不用。院所驗證信箱後就會自動開通並開始試用，這裡用來查看聯絡資料並跟進。" /></div>
   </div>
-  <nav aria-label="申請狀態" class="flex flex-wrap gap-2">
-    {#each Object.entries(labels) as [key, label] (key)}<Button
-        aria-pressed={status === key}
-        variant={status === key ? "default" : "outline"}
-        onclick={() => (status = key as ApplicationStatus)}
-      >
-        {label}
-      </Button>{/each}
-  </nav>
+  <Tabs.Root bind:value={status} class="gap-5">
+  <Tabs.List aria-label="申請狀態" class="grid h-auto w-full grid-cols-2 sm:grid-cols-4">
+    {#each Object.entries(labels) as [key, label] (key)}<Tabs.Trigger value={key} class="min-h-11">{label}</Tabs.Trigger>{/each}
+  </Tabs.List>
+  <Tabs.Content value={status} class="space-y-5 outline-none">
   <Feedback {error} {message} />{#if error}<Button
       variant="outline"
       onclick={() => revision++}
@@ -129,7 +126,7 @@
     />{:else if !error}<div class="space-y-4">
       {#each rows as a (a.id)}<Card.Root
           role="article"
-          class="gap-0 shadow-sm space-y-4 p-5"
+          class="gap-0 space-y-4 p-5"
         >
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
@@ -181,6 +178,8 @@
           description="可切換上方狀態，查看其他申請。"
         />{/each}
     </div>{/if}
+  </Tabs.Content>
+  </Tabs.Root>
 </div>
 <Modal
   bind:open

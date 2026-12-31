@@ -62,15 +62,11 @@
   <div class="flex flex-wrap items-center justify-between gap-3">
     <div>
       <h1 class="text-2xl font-semibold tracking-tight">院所管理</h1>
-      <p class="mt-1 text-sm text-muted-foreground">
-        管理合作院所、公開資訊與訂閱。
-      </p>
     </div>
     <Button onclick={() => (editor = true)}>新增院所</Button>
   </div>
-  <div class="flex flex-wrap gap-3">
+  <div class="grid gap-3 sm:grid-cols-[minmax(0,1fr)_11rem]">
     <Input
-      class="max-w-sm"
       aria-label="搜尋院所"
       placeholder="搜尋名稱、電話或地址"
       bind:value={search}
@@ -102,7 +98,7 @@
     <div class="grid gap-4 lg:grid-cols-2">
       {#each filtered as f (f.id)}<Card.Root
           role="article"
-          class="gap-0 shadow-sm space-y-4 p-5"
+          class="gap-0 space-y-4 p-5"
         >
           <a href={"/admin/clinics/" + f.id} class="flex items-center gap-3">
             {#if f.logo_url}<img
