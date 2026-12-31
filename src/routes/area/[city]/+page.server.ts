@@ -10,6 +10,7 @@ import { localeOf } from "../../../lib/i18n/core.ts";
 // 相對路徑 import：node --test 可直接載入本檔。
 export const load: PageServerLoad = async ({ params, fetch, setHeaders, url }) => {
 	const city = params.city;
+	const lang = localeOf(url?.pathname ?? "/");
 	const { clinics: all, taxonomy } = await loadLandingData(fetch);
 	const clinics = cityClinics(all, city);
 
@@ -19,7 +20,7 @@ export const load: PageServerLoad = async ({ params, fetch, setHeaders, url }) =
 	if (clinics.length === 0) error(404, "Not Found");
 
 	// 此縣市實際有哪些科別（給內部連結 + 在地關鍵字脈絡）
-	const cityCategories = withLabels(categoriesWithCounts(clinics).slice(0, 12), taxonomy);
+	const cityCategories = withLabels(categoriesWithCounts(clinics).slice(0, 12), taxonomy, lang);
 	return {
 		city,
 		clinics,
@@ -30,6 +31,6 @@ export const load: PageServerLoad = async ({ params, fetch, setHeaders, url }) =
 			.slice(0, 5)
 			.map((c) => c.label)
 			.join("、"),
-		seo: buildAreaSeo(city, clinics, localeOf(url?.pathname ?? "/")),
+		seo: buildAreaSeo(city, clinics, lang),
 	};
 };

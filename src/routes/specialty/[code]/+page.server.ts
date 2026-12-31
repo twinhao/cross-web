@@ -19,7 +19,8 @@ export const load: PageServerLoad = async ({ params, fetch, setHeaders, url }) =
 	// 只為「真的有診所」的服務子類別出頁
 	if (clinics.length === 0) error(404, "Not Found");
 
-	const label = categoryLabel(taxonomy, code);
+	// 頁面與 SEO 各自翻譯，這裡固定取中文原文
+	const label = categoryLabel(taxonomy, code, "zh-TW");
 	return {
 		label,
 		clinics,

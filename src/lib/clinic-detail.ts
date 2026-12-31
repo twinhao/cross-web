@@ -307,21 +307,21 @@ export async function loadClinicDetail(fetch: Fetch, clinicId: string): Promise<
 }
 
 // 院所服務分類 code → 中文 label（最多取前 3 個，給 SEO 關鍵字 / medicalSpecialty）
-function clinicCategoryLabels(clinic: Clinic, tax: ServiceTaxonomy): string[] {
+function clinicCategoryLabels(clinic: Clinic, tax: ServiceTaxonomy, lang: Locale): string[] {
   return (clinic.departments ?? [])
-    .map((code) => categoryLabel(tax, code))
+    .map((code) => categoryLabel(tax, code, lang))
     .filter((l) => l && l !== "other" && l !== "其他")
     .slice(0, 3);
 }
 
 // 在地關鍵字：城市 + 主科別/服務型態（如「台北市皮膚科」「台中市醫美」）
-function localKeyword(clinic: Clinic, tax: ServiceTaxonomy): string {
+function localKeyword(clinic: Clinic, tax: ServiceTaxonomy, lang: Locale): string {
   const city = clinic.city ?? "";
-  const labels = clinicCategoryLabels(clinic, tax);
+  const labels = clinicCategoryLabels(clinic, tax, lang);
   const primary =
     labels[0] ??
     (clinic.facility_type
-      ? facilityTypeLabel(tax, clinic.facility_type)
+      ? facilityTypeLabel(tax, clinic.facility_type, lang)
       : "");
   return `${city}${primary}`.trim();
 }
@@ -353,8 +353,8 @@ export function buildClinicSeo(
   // 沒開放線上預約的院所不寫「線上預約」，避免點進來才發現不能約
   const bookable = clinic.online_booking_enabled !== false;
   const action = tl(lang, !bookable ? "服務與營業時間" : isHealthcare ? "線上預約掛號" : "線上預約");
-  const keyword = localKeyword(clinic, tax); // 城市 + 主科別/服務型態
-  const labels = clinicCategoryLabels(clinic, tax);
+  const keyword = localKeyword(clinic, tax, lang); // 城市 + 主科別/服務型態
+  const labels = clinicCategoryLabels(clinic, tax, lang);
   const place = `${clinic.city ?? ""}${clinic.address ?? ""}`.trim();
 
   // title 帶入在地關鍵字（城市+主科別），命中「地區+科別」搜尋意圖
@@ -370,7 +370,7 @@ export function buildClinicSeo(
     ? intro.slice(0, 150)
     : en
       ? `${clinic.clinic_name}${place ? ` (${place})` : ""}${bookable ? `: ${action}` : ""}. ` +
-        `${labels.length ? `Services: ${labels.map((x) => tl(lang, x)).join(", ")}. ` : ""}` +
+        `${labels.length ? `Services: ${labels.join(", ")}. ` : ""}` +
         `${clinic.phone ? `Phone ${clinic.phone}. ` : ""}` +
         (bookable ? `See opening hours, the care team and services, and book online without calling.` : `See opening hours, the care team and services.`)
       : `${clinic.clinic_name}${place ? `（${place}）` : ""}${bookable ? action : ""}。` +
@@ -436,7 +436,7 @@ export function buildClinicJsonLd(
       closes: period.end,
     })));
 
-  const specialties = clinicCategoryLabels(clinic, tax);
+  const specialties = clinicCategoryLabels(clinic, tax, lang);
 
   // 醫師團隊 → Physician（強化醫療 E-E-A-T）
   const physicians = (clinic.members ?? [])

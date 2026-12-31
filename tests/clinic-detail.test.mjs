@@ -306,6 +306,22 @@ test("buildClinicSeo：沒開放線上預約的院所，標題、描述與關鍵
   }
 });
 
+test("標題語言只看目前請求：上一個請求是英文也不會混進中文頁", async () => {
+  const { setLocale } = await import("../src/lib/i18n/core.ts");
+  const { withLabels } = await import("../src/lib/seo/landing-pages.ts");
+  const clinic = transformClinicData({ ...RAW, facility_type: "aesthetic", departments: ["aes_laser"] });
+  const zh = buildClinicSeo(clinic, ID, FALLBACK_TAXONOMY);
+  const en = buildClinicSeo(clinic, ID, FALLBACK_TAXONOMY, "en");
+  setLocale("en");
+  try {
+    assert.deepEqual(buildClinicSeo(clinic, ID, FALLBACK_TAXONOMY), zh);
+    assert.deepEqual(buildClinicSeo(clinic, ID, FALLBACK_TAXONOMY, "en"), en);
+    assert.match(withLabels([{ code: "aes_laser", count: 1 }], FALLBACK_TAXONOMY)[0].label, /\p{Script=Han}/u);
+  } finally {
+    setLocale("zh-TW");
+  }
+});
+
 test("buildClinicSeo：示範院所 noindex 且不輸出院所 JSON-LD", () => {
   const seo = buildClinicSeo(transformClinicData({ ...RAW, id: DEMO_CLINIC_ID }), DEMO_CLINIC_ID, FALLBACK_TAXONOMY);
   assert.equal(seo.noindex, true);

@@ -53,8 +53,9 @@ export async function loadLandingData(
 export function withLabels(
   categories: { code: string; count: number }[],
   taxonomy: ServiceTaxonomy,
+  lang: Locale = "zh-TW",
 ): { code: string; count: number; label: string }[] {
-  return categories.map((c) => ({ ...c, label: categoryLabel(taxonomy, c.code) }));
+  return categories.map((c) => ({ ...c, label: categoryLabel(taxonomy, c.code, lang) }));
 }
 
 /** 落地頁共用的 JSON-LD：CollectionPage + ItemList（前 50 家）+ 麵包屑（同舊版頁面內的 jsonLd） */

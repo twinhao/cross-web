@@ -1,6 +1,6 @@
 import { api, MissingFetchError } from "./client.ts";
 import type { FacilityType, PaymentType } from "../types/clinic.ts";
-import { tc } from "../i18n/core.ts";
+import { currentLocale, tl, type Locale } from "../i18n/core.ts";
 
 // ========== 服務分類字彙（單一來源，對應後端 GET /api/v1/service-categories） ==========
 //
@@ -136,11 +136,14 @@ export function buildCategoryLabelMap(tax: ServiceTaxonomy): Record<string, stri
   return map;
 }
 
-/** 取某 code 的中文 label，查不到時回原 code（避免顯示空白） */
-export function categoryLabel(tax: ServiceTaxonomy, code: string): string {
+/**
+ * 取某 code 的 label，查不到時回原 code（避免顯示空白）。
+ * 伺服器 load 必須傳 lang：load 早於根版型設定語言，預設值會是上一個請求的語言。
+ */
+export function categoryLabel(tax: ServiceTaxonomy, code: string, lang: Locale = currentLocale()): string {
   for (const ft of tax.facility_types) {
     const hit = ft.categories.find((c) => c.code === code);
-    if (hit) return tc(hit.label);
+    if (hit) return tl(lang, hit.label);
   }
   return code;
 }
@@ -157,8 +160,9 @@ export function categoriesFor(
 export function facilityTypeLabel(
   tax: ServiceTaxonomy,
   facilityType: FacilityType,
+  lang: Locale = currentLocale(),
 ): string {
-  return tc(tax.facility_types.find((f) => f.value === facilityType)?.label ?? facilityType);
+  return tl(lang, tax.facility_types.find((f) => f.value === facilityType)?.label ?? facilityType);
 }
 
 /** 取付款方式的中文 label（健保/自費/健保+自費） */
