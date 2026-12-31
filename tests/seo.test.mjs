@@ -45,15 +45,16 @@ test("院所導入的實際 load 提供專屬分享標題、大圖卡與可讀�
   const { load } = await import("../src/routes/join/+page.ts");
   const { seo } = load({ setHeaders() {} });
   const head = headLines(seo);
-  assert.ok(head.includes("og:title=預約有條理，服務更從容。｜Cross 院所導入"));
+  assert.ok(head.includes("og:title=讓客人自己約，櫃檯專心接待。｜Cross 院所導入"));
   assert.ok(head.includes("og:url=https://cross.twinhao.com/join"));
   assert.ok(head.includes("twitter:card=summary_large_image"));
   assert.ok(head.includes(`og:image=${seo.image.url}`));
   assert.ok(head.includes(`twitter:image=${seo.image.url}`));
   const path = new URL(seo.image.url).pathname;
   const png = readFileSync(new URL(`../static${path}`, import.meta.url));
-  assert.equal(png.subarray(0, 8).toString("hex"), "89504e470d0a1a0a");
-  assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630]);
+  assert.equal(png.subarray(0, 3).toString("hex"), "ffd8ff");
+  const { width, height } = await (await import("sharp")).default(png).metadata();
+  assert.deepEqual([width, height], [1200, 630]);
   assert.ok(png.length < 1_000_000, "社群分享圖不應過大");
 });
 
@@ -82,13 +83,13 @@ test("沒給 openGraph / twitter：輸出全站 og、twitter 與預設分享圖�
       og:url=https://cross.twinhao.com
       og:site_name=Cross
       og:locale=zh_TW
-      og:image=${ORIGIN}/social/cross-overview-20261029.png
+      og:image=${ORIGIN}/social/cross-overview-20261231.png
       og:image:type=image/png
       og:image:width=1200
       og:image:height=630
       og:image:alt=Cross — 線上預約與院所管理
       og:type=website${ROOT_TWITTER}
-      twitter:image=${ORIGIN}/social/cross-overview-20261029.png
+      twitter:image=${ORIGIN}/social/cross-overview-20261231.png
       twitter:image:alt=Cross — 線上預約與院所管理
       twitter:image:type=image/png
       twitter:image:width=1200
@@ -185,14 +186,14 @@ test("openGraph + twitter + 頁面分享圖：twitter:image 沿用 og 圖（舊�
   const title = "喬鋭德鶴｜高雄市傳統整復推拿線上預約";
   const description =
     "物理治療師；傳統整復推拿技術士；中西技術整合；臨床個案十萬人以上；安全、科學、有效；提供不一樣的體驗。";
-  const image = `${ORIGIN}/clinic/${id}/og.png`;
+  const image = `${ORIGIN}/clinic/${id}/og.png?v=2`;
   assert.deepEqual(
     headLines({
       title,
       description,
       canonical: `/clinic/${id}`,
       keywords: "喬鋭德鶴、傳統整復推拿、高雄市、線上預約、掛號",
-      image: { url: image, alt: "診所線上預約掛號 — Cross", type: "image/png", width: 1200, height: 630 },
+      image: { url: image, alt: "院所介紹 — Cross", type: "image/png", width: 1200, height: 630 },
       openGraph: { type: "website", siteName: "Cross", url: `${ORIGIN}/clinic/${id}`, title: `${title} | Cross`, description },
       twitter: { card: "summary_large_image", title: `${title} | Cross`, description },
     }),
@@ -209,13 +210,13 @@ test("openGraph + twitter + 頁面分享圖：twitter:image 沿用 og 圖（舊�
       og:image:type=image/png
       og:image:width=1200
       og:image:height=630
-      og:image:alt=診所線上預約掛號 — Cross
+      og:image:alt=院所介紹 — Cross
       og:type=website
       twitter:card=summary_large_image
       twitter:title=${title} | Cross
       twitter:description=${description}
       twitter:image=${image}
-      twitter:image:alt=診所線上預約掛號 — Cross
+      twitter:image:alt=院所介紹 — Cross
       twitter:image:type=image/png
       twitter:image:width=1200
       twitter:image:height=630`),
@@ -230,8 +231,8 @@ test("og:image / twitter:image 一律以 https://cross.twinhao.com/ 開頭，不
   assert.deepEqual(
     images.map((m) => [m[1], m[2]]),
     [
-      ["og:image", "https://cross.twinhao.com/social/cross-overview-20261029.png"],
-      ["twitter:image", "https://cross.twinhao.com/social/cross-overview-20261029.png"],
+      ["og:image", "https://cross.twinhao.com/social/cross-overview-20261231.png"],
+      ["twitter:image", "https://cross.twinhao.com/social/cross-overview-20261231.png"],
     ],
   );
   assert.ok(!head.includes(REQUEST_ORIGIN), "不得出現請求來源");

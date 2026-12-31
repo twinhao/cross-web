@@ -50,7 +50,7 @@
 
 <script lang="ts">
 	import { jsonLdScript } from "#lib/seo/serialize-json-ld.ts";
-	import { SITE_SHARE_IMAGE } from "#lib/seo/social.ts";
+	import { SITE_SHARE_IMAGE, localizeShareImage } from "#lib/seo/social.ts";
 	import { l, locale, localizeHref, t } from "#lib/i18n.ts";
 
 	/**
@@ -109,7 +109,7 @@
 		description: twitter?.description ? t(twitter.description) : twitter ? og.description : t(SITE_DESC),
 	});
 	// 預設分享圖一律用正式網域的絕對網址（舊版 metadataBase = SITE_URL，preview 與本機也一樣），不隨請求來源變
-	const img = $derived(
+	const shareImage = $derived(
 		typeof image === "string"
 			? { url: image }
 			: (image ??
@@ -123,6 +123,7 @@
 								height: 630,
 							})),
 	);
+	const img = $derived(shareImage && { ...shareImage, url: localizeShareImage(shareImage.url, en), alt: shareImage.alt && t(shareImage.alt) });
 </script>
 
 <svelte:head>

@@ -74,7 +74,7 @@ for (const [path, body] of [
     assert.match(head, /<meta property="og:title" content="Cross \| 線上預約與院所管理平台"/);
     assert.match(head, /<meta property="og:url" content="https:\/\/cross\.twinhao\.com"/);
     // 分享圖網址固定用正式網域（舊版 metadataBase），不是本機 preview 的來源
-    assert.match(head, /<meta property="og:image" content="https:\/\/cross\.twinhao\.com\/social\/cross-overview-20261029\.png"/);
+    assert.match(head, /<meta property="og:image" content="https:\/\/cross\.twinhao\.com\/social\/cross-overview-20261231\.png"/);
     assert.match(head, /<meta property="og:image:width" content="1200"/);
     assert.match(head, /<meta property="og:image:height" content="630"/);
     assert.match(head, /<meta name="twitter:card" content="summary_large_image"/);
@@ -170,6 +170,20 @@ test("robots.txt：建置時預先產生為靜態檔（含 Vercel 輸出），�
   assert.equal(res.status, 200);
   assert.match(res.headers.get("content-type") ?? "", /^text\/plain/);
   assert.equal(await res.text(), baseline);
+});
+
+test("連結預覽：英文頁用英文圖、示範頁空殼也有預覽，圖片都取得到", async () => {
+  for (const [path, image] of [
+    ["/en", "cross-overview-en-20261231.png"],
+    ["/en/join", "cross-clinics-en-20261231.jpg"],
+    ["/demo", "cross-clinics-20261231.jpg"],
+    ["/en/demo", "cross-clinics-en-20261231.jpg"],
+  ]) {
+    const html = await (await fetch(`${base}${path}`)).text();
+    const images = [...html.matchAll(/property="og:image" content="([^"]+)"/g)].map((m) => m[1]);
+    assert.deepEqual(images, [`https://cross.twinhao.com/social/${image}`], path);
+    assert.equal((await fetch(`${base}/social/${image}`)).status, 200, image);
+  }
 });
 
 test("舊分享圖網址 /opengraph-image（含任意 query）308 → /og.png，且 /og.png 取得到", async () => {

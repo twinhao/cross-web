@@ -256,8 +256,8 @@ test("buildClinicSeo：title／description／keywords／og／twitter 與 3100 �
   assert.deepEqual(seo.twitter, { card: "summary_large_image", title: `${title} | Cross`, description });
   // 分享圖改指 og.png，網域固定為正式站（舊版 metadataBase；不是請求來源 ORIGIN），alt / 型別 / 尺寸照舊版 opengraph-image
   assert.deepEqual(seo.image, {
-    url: `https://cross.twinhao.com/clinic/${ID}/og.png`,
-    alt: "診所線上預約掛號 — Cross",
+    url: `https://cross.twinhao.com/clinic/${ID}/og.png?v=2`,
+    alt: "院所介紹 — Cross",
     type: "image/png",
     width: 1200,
     height: 630,
@@ -387,7 +387,7 @@ test("+page.server.ts load：找到院所且子請求全部成功 → 不快取�
   assert.equal(data.isDemo, false);
   assert.equal(data.seo.title, "喬鋭德鶴｜高雄市傳統整復推拿線上預約");
   // 請求來源是 preview（ORIGIN），分享圖仍用正式網域
-  assert.equal(data.seo.image.url, `https://cross.twinhao.com/clinic/${ID}/og.png`);
+  assert.equal(data.seo.image.url, `https://cross.twinhao.com/clinic/${ID}/og.png?v=2`);
 });
 
 test("+page.server.ts load：任一子請求失敗而降級 → private, no-store（不進 CDN），頁面照樣渲染", async () => {

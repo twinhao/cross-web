@@ -35,7 +35,7 @@ test("/join：院所導入 metadata 與靜態頁快取", async () => {
     description: "Cross 協助診所與醫美院所建立品牌門面，從 LINE 與社群承接預約，集中管理諮詢、療程、人員排班與候診流程。了解免費、標準與專業方案。",
     canonical: "/join",
     openGraph: {
-      title: "預約有條理，服務更從容。｜Cross 院所導入",
+      title: "讓客人自己約，櫃檯專心接待。｜Cross 院所導入",
       description: "從專屬院所頁承接社群預約，集中管理人員排班與服務流程。給診所與醫美團隊的 Cross。",
       url: "/join",
       type: "website",
@@ -44,13 +44,13 @@ test("/join：院所導入 metadata 與靜態頁快取", async () => {
     },
     twitter: {
       card: "summary_large_image",
-      title: "預約有條理，服務更從容。｜Cross 院所導入",
+      title: "讓客人自己約，櫃檯專心接待。｜Cross 院所導入",
       description: "從專屬院所頁承接社群預約，集中管理人員排班與服務流程。",
     },
     image: {
-      url: "https://cross.twinhao.com/social/cross-clinics-20261029.png",
-      alt: "Cross 院所導入：預約有條理，服務更從容。",
-      type: "image/png",
+      url: "https://cross.twinhao.com/social/cross-clinics-20261231.jpg",
+      alt: "Cross 院所導入：讓客人自己約，櫃檯專心接待。",
+      type: "image/jpeg",
       width: 1200,
       height: 630,
     },

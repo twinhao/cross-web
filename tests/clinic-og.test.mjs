@@ -83,7 +83,7 @@ test("有字型：回 200 image/png 1200×630、快取一天；字型子集含�
   const css = external.find((u) => u.startsWith(FONT_CSS_PREFIX));
   assert.equal(
     decodeURIComponent(css.slice(FONT_CSS_PREFIX.length)),
-    "喬鋭德鶴高雄市・線上預約掛號線上預約掛號診所 … Cross cross.twinhao.com",
+    `喬鋭德鶴高雄市・${RAW.online_booking_enabled ? "線上預約" : "服務與營業時間"}… Cross cross.twinhao.com`,
   );
 });
 
@@ -95,7 +95,7 @@ test("字型載入失敗、後端掛掉：仍回 200 PNG（退回 靜態品牌�
   assert.equal(res.headers.get("cache-control"), CLINIC_OG_DEGRADED_CACHE, "退化卡不可進 CDN 快取一天");
   assert.deepEqual(pngSize(await res.arrayBuffer()), { width: 1200, height: 630 });
   const css = external.find((u) => u.startsWith(FONT_CSS_PREFIX));
-  assert.ok(decodeURIComponent(css).includes("診所線上預約線上預約掛號"), css);
+  assert.ok(decodeURIComponent(css).includes("Cross找診所、醫美與美容院所"), css);
 });
 
 test("退化快取標頭照舊版：public, max-age=0, must-revalidate（不含 s-maxage）", () => {
@@ -202,6 +202,16 @@ test("分享圖保留院所名稱、城市與合法圖片，並把文字當文�
   assert.match(svg, /高雄市・線上預約掛號/u);
   assert.match(svg, /xlink:href="data:image\/png;base64,AA=="/);
   assert.doesNotMatch(clinicCardSvg("Cross", "預約", "https://example.invalid/remote.svg"), /<image /);
+});
+
+test("只有開放線上預約的院所，分享圖才寫「線上預約」", async (t) => {
+  for (const enabled of [true, false]) {
+    t.mock.restoreAll();
+    const external = mockExternal(t);
+    await GET(event([{ ...RAW, online_booking_enabled: enabled }]));
+    const css = decodeURIComponent(external.find((u) => u.startsWith(FONT_CSS_PREFIX)));
+    assert.equal(css.includes("線上預約"), enabled);
+  }
 });
 
 for (const path of [`/clinic/${ID}/opengraph-image`, `/clinic/${ID}/opengraph-image?5b580dbe5cf4dfa3`]) {

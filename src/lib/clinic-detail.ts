@@ -31,7 +31,7 @@ type Fetch = typeof globalThis.fetch;
 const SITE_URL = "https://cross.twinhao.com";
 
 /** 診所專屬分享圖（og.png）的替代文字，同舊版 opengraph-image.tsx 的 alt */
-export const CLINIC_OG_ALT = "診所線上預約掛號 — Cross";
+export const CLINIC_OG_ALT = "院所介紹 — Cross";
 
 // 星期對照表
 const DAY_NAMES: Record<string, string> = {
@@ -400,7 +400,8 @@ export function buildClinicSeo(
     },
     // 每間診所專屬動態分享卡（舊版由同目錄 opengraph-image.tsx 自動提供）
     image: {
-      url: `${SITE_URL}${path}/og.png`,
+      // 圖卡改版時遞增 v，社群平台才會重抓
+      url: `${SITE_URL}${path}/og.png?v=2`,
       alt: CLINIC_OG_ALT,
       type: "image/png",
       width: 1200,

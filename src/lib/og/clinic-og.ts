@@ -10,6 +10,7 @@ interface OgClinic {
   name: string;
   address: string | null;
   logo: string | null;
+  online_booking_enabled?: boolean;
 }
 
 /**
@@ -97,21 +98,21 @@ export function clinicCardSvg(name: string, subtitle: string, logo: string | nul
   ).join("");
   return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${OG_SIZE.width}" height="${OG_SIZE.height}">
     <defs>
-      <linearGradient id="brand"><stop stop-color="#2563eb"/><stop offset="1" stop-color="#1e3a8a"/></linearGradient>
-      <linearGradient id="mark" x2="1" y2="1"><stop stop-color="#eff6ff"/><stop offset="1" stop-color="#dbeafe"/></linearGradient>
+      <linearGradient id="ring" x2="1" y2="1"><stop stop-color="#7cc4cf"/><stop offset="1" stop-color="#2f7f92"/></linearGradient>
+      <g id="mark"><circle cx="50" cy="50" r="27" fill="none" stroke="url(#ring)" stroke-width="7"/><path d="M50 37v26m-13-13h26" fill="none" stroke="#12324a" stroke-linecap="round" stroke-width="6"/></g>
       <clipPath id="clip"><rect x="84" y="142" width="260" height="260" rx="36"/></clipPath>
     </defs>
-    <rect width="1200" height="630" fill="#fff"/>
-    <rect width="1200" height="14" fill="url(#brand)"/>
-    <rect x="84" y="142" width="260" height="260" rx="36" fill="${showLogo ? "#fff" : "url(#mark)"}" stroke="#bfdbfe"/>
+    <rect width="1200" height="630" fill="#e3edff"/>
+    <rect width="26" height="630" fill="#1d4ed8"/>
+    <rect x="84" y="142" width="260" height="260" rx="36" fill="#fff"/>
     ${showLogo ? `<image x="84" y="142" width="260" height="260" clip-path="url(#clip)" xlink:href="${logo}"/>` :
-      '<path d="M214 224v96m-48-48h96" fill="none" stroke="#2563eb" stroke-linecap="round" stroke-width="28"/>'}
+      '<use xlink:href="#mark" transform="translate(84 142) scale(2.6)"/>'}
     <g font-family="sans-serif" font-weight="700">
       ${heading}
-      <text x="400" y="${lines[1].length ? 356 : 329}" font-size="38" fill="#2563eb">${escapeXml(subtitle)}</text>
-      <path d="M104 542v32m-16-16h32" fill="none" stroke="#2563eb" stroke-linecap="round" stroke-width="9"/>
-      <text x="138" y="571" font-size="34" fill="#1e3a8a">Cross</text>
-      <text x="256" y="571" font-size="28" fill="#64748b">cross.twinhao.com</text>
+      <text x="400" y="${lines[1].length ? 356 : 329}" font-size="38" fill="#334155">${escapeXml(subtitle)}</text>
+      <rect x="84" y="524" width="64" height="64" rx="15" fill="#fff"/><use xlink:href="#mark" transform="translate(84 524) scale(.64)"/>
+      <text x="166" y="568" font-size="34" fill="#0f172a">Cross</text>
+      <text x="284" y="568" font-size="28" fill="#475569">cross.twinhao.com</text>
     </g>
   </svg>`;
 }
@@ -127,11 +128,13 @@ export async function renderClinicOg(
 ): Promise<ClinicOgResult> {
   try {
     const { clinic, ok: clinicOk } = await getClinic(backendFetch, clinicId);
-    const name = clinic?.name ?? "診所線上預約";
+    const name = clinic?.name ?? "Cross";
     const city = parseCityFromAddress(clinic?.address ?? undefined) ?? "";
-    const subtitle = `${city ? `${city}・` : ""}線上預約掛號`;
+    // 沒開放線上預約的院所不寫「線上預約」，避免點進來才發現不能約
+    const action = !clinic ? "找診所、醫美與美容院所" : clinic.online_booking_enabled ? "線上預約" : "服務與營業時間";
+    const subtitle = `${city ? `${city}・` : ""}${action}`;
     const [fontData, { logo, ok: logoOk }] = await Promise.all([
-      loadTcSubset(externalFetch, `${name}${subtitle}線上預約掛號診所 … Cross cross.twinhao.com`),
+      loadTcSubset(externalFetch, `${name}${subtitle}… Cross cross.twinhao.com`),
       logoDataUrl(externalFetch, clinic?.logo ?? null),
     ]);
     if (fontData) {

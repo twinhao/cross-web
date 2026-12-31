@@ -1,0 +1,26 @@
+<!doctype html><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0}
+body{width:1200px;height:630px;overflow:hidden;font-family:"PingFang TC",-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+body.en{font-family:"SF Pro Display",-apple-system,sans-serif}
+.c{display:none;position:relative;width:1200px;height:630px;overflow:hidden;padding:64px 72px}
+h1{position:relative;z-index:2;font-size:86px;line-height:1.18;font-weight:600;letter-spacing:-.02em;white-space:pre-line}
+p{position:relative;z-index:2;margin-top:24px;font-size:33px;line-height:1.45}
+.b{position:absolute;left:72px;bottom:56px;z-index:2;display:flex;align-items:center;gap:18px;font-size:34px;font-weight:600}
+.b img{width:64px;height:64px;border-radius:15px}
+#overview{background:#ffc93d;color:#2b1d00}
+#overview .n{position:absolute;right:56px;bottom:60px;display:flex;align-items:flex-end;gap:26px;font-family:"SF Pro Display",-apple-system;font-weight:600;line-height:.74;letter-spacing:-.05em}
+#overview .n i{font-style:normal}#overview .n i:nth-child(1){font-size:150px;opacity:.38}#overview .n i:nth-child(2){font-size:240px;opacity:.6}#overview .n i:nth-child(3){font-size:620px;font-weight:700}
+#clinics{background:#2a1a10;color:#fff}
+#clinics .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 72%}
+#clinics .sh{position:absolute;inset:0;background:linear-gradient(90deg,rgb(38 20 10/.86) 0,rgb(38 20 10/.66) 48%,rgb(38 20 10/.12) 100%)}
+</style><body>
+<section class="c" id="overview"><h1></h1><div class="n"><i>3</i><i>4</i><i>5</i></div><div class="b"><img src="../../static/icons/cross-512-20261029-v2.png"><span>Cross</span></div></section>
+<section class="c" id="clinics"><img class="bg" src="interior.jpg"><div class="sh"></div><h1></h1><p></p><div class="b"><img src="../../static/icons/cross-512-20261029-v2.png"><span>Cross</span></div></section>
+<script>
+const T={overview:{zh:["先約好時間，\n快到號\n再出門。"],en:["Book ahead.\nLeave when\nyou're nearly up."]},
+clinics:{zh:["讓客人自己約，\n櫃檯專心接待。","新院所免費試用 30 天，不用綁付款。"],en:["Clients book online.\nYour front desk\nfocuses on people.","Free 30-day trial. No payment details needed."]}};
+const [id,lang]=location.hash.slice(1).split("-"),s=document.getElementById(id);
+document.body.className=lang;s.style.display="block";s.querySelector("h1").textContent=T[id][lang][0];
+if(lang==="en")s.querySelector("h1").style.fontSize="72px";
+if(s.querySelector("p"))s.querySelector("p").textContent=T[id][lang][1];
+</script>
