@@ -350,7 +350,9 @@ export function buildClinicSeo(
 ): SeoProps {
   const isHealthcare = clinic.facility_type === "healthcare";
   const en = lang === "en";
-  const action = isHealthcare ? tl(lang, "線上預約掛號") : tl(lang, "線上預約");
+  // 沒開放線上預約的院所不寫「線上預約」，避免點進來才發現不能約
+  const bookable = clinic.online_booking_enabled !== false;
+  const action = tl(lang, !bookable ? "服務與營業時間" : isHealthcare ? "線上預約掛號" : "線上預約");
   const keyword = localKeyword(clinic, tax); // 城市 + 主科別/服務型態
   const labels = clinicCategoryLabels(clinic, tax);
   const place = `${clinic.city ?? ""}${clinic.address ?? ""}`.trim();
@@ -367,14 +369,14 @@ export function buildClinicSeo(
   const description = intro
     ? intro.slice(0, 150)
     : en
-      ? `${clinic.clinic_name}${place ? ` (${place})` : ""}: ${action}. ` +
+      ? `${clinic.clinic_name}${place ? ` (${place})` : ""}${bookable ? `: ${action}` : ""}. ` +
         `${labels.length ? `Services: ${labels.map((x) => tl(lang, x)).join(", ")}. ` : ""}` +
         `${clinic.phone ? `Phone ${clinic.phone}. ` : ""}` +
-        `See opening hours, the care team and services, and book online without calling.`
-      : `${clinic.clinic_name}${place ? `（${place}）` : ""}${action}。` +
+        (bookable ? `See opening hours, the care team and services, and book online without calling.` : `See opening hours, the care team and services.`)
+      : `${clinic.clinic_name}${place ? `（${place}）` : ""}${bookable ? action : ""}。` +
         `${labels.length ? `服務項目：${labels.join("、")}。` : ""}` +
         `${clinic.phone ? `電話 ${clinic.phone}。` : ""}` +
-        `查看門診時間、醫師團隊與服務項目，免打電話直接線上預約。`;
+        (bookable ? `查看門診時間、醫師團隊與服務項目，免打電話直接線上預約。` : `查看營業時間、醫師團隊與服務項目。`);
   const path = `/clinic/${clinicId}`;
   const demo = isDemoClinic(clinicId);
 
@@ -382,7 +384,7 @@ export function buildClinicSeo(
     title,
     description,
     noindex: demo,
-    keywords: [clinic.clinic_name, ...labels, clinic.city ?? "", tl(lang, "線上預約"), tl(lang, "掛號")]
+    keywords: [clinic.clinic_name, ...labels, clinic.city ?? "", bookable ? tl(lang, "線上預約") : "", tl(lang, "掛號")]
       .filter(Boolean)
       .join("、"),
     canonical: path,

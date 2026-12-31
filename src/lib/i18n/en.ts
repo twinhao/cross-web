@@ -724,6 +724,8 @@ const EN: Record<string, string> = {
 	"線上預約": "Online booking",
 	"線上預約,線上掛號,看診預約,診所預約,醫美諮詢,療程預約,院所管理,排班管理,台灣診所,Cross": "online booking,clinic appointment,doctor appointment,aesthetic consultation,treatment booking,clinic management,staff scheduling,Taiwan clinics,Cross",
 	"線上預約掛號": "Online booking",
+	"查看營業時間、醫師團隊與服務項目。": "See opening hours, the care team and services.",
+	"服務與營業時間": "Services and opening hours",
 	"線上預約看診、醫美諮詢與療程，查詢院所服務及可預約時段。Cross 協助院所集中管理預約、人員排班與候診叫號。": "Book doctor visits, aesthetic consultations and treatments online, and see clinic services and available times. Cross helps clinics manage bookings, staff schedules and the waiting-room queue in one place.",
 	"線上預約與服務時長設定": "Online booking and service durations",
 	"線上預約首選": "Best for online booking",

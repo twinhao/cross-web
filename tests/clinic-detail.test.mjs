@@ -237,7 +237,7 @@ test("loadClinicDetail：clinicId 編碼後才放進路徑，不會被當成其�
 });
 
 test("buildClinicSeo：title／description／keywords／og／twitter 與 3100 基準相同", () => {
-  const clinic = transformClinicData(RAW);
+  const clinic = transformClinicData({ ...RAW, online_booking_enabled: true });
   const seo = buildClinicSeo(clinic, ID, FALLBACK_TAXONOMY);
   const title = "喬鋭德鶴｜高雄市傳統整復推拿線上預約";
   const description = "物理治療師；傳統整復推拿技術士。";
@@ -268,6 +268,7 @@ test("buildClinicSeo：title／description／keywords／og／twitter 與 3100 �
 test("buildClinicSeo：看診用「線上預約掛號」；沒自介時組合在地描述；description 最多 150 字", () => {
   const clinic = transformClinicData({
     ...RAW,
+    online_booking_enabled: true,
     facility_type: "healthcare",
     departments: ["family_medicine", "other", "pediatrics", "internal_medicine", "ent"],
     description: "  ",
@@ -284,12 +285,25 @@ test("buildClinicSeo：看診用「線上預約掛號」；沒自介時組合在
   assert.equal(long.description, "長".repeat(150));
 
   // 沒有城市也沒有分類 → 主關鍵字退回大類 label；連大類都沒有就只有動作
-  const noCity = transformClinicData({ ...RAW, address: null, departments: [] });
+  const noCity = transformClinicData({ ...RAW, online_booking_enabled: true, address: null, departments: [] });
   assert.equal(buildClinicSeo(noCity, ID, FALLBACK_TAXONOMY).title, "喬鋭德鶴｜其他線上預約");
   assert.equal(
     buildClinicSeo({ ...noCity, facility_type: undefined }, ID, FALLBACK_TAXONOMY).title,
     "喬鋭德鶴｜線上預約",
   );
+});
+
+test("buildClinicSeo：沒開放線上預約的院所，標題、描述與關鍵字都不寫線上預約", () => {
+  for (const facility_type of ["healthcare", "aesthetic"]) {
+    const clinic = transformClinicData({ ...RAW, facility_type, departments: ["family_medicine"], description: "", online_booking_enabled: false });
+    const zh = buildClinicSeo(clinic, ID, FALLBACK_TAXONOMY);
+    assert.match(zh.title, /服務與營業時間$/u);
+    assert.match(zh.description, /。查看營業時間、醫師團隊與服務項目。$/u);
+    assert.doesNotMatch(JSON.stringify(zh), /線上預約/u);
+    const en = buildClinicSeo(clinic, ID, FALLBACK_TAXONOMY, "en");
+    assert.match(en.title, /Services and opening hours$/);
+    assert.doesNotMatch(JSON.stringify(en), /book online|online booking/i);
+  }
 });
 
 test("buildClinicSeo：示範院所 noindex 且不輸出院所 JSON-LD", () => {
@@ -385,7 +399,7 @@ test("+page.server.ts load：找到院所且子請求全部成功 → 不快取�
   assert.equal(CLINIC_PAGE_CACHE, "private, no-store");
   assert.equal(data.clinic.clinic_name, "喬鋭德鶴");
   assert.equal(data.isDemo, false);
-  assert.equal(data.seo.title, "喬鋭德鶴｜高雄市傳統整復推拿線上預約");
+  assert.equal(data.seo.title, "喬鋭德鶴｜高雄市傳統整復推拿服務與營業時間");
   // 請求來源是 preview（ORIGIN），分享圖仍用正式網域
   assert.equal(data.seo.image.url, `https://cross.twinhao.com/clinic/${ID}/og.png?v=2`);
 });
