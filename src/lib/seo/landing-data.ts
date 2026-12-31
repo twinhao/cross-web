@@ -14,6 +14,7 @@ export interface LandingClinic {
   logo: string | null;
   phone: string | null;
   is_featured: boolean;
+  online_booking_enabled: boolean;
 }
 
 interface RawClinic {
@@ -26,6 +27,7 @@ interface RawClinic {
   logo?: string | null;
   phone?: string | null;
   is_featured?: boolean;
+  online_booking_enabled?: boolean;
 }
 
 /** 取得所有公開診所（在地落地頁共用；快取由頁面 setHeaders 控制）。server 端 load 須傳入 SvelteKit 的 fetch */
@@ -43,6 +45,7 @@ export async function getAllClinics(opts?: { fetch?: typeof globalThis.fetch }):
       logo: c.logo ?? null,
       phone: c.phone ?? null,
       is_featured: c.is_featured ?? false,
+      online_booking_enabled: c.online_booking_enabled === true,
     }));
   } catch (e) {
     // 與舊版相同：任何錯誤都回空清單；唯獨 server 端漏傳 fetch 是程式錯誤，必須穿透（見 client.ts）
@@ -50,6 +53,10 @@ export async function getAllClinics(opts?: { fetch?: typeof globalThis.fetch }):
     return [];
   }
 }
+
+/** 已開放線上預約的家數；頁面與搜尋文字依此決定要不要提「線上預約」 */
+export const bookableCount = (clinics: LandingClinic[]): number =>
+  clinics.filter((c) => c.online_booking_enabled).length;
 
 /** 精選優先、其次名稱排序（落地頁列表用） */
 export function sortForListing(clinics: LandingClinic[]): LandingClinic[] {

@@ -99,15 +99,15 @@ test("/area load：縣市清單（依數量、同數依名稱），排除示範�
   assert.deepEqual(prod.headers, [{ "cache-control": LANDING_PAGE_CACHE }]);
   assert.deepEqual(prod.data.cities, [{ city: "高雄市", count: 1 }]);
   assert.deepEqual(prod.data.seo, {
-    title: "各縣市診所一覽｜線上預約掛號",
+    title: "各縣市診所一覽",
     description:
-      "依縣市查找台灣各地可線上預約掛號的診所。涵蓋各科別門診，查看門診時間、醫師團隊與服務項目，直接線上預約。",
+      "依縣市查找台灣各地的診所，查看各科別門診時間、醫師團隊與服務項目。",
     canonical: "/area",
     openGraph: {
       type: "website",
       siteName: "Cross",
       url: "https://cross.twinhao.com/area",
-      title: "各縣市診所一覽｜線上預約掛號 | Cross",
+      title: "各縣市診所一覽 | Cross",
     },
   });
 
@@ -138,22 +138,21 @@ test("/area/[city] load：高雄市 → 院所、科別快捷、metadata 與 JSO
     [KAOHSIUNG],
   );
   assert.deepEqual(data.cityCategories, [{ code: "oth_manipulation", count: 1, label: "傳統整復推拿" }]);
-  assert.equal(data.intro, "傳統整復推拿");
   assert.deepEqual(data.taxonomy, FALLBACK_TAXONOMY);
 
   const url = `https://cross.twinhao.com/area/${ENC_KAOHSIUNG}`;
   const description =
-    "高雄市共 1 家診所可線上預約掛號。查詢高雄市各科別門診時間、醫師團隊與服務項目，免打電話直接線上預約。";
+    "高雄市共 1 家診所。查詢高雄市各科別門診時間、醫師團隊與服務項目。";
   assert.deepEqual(data.seo, {
-    title: "高雄市診所推薦｜線上預約掛號",
+    title: "高雄市診所推薦",
     description,
-    keywords: "高雄市診所、高雄市門診、高雄市線上預約、掛號",
+    keywords: "高雄市診所、高雄市門診、掛號",
     canonical: `/area/${ENC_KAOHSIUNG}`,
     openGraph: {
       type: "website",
       siteName: "Cross",
       url,
-      title: "高雄市診所推薦｜線上預約掛號 | Cross",
+      title: "高雄市診所推薦 | Cross",
       description,
     },
     jsonLd: {
@@ -164,7 +163,7 @@ test("/area/[city] load：高雄市 → 院所、科別快捷、metadata 與 JSO
           "@id": url,
           url,
           name: "高雄市診所推薦",
-          description: "高雄市可線上預約掛號的診所清單",
+          description: "高雄市診所清單",
         },
         {
           "@type": "ItemList",
@@ -186,7 +185,7 @@ test("/area/[city] load：高雄市 → 院所、科別快捷、metadata 與 JSO
   });
 });
 
-test("/area/[city] load：精選優先再依名稱排序；科別快捷依數量、最多 12 個、排除 other；介紹文取前 5 個以「、」連接", async () => {
+test("/area/[city] load：精選優先再依名稱排序；科別快捷依數量、最多 12 個、排除 other", async () => {
   const { load } = await import("../src/routes/area/[city]/+page.server.ts");
   const { data } = await runLoad(load, { clinics: MANY, params: { city: "臺北市" } });
   // 甲診所是精選；乙（1 劃）、丙（5 劃）依 zh-Hant 筆畫排序
@@ -199,7 +198,6 @@ test("/area/[city] load：精選優先再依名稱排序；科別快捷依數量
     { code: "pediatrics", count: 1, label: "兒科" },
     { code: "dermatology", count: 1, label: "皮膚科" },
   ]);
-  assert.equal(data.intro, "內科、兒科、皮膚科");
   assert.equal(data.seo.jsonLd["@graph"][1].numberOfItems, 3);
 
   const lots = Array.from({ length: 60 }, (_, i) =>
@@ -207,16 +205,14 @@ test("/area/[city] load：精選優先再依名稱排序；科別快捷依數量
   );
   const big = (await runLoad(load, { clinics: lots, params: { city: "臺中市" } })).data;
   assert.equal(big.cityCategories.length, 12);
-  assert.equal(big.intro.split("、").length, 5);
   assert.equal(big.seo.jsonLd["@graph"][1].numberOfItems, 60);
   assert.equal(big.seo.jsonLd["@graph"][1].itemListElement.length, 50);
   assert.equal(big.seo.jsonLd["@graph"][1].itemListElement[49].position, 50);
 
-  // 沒有任何科別（只有 other）：沒有快捷，介紹文不帶「… 等」
+  // 沒有任何科別（只有 other）：沒有快捷
   const plain = (await runLoad(load, { clinics: [clinic("o", "其他", "台南市東區", ["other"])], params: { city: "臺南市" } }))
     .data;
   assert.deepEqual(plain.cityCategories, []);
-  assert.equal(plain.intro, "");
 });
 
 test("/area/[city] load：沒有院所的縣市（含只有示範院所的臺北市、未正規化的台北市、未知字串）→ 404，且同舊版 ISR 快取一小時", async () => {
@@ -236,15 +232,15 @@ test("/specialty load：科別清單帶中文名（依數量），排除 other�
   assert.deepEqual(prod.headers, [{ "cache-control": LANDING_PAGE_CACHE }]);
   assert.deepEqual(prod.data.categories, [{ code: "oth_manipulation", count: 1, label: "傳統整復推拿" }]);
   assert.deepEqual(prod.data.seo, {
-    title: "各科別診所一覽｜線上預約掛號",
+    title: "各科別診所一覽",
     description:
-      "依科別查找診所：內科、皮膚科、牙科、中醫、醫美、美容等。比較各科別診所的門診時間與服務，直接線上預約掛號。",
+      "依科別查找診所：內科、皮膚科、牙科、中醫、醫美、美容等。比較各科別診所的門診時間與服務。",
     canonical: "/specialty",
     openGraph: {
       type: "website",
       siteName: "Cross",
       url: "https://cross.twinhao.com/specialty",
-      title: "各科別診所一覽｜線上預約掛號 | Cross",
+      title: "各科別診所一覽 | Cross",
     },
   });
 
@@ -276,17 +272,17 @@ test("/specialty/[code] load：oth_manipulation → 院所、縣市快捷、meta
 
   const url = "https://cross.twinhao.com/specialty/oth_manipulation";
   const description =
-    "精選 1 家傳統整復推拿診所，皆可線上預約掛號。比較各傳統整復推拿診所的門診時間、醫師團隊與服務項目，免打電話直接線上預約。";
+    "共 1 家傳統整復推拿診所。比較各傳統整復推拿診所的門診時間、醫師團隊與服務項目。";
   assert.deepEqual(data.seo, {
-    title: "傳統整復推拿診所推薦｜線上預約掛號",
+    title: "傳統整復推拿診所推薦",
     description,
-    keywords: "傳統整復推拿診所、傳統整復推拿推薦、傳統整復推拿線上預約、掛號",
+    keywords: "傳統整復推拿診所、傳統整復推拿推薦、掛號",
     canonical: "/specialty/oth_manipulation",
     openGraph: {
       type: "website",
       siteName: "Cross",
       url,
-      title: "傳統整復推拿診所推薦｜線上預約掛號 | Cross",
+      title: "傳統整復推拿診所推薦 | Cross",
       description,
     },
     jsonLd: {
@@ -297,7 +293,7 @@ test("/specialty/[code] load：oth_manipulation → 院所、縣市快捷、meta
           "@id": url,
           url,
           name: "傳統整復推拿診所推薦",
-          description: "可線上預約掛號的傳統整復推拿診所清單",
+          description: "傳統整復推拿診所清單",
         },
         {
           "@type": "ItemList",
@@ -336,7 +332,7 @@ test("/specialty/[code] load：縣市快捷依數量、最多 12 個；路徑與
   // 舊版 dynamicParams：other 不產生靜態頁，但有院所時照樣可瀏覽（label 為「其他」）
   const other = (await runLoad(load, { clinics: MANY, params: { code: "other" } })).data;
   assert.equal(other.label, "其他");
-  assert.equal(other.seo.title, "其他診所推薦｜線上預約掛號");
+  assert.equal(other.seo.title, "其他診所推薦");
 
   const odd = (await runLoad(load, { clinics: [clinic("z", "Z", "台北市", ["a b/c"])], params: { code: "a b/c" } })).data;
   assert.equal(odd.seo.canonical, "/specialty/a%20b%2Fc");
@@ -414,4 +410,19 @@ test("robots.txt：與 3100 基準逐位元組相同，text/plain，預先產生
   assert.equal(res.status, 200);
   assert.equal(res.headers.get("content-type"), "text/plain");
   assert.equal(await res.text(), readFileSync(new URL("./support/landing/robots-3100.txt", import.meta.url), "utf8"));
+});
+
+test("地區與科別頁：有幾家開放就寫幾家線上預約，沒有開放完全不提（中英文）", async () => {
+  const { buildAreaSeo, buildIndexSeo, buildSpecialtySeo } = await import("../src/lib/seo/landing-pages.ts");
+  const list = (...flags) => flags.map((online_booking_enabled, i) => ({ ...clinic(`b${i}`, `診所${i}`, "臺北市", ["internal_medicine"]), city: "臺北市", online_booking_enabled }));
+  const pages = (clinics) => [
+    ...["zh-TW", "en"].flatMap((lang) => [buildAreaSeo("臺北市", clinics, lang), buildSpecialtySeo("internal_medicine", "內科", clinics, lang)]),
+    buildIndexSeo("area", clinics),
+    buildIndexSeo("specialty", clinics),
+  ];
+  for (const seo of pages(list(false, false))) assert.doesNotMatch(JSON.stringify(seo), /線上預約|online booking/i);
+  const mixed = pages(list(true, false, false));
+  for (const seo of mixed) assert.match(seo.title, /線上預約掛號$|Online booking$/u);
+  assert.match(mixed[0].description, /^臺北市共 3 家診所，其中 1 家可線上預約。/u);
+  assert.match(mixed[2].description, /^3 clinics in .+, 1 with online booking\./);
 });

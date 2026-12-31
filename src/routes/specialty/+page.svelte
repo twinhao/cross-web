@@ -20,7 +20,7 @@
 	<header class="mb-8 rounded-3xl bg-[#eff4fa] p-6 dark:bg-[#142238] sm:p-10">
 		<h1 class="text-3xl font-semibold leading-snug tracking-tight text-foreground sm:text-4xl">{t("各科別診所一覽")}</h1>
 		<p class="mt-4 max-w-3xl text-sm leading-7 text-muted-foreground sm:text-base">
-			{t("選擇科別，查看可線上預約掛號的診所與門診資訊。")}
+			{t("選擇科別，查看診所與門診資訊。")}
 		</p>
 	</header>
 

@@ -26,11 +26,6 @@ export const load: PageServerLoad = async ({ params, fetch, setHeaders, url }) =
 		clinics,
 		taxonomy,
 		cityCategories,
-		/** 介紹文的「…等」科別：前 5 個以「、」連接（沒有科別時為空字串，不顯示） */
-		intro: cityCategories
-			.slice(0, 5)
-			.map((c) => c.label)
-			.join("、"),
 		seo: buildAreaSeo(city, clinics, lang),
 	};
 };

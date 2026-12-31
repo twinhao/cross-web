@@ -2,11 +2,12 @@
 	import { l, t } from "#lib/i18n.ts";
 	import Seo from "#lib/components/Seo.svelte";
 	import LandingClinicGrid from "#lib/components/seo/LandingClinicGrid.svelte";
+	import { bookableCount } from "#lib/seo/landing-data.ts";
 
 	// 移植自舊 Next 的 app/specialty/[code]/page.tsx。
 	// 行內元素與文字彼此緊貼書寫：舊版 JSX 換行不產生空白，Svelte 換行會變成一個空格。
-	// 介紹文舊版跨兩行的文字，JSX 會在換行處留一個空格（「服務項目， 挑選」），照樣保留。
 	let { data } = $props();
+	const bookable = $derived(bookableCount(data.clinics));
 </script>
 
 <!-- metadata 與 JSON-LD 由 Seo 放進 <head>；舊版 JSON-LD 在 body，爬蟲讀到的內容相同 -->
@@ -23,7 +24,7 @@
 	<header class="mb-8 rounded-3xl bg-[#eff4fa] p-6 dark:bg-[#142238] sm:p-10">
 		<h1 class="text-3xl font-semibold leading-snug tracking-tight text-foreground sm:text-4xl">{t("{0}診所推薦", [data.label])}</h1>
 		<p class="mt-4 max-w-3xl text-sm leading-7 text-muted-foreground sm:text-base">
-			{t("共")} <strong class="text-foreground">{data.clinics.length}</strong> {t("家{0}診所可線上預約掛號。比較各院所的門診時間、醫師團隊與服務項目， 挑選最適合你的{1}診所並直接線上預約。", [data.label, data.label])}
+			{t("共")} <strong class="text-foreground">{data.clinics.length}</strong> {t("家{0}診所，可比較門診時間、醫師團隊與服務項目。", [data.label])}{#if bookable}{t("其中 {0} 家可線上預約。", [bookable])}{/if}
 		</p>
 	</header>
 

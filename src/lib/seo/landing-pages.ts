@@ -3,7 +3,7 @@
 // 純 TS 模組：node --test 直接 import，內部一律相對路徑。
 import { categoryLabel, serviceCategoriesApi, type ServiceTaxonomy } from "../api/service-categories.ts";
 import type { SeoProps } from "../components/Seo.svelte";
-import { getAllClinics, sortForListing, type LandingClinic } from "./landing-data.ts";
+import { bookableCount, getAllClinics, sortForListing, type LandingClinic } from "./landing-data.ts";
 import { localizeHref, tl, type Locale } from "../i18n/core.ts";
 
 type Fetch = typeof globalThis.fetch;
@@ -13,33 +13,23 @@ const SITE_URL = "https://cross.twinhao.com";
 const areaPath = (city: string) => `/area/${encodeURIComponent(city)}`;
 const specialtyPath = (code: string) => `/specialty/${encodeURIComponent(code)}`;
 
-/** 舊版 app/area/page.tsx 的 metadata */
-export const AREA_INDEX_SEO: SeoProps = {
-  title: "各縣市診所一覽｜線上預約掛號",
-  description:
-    "依縣市查找台灣各地可線上預約掛號的診所。涵蓋各科別門診，查看門診時間、醫師團隊與服務項目，直接線上預約。",
-  canonical: "/area",
-  openGraph: {
-    type: "website",
-    siteName: "Cross",
-    url: `${SITE_URL}/area`,
-    title: "各縣市診所一覽｜線上預約掛號 | Cross",
-  },
-};
-
-/** 舊版 app/specialty/page.tsx 的 metadata */
-export const SPECIALTY_INDEX_SEO: SeoProps = {
-  title: "各科別診所一覽｜線上預約掛號",
-  description:
-    "依科別查找診所：內科、皮膚科、牙科、中醫、醫美、美容等。比較各科別診所的門診時間與服務，直接線上預約掛號。",
-  canonical: "/specialty",
-  openGraph: {
-    type: "website",
-    siteName: "Cross",
-    url: `${SITE_URL}/specialty`,
-    title: "各科別診所一覽｜線上預約掛號 | Cross",
-  },
-};
+/** /area、/specialty 總覽頁的 metadata；沒有院所開放線上預約時不提「線上預約」 */
+export function buildIndexSeo(kind: "area" | "specialty", clinics: LandingClinic[]): SeoProps {
+  const bookable = bookableCount(clinics) > 0;
+  const title =
+    kind === "area"
+      ? bookable ? "各縣市診所一覽｜線上預約掛號" : "各縣市診所一覽"
+      : bookable ? "各科別診所一覽｜線上預約掛號" : "各科別診所一覽";
+  return {
+    title,
+    description:
+      kind === "area"
+        ? "依縣市查找台灣各地的診所，查看各科別門診時間、醫師團隊與服務項目。"
+        : "依科別查找診所：內科、皮膚科、牙科、中醫、醫美、美容等。比較各科別診所的門診時間與服務。",
+    canonical: `/${kind}`,
+    openGraph: { type: "website", siteName: "Cross", url: `${SITE_URL}/${kind}`, title: `${title} | Cross` },
+  };
+}
 
 /** 平行取得所有公開診所（已排除示範院所）與服務分類字彙（同舊版頁面的 Promise.all） */
 export async function loadLandingData(
@@ -114,12 +104,13 @@ export function specialtyClinics(all: LandingClinic[], code: string): LandingCli
 export function buildAreaSeo(city: string, clinics: LandingClinic[], lang: Locale = "zh-TW"): SeoProps {
   const en = lang === "en";
   const place = tl(lang, city);
-  const title = en ? `Clinics in ${place} | Online booking` : `${city}診所推薦｜線上預約掛號`;
+  const bookable = bookableCount(clinics);
+  const title = en ? `Clinics in ${place}${bookable ? " | Online booking" : ""}` : `${city}診所推薦${bookable ? "｜線上預約掛號" : ""}`;
   const description = en
-    ? `${clinics.length} clinics in ${place} accept online booking. ` +
-      `Compare opening hours, care teams and services in ${place}, and book online without calling.`
-    : `${city}共 ${clinics.length} 家診所可線上預約掛號。` +
-      `查詢${city}各科別門診時間、醫師團隊與服務項目，免打電話直接線上預約。`;
+    ? `${clinics.length} clinics in ${place}${bookable ? `, ${bookable} with online booking` : ""}. ` +
+      `Compare opening hours, care teams and services.`
+    : `${city}共 ${clinics.length} 家診所${bookable ? `，其中 ${bookable} 家可線上預約` : ""}。` +
+      `查詢${city}各科別門診時間、醫師團隊與服務項目。`;
   const path = areaPath(city);
   const url = `${SITE_URL}${localizeHref(path, lang)}`;
 
@@ -127,8 +118,8 @@ export function buildAreaSeo(city: string, clinics: LandingClinic[], lang: Local
     title,
     description,
     keywords: en
-      ? [`${place} clinics`, `${place} online booking`, "clinic appointment"].join(", ")
-      : [`${city}診所`, `${city}門診`, `${city}線上預約`, "掛號"].join("、"),
+      ? [`${place} clinics`, ...(bookable ? [`${place} online booking`] : []), "clinic appointment"].join(", ")
+      : [`${city}診所`, `${city}門診`, ...(bookable ? [`${city}線上預約`] : []), "掛號"].join("、"),
     canonical: path,
     openGraph: {
       type: "website",
@@ -140,7 +131,7 @@ export function buildAreaSeo(city: string, clinics: LandingClinic[], lang: Local
     jsonLd: collectionJsonLd({
       url,
       name: en ? `Clinics in ${place}` : `${city}診所推薦`,
-      description: en ? `Clinics in ${place} that accept online booking` : `${city}可線上預約掛號的診所清單`,
+      description: en ? `List of clinics in ${place}` : `${city}診所清單`,
       crumb: { name: tl(lang, "地區"), item: `${SITE_URL}${localizeHref("/area", lang)}` },
       current: place,
       clinics,
@@ -152,12 +143,13 @@ export function buildAreaSeo(city: string, clinics: LandingClinic[], lang: Local
 export function buildSpecialtySeo(code: string, label: string, clinics: LandingClinic[], lang: Locale = "zh-TW"): SeoProps {
   const en = lang === "en";
   const name = tl(lang, label);
-  const title = en ? `${name} clinics | Online booking` : `${label}診所推薦｜線上預約掛號`;
+  const bookable = bookableCount(clinics);
+  const title = en ? `${name} clinics${bookable ? " | Online booking" : ""}` : `${label}診所推薦${bookable ? "｜線上預約掛號" : ""}`;
   const description = en
-    ? `${clinics.length} ${name} clinics that accept online booking. ` +
-      `Compare opening hours, care teams and services, and book online without calling.`
-    : `精選 ${clinics.length} 家${label}診所，皆可線上預約掛號。` +
-      `比較各${label}診所的門診時間、醫師團隊與服務項目，免打電話直接線上預約。`;
+    ? `${clinics.length} ${name} clinics${bookable ? `, ${bookable} with online booking` : ""}. ` +
+      `Compare opening hours, care teams and services.`
+    : `共 ${clinics.length} 家${label}診所${bookable ? `，其中 ${bookable} 家可線上預約` : ""}。` +
+      `比較各${label}診所的門診時間、醫師團隊與服務項目。`;
   const path = specialtyPath(code);
   const url = `${SITE_URL}${localizeHref(path, lang)}`;
 
@@ -165,8 +157,8 @@ export function buildSpecialtySeo(code: string, label: string, clinics: LandingC
     title,
     description,
     keywords: en
-      ? [`${name} clinics`, `${name} online booking`, "clinic appointment"].join(", ")
-      : [`${label}診所`, `${label}推薦`, `${label}線上預約`, "掛號"].join("、"),
+      ? [`${name} clinics`, ...(bookable ? [`${name} online booking`] : []), "clinic appointment"].join(", ")
+      : [`${label}診所`, `${label}推薦`, ...(bookable ? [`${label}線上預約`] : []), "掛號"].join("、"),
     canonical: path,
     openGraph: {
       type: "website",
@@ -178,7 +170,7 @@ export function buildSpecialtySeo(code: string, label: string, clinics: LandingC
     jsonLd: collectionJsonLd({
       url,
       name: en ? `${name} clinics` : `${label}診所推薦`,
-      description: en ? `${name} clinics that accept online booking` : `可線上預約掛號的${label}診所清單`,
+      description: en ? `List of ${name} clinics` : `${label}診所清單`,
       crumb: { name: tl(lang, "科別"), item: `${SITE_URL}${localizeHref("/specialty", lang)}` },
       current: name,
       clinics,
